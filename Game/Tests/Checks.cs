@@ -15,8 +15,19 @@ class Checks
         for(int i=0;i<data.Length;i+=3) {data[i]=red;data[i+1]=green;data[i+2]=blue;}
         return data;
     }
-    static void Main()
+    static void Main(string[] args)
     {
+        // Separate process for the PC comparison tool. Only the numeric result leaves it.
+        if(args.Length==2 && args[0]=="--coverage")
+        {
+            var tone=Enum.Parse<Tone>(args[1],true);
+            var frame=new byte[Pigment.Bytes];
+            Console.OpenStandardInput().ReadExactly(frame);
+            var percent=Pigment.Coverage(frame,tone);
+            Console.WriteLine(Pigment.Quality(frame)==null ? percent : -1);
+            Array.Clear(frame);
+            return;
+        }
         var s=Grade.Strong; var p=Grade.Partial; var n=Grade.Absent;
         Expect(new Score(12,s,s).Gold==92,"T03 red apple");
         Expect(new Score(6,s,p).Gold==76,"T03 red mug");

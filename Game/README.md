@@ -2,6 +2,8 @@
 
 A short colour hunt with the Treasure Hunter for the PICO OS 6 Unity track. This project is independent of Cup Toss and the V01 probe. See the [design document](../GAME_DESIGN.md) for the council and planned game modes.
 
+For the separate Windows experiment comparing Qwen3-VL, Gemma and this build on the same PS3 Eye offering, see [Local judge comparison](Vision.md).
+
 ## Play here on Windows
 
 1. Double-click [Play Hoard and Seek.cmd](<Play Hoard and Seek.cmd>). It starts the dedicated PICO emulator if needed, checks the guest identity and opens a small PC controller. Let PICO finish starting. Keep that controller open.

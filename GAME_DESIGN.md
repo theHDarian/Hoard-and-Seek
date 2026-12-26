@@ -8,12 +8,12 @@ You are a young dragon. Somewhere in your home is the perfect treasure for an ab
 
 | Field | Current state |
 |---|---|
-| Phase | M1 · [Solo Appraisal](Game/README.md) playable through the Windows bridge. The first real-object trials exposed inconsistent grading. |
+| Phase | M2 · [PC judge comparison](Game/Vision.md) running separately from the [M1 Unity game](Game/README.md). No model selected for gameplay yet. |
 | Target | Friends playing remotely in their own homes. Each player sees the dragon council in mixed reality. |
-| Main uncertainty | Can a small vision-language model judge the offered object consistently and quickly alongside Unity? Physical headset capture and inference are untested. |
-| Next experiment | M2 proposal · [Compare a local model](#judging-contract) with the existing classifier on the [same offerings](#real-object-trials). Measure accuracy, retries and latency before choosing a runtime. |
+| Main uncertainty | Do the early results generalize to other colours, lighting and misleading backgrounds? Unity running alongside a VLM, physical headset capture and headset inference are untested. |
+| Next experiment | Compare repeated matches and misses for all four colours. Test explicit neutral colours and distinguish the main body from tiny accents. Track object naming separately from the colour grade. |
 | First playable | F judges one colour per 30-second hunt. Review or retake the crop, earn match and speed gold, then replay. PC controls work without a tracked grip. |
-| Evidence so far | [Real-object trials](#real-object-trials) distinguish player feedback from phone-photo simulations. [M1 results](#m1-results) cover the bridge and SSD. [V01 results](#v01-results) record the native capture failures. |
+| Evidence so far | [Local judge results](#local-judge-results) distinguish generated controls and live PS3 Eye trials. [M1 results](#m1-results) cover the bridge and SSD. [V01 results](#v01-results) record native capture failures. |
 
 ### Task index
 
@@ -84,9 +84,9 @@ Judging may run while other players search. Keep submissions hidden until reveal
 
 **Agreed direction · D07.** Evaluate a vision-language model (VLM) on one confirmed offering. Prefer inference on the headset. A cloud judge is an option for the hackathon. Model, deployment and permission to transmit images remain open. The installed M1 build still uses colour coverage.
 
-**Proposed experiment.** Start with the Windows bridge and a local model. Use the same reviewed crop for both evaluators in memory. Ask which object is presented, which visible attributes support the grade and whether a retake is needed. Include a neutral object against a matching background. Log only aggregate results. Compare cold start, typical and slow verdict times, consistency, false awards, missed matches and abstentions. Test camera access, memory, heat and frame rate on physical hardware separately.
+**PC experiment.** [Two local VLMs](Game/Vision.md) describe the object, dominant colour and substantial secondary colour in one reviewed square. Both see identical pixels. Neither sees the prompt colour or the player's expectation. The PC derives strong, partial, absent or retry. This keeps the judge from changing the grade independently of its observations. In an initial generated test, Gemma called a yellow disc yellow but still gave it a strong grade for blue when asked to assign the grade itself.
 
-**Candidates, untested.** [Gemma 4 E2B](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) via [LiteRT-LM](https://ai.google.dev/edge/litert-lm/android) is a possible Android route. [PICO SpatialML](https://developer.picoxr.com/document/pico-unity-spatialml/reference-operators-run-model-inference-operator/) documents tensor-based model inference. Direct support for the complete VLM package is unconfirmed. Keep [Qwen3-VL](https://ollama.com/library/qwen3-vl/tags) as a PC comparison. For judging, verify a fresh [competition](https://pico-space-program.devpost.com/rules) installation can run without the developer's PC or credentials. Include a clearly labelled sample offering path if live input is unavailable.
+**Headset route, untested.** [Gemma 4 E2B](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) via [LiteRT-LM](https://ai.google.dev/edge/litert-lm/android) is a possible Android route. [PICO SpatialML](https://developer.picoxr.com/document/pico-unity-spatialml/reference-operators-run-model-inference-operator/) documents tensor-based model inference. Direct support for the complete VLM package is unconfirmed. For judging, verify a fresh [competition](https://pico-space-program.devpost.com/rules) installation can run without the developer's PC or credentials. Include a clearly labelled sample offering path if live input is unavailable.
 
 **Proposed.** Keep three responsibilities separate. The vision evaluator identifies visible evidence, game rules compute points, and the Elder delivers the result. A model may fulfil multiple roles in one call. The authoritative game code owns the score.
 
@@ -180,6 +180,8 @@ The potato, raised eyebrow and magnified eye give each Elder a distinct reaction
 | `D:\SpaceProgram\Projects\SpaceProgramCupToss` | Separate working sample for comparison |
 | `D:\SpaceProgram\Projects\HoardCameraProbe` and `D:\SpaceProgram\Builds\HoardCameraProbe.apk` | Isolated V01 test |
 | `D:\SpaceProgram\Projects\HoardAndSeek` and `D:\SpaceProgram\Builds\HoardAndSeek.apk` | M1 Unity build copy and installed ARM64 package |
+| `D:\SpaceProgram\Models\HoardVision` and `D:\SpaceProgram\Tools\HoardVision\b13723` | GGUF models, image encoders and llama.cpp Vulkan binaries outside Git |
+| `D:\SpaceProgram\Evidence\hoard-vision-summary.json` | Latest live comparison session. Aggregate counts and timings only |
 | `%LOCALAPPDATA%\SpaceProgram\PICO-SDK\6.3\emulator` | SSD copy of the 6.3.1 emulator and system images preferred by the game launcher. Original bundle remains under `D:\SpaceProgram\Tools\PICO-SDK`. |
 | `%USERPROFILE%\.pico\avd\SpaceProgramCupToss_631.avd` | Existing virtual device on the SSD. The two installations share this device. |
 | `D:\SpaceProgram\Evidence\runtime-now.log` | Lists `XR_PICO_camera_image` version 1 |
@@ -252,6 +254,24 @@ Each column varies one factor. Reduced detail averages 4 × 4 blocks to 96 × 96
 **Synthetic control.** A centred grey square half the frame width on a yellow field scored 50% yellow. Swapping the two colours also scored 50%. Either earns a strong match. Lowering thresholds alone leaves this failure in place.
 
 **Proposed next check.** Hold the sponge and camera still, then compare repeated readings for the broad yellow side, the mixed face, a saturated yellow control and a neutral object on yellow. Repeat under a second light. Compare central colour strength, whole-frame coverage, grade variation and time to settle. Keep aggregate values only. Evaluate an object-focused score against these controls before adopting a new rubric.
+
+### Local judge results
+
+**Observed · 2026-12-26 · Windows, Radeon RX 6700 XT, llama.cpp Vulkan b13723.** [The PC comparison](Game/Vision.md) keeps both models loaded and alternates which runs first on each identical 384 × 384 still. No cloud calls, stored photographs or per-request API fees. The times below exclude model loading and camera operation. The baseline timing includes launching the .NET test process.
+
+| First five PS3 Eye trials, target yellow | Expected match accepted | Expected miss rejected | Median warm time |
+|---|---:|---:|---:|
+| M1 colour coverage | 0/3 | 2/2 | 0.069 s |
+| Qwen3-VL 4B Instruct Q4_K_M | 2/3 | 2/2 | 0.809 s |
+| Gemma 4 E2B IT QAT Q4_0 | 3/3 | 1/2 | 0.659 s |
+
+The player marked the expected outcome before inference. All positive grades in these trials were strong. Both models agreed with the player on four of five offerings. Qwen missed one positive. Gemma awarded one false positive. This small, single-colour sample cannot establish general accuracy. No headset or in-game performance conclusion follows from these PC timings.
+
+**Player-confirmed examples.** In trial 3 Qwen called the sponge a sponge and Gemma called it bread. Both reported yellow plus red and gave a strong yellow grade. M1 read 0% yellow. In trial 5 both VLMs recognized a controller. Qwen classified its main colour as other, correctly rejecting it for yellow. Gemma called the white controller yellow plus green, awarding a strong match. The coloured buttons are one possible explanation. The evidence does not show which pixels the model used. No screenshots or object descriptions are retained by the comparison tool.
+
+**Proposed.** Try Qwen first for further testing when a false award or an incorrect noun would hurt the experience. Give the evaluator explicit white, grey and black options. Ask separately about body colour and accent colour. Tiny labels and buttons should not earn a dominant-colour award. Verify this on new objects before selecting a model for the game.
+
+**Generated controls.** Eight exact grades tested separately. M1 and Qwen each matched seven. Gemma matched six. Only Qwen correctly rejected the grey square against yellow. Neither raw VLM requested a retry for a black image. The live panel therefore checks exposure before inference. Qwen also reported an extra green colour on a yellow disc. Track spurious secondary colours even when a grade happens to be correct. Model load times in this run were 6.01 s for Qwen and 4.42 s for Gemma. Warm up before timing a hunt.
 
 ## Delivery order
 

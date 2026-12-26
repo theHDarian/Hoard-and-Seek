@@ -11,6 +11,7 @@ Open [Game](Game/) in Unity 6000.6.12f1 with Android build support. The XR scene
 - Opening the installed APK directly starts camera-free practice with a simulated gem.
 - The real-object experiment uses a separate Windows controller, a PS3 Eye and a local ADB connection. The launcher currently assumes the developer's tool locations and virtual device name.
 - The first playable judges colour coverage locally. Remote multiplayer and physical headset capture are unverified.
+- The [local comparison panel](Game/Vision.md) runs Qwen3-VL 4B, Gemma 4 E2B and the original colour judge against a single reviewed PS3 Eye image on a Windows PC.
 
 ## Development
 

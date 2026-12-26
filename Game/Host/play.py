@@ -262,9 +262,12 @@ class Preview:
             font=("Segoe UI", 12, "bold"), fill="#ffdc88", width=side-14)
 
     def update(self, stage, eye, connected):
+        latest = eye.latest if connected and stage == HUNT else None
+        return self.show(latest, stage, connected)
+
+    def show(self, latest, stage=HUNT, connected=True):
         import tkinter as tk
         # Never keep showing the previous frame after a stall, a pass or a retake.
-        latest = eye.latest if connected and stage == HUNT else None
         if latest and 0 <= time.monotonic() - latest[0] <= .45:
             if self.tick != latest[0]:
                 pixels = tk.PhotoImage(master=self.canvas, format="PPM",
