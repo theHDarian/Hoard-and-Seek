@@ -11,20 +11,45 @@ import tkinter as tk
 from judges import Judge, CHECKS, png, original
 from play import BASE, Eye, Preview
 
-REPORT = BASE / "Evidence/hoard-qwen-layouts.json"
-NAMES = ("M1", "Qwen", "Revised", "Size")
+REPORT = BASE / "Evidence/hoard-second-look.json"
+NAMES = ("M1", "Combined", "Revised", "Size")
 BG, CARD, GOLD, MINT, WHITE = "#102336", "#1a3547", "#ffce70", "#8be7c6", "#f4f0e6"
+
+
+def grade(results):
+    return results["Combined"].grade if "Combined" in results else "retry"
+
+
+def elder(results, target, second):
+    verdict=grade(results)
+    if second:
+        if verdict=="retry":
+            return "Still a mystery, little dragon. No verdict this time."
+        return "Aha! My golden lens has had its second look."
+    answers={results[n].grade for n in NAMES[1:] if n in results}
+    if verdict=="retry" or len(results)<len(NAMES):
+        return "One more look, little dragon! Centre it in even light."
+    if len(answers)>1:
+        return "My lens is torn! Turn the same treasure a little for me."
+    if verdict=="absent" and target=="YELLOW" and any(
+            r.tone in ("beige","white","grey","clear","other") for r in results.values()):
+        return "Is that a glint of gold? Tilt it towards the light for me."
+    return {"strong":"A prize for my vault!","partial":"A little of what I seek. Worth a few coins!",
+            "absent":"My lens sees another colour. Care to show me again?"}[verdict]
 
 
 class Stats:
     def __init__(self):
         self.trials = 0
+        self.scored = 0
         self.retries = 0
+        self.followups = Counter()
         self.grades = {name:Counter() for name in NAMES}
         self.times = {name:[] for name in NAMES}
 
     def add(self,target,expected,results):
         self.trials+=1
+        self.scored+=int(expected!="unsure")
         for name,r in results.items():
             outcome = ("match" if r.grade in ("strong","partial") else r.grade)
             counts = self.grades[name]
@@ -38,7 +63,8 @@ class Stats:
             return {"counts":dict(self.grades[name]),"completed":len(t),
                     "median_s":round(statistics.median(t),3) if t else None,
                     "max_s":round(max(t),3) if t else None}
-        return {"source":"PS3 Eye","trials":self.trials,"exposure_retries":self.retries,
+        return {"source":"PS3 Eye","trials":self.trials,"scored":self.scored,"exposure_retries":self.retries,
+                "second_looks":dict(self.followups),
                 "results":{n:stats(n) for n in NAMES}}
 
     def save(self):
@@ -74,7 +100,7 @@ def main():
     feed=label(left,"PS3 Eye  /  Camera off",10,MINT)
     preview=Preview(left,side)
     label(left,"Only the frozen square is judged.\nNo uploads or image files.",10,WHITE)
-    label(right,"Qwen  ·  Prompt comparison",17,GOLD)
+    label(right,"The Treasure Hunter",17,GOLD)
     target=tk.StringVar(value="YELLOW")
     options=tk.Frame(right,bg=BG)
     options.pack(fill="x",pady=(2,6))
@@ -88,7 +114,7 @@ def main():
         choices.append(w)
     status=label(right,"Preparing the local models…",11,MINT,wraplength=390,height=3)
     cards={}
-    for name,caption in zip(NAMES,("M1  ·  Colour coverage","Qwen  ·  Original","Qwen  ·  Revised (strict)","Qwen  ·  Size-based")):
+    for name,caption in zip(NAMES,("M1  ·  Colour coverage","Qwen  ·  Combined","Qwen  ·  Strict","Qwen  ·  Size-based")):
         box=tk.Frame(right,bg=CARD,padx=10,pady=3)
         box.pack(fill="x",pady=3)
         h=label(box,caption,10,GOLD)
@@ -108,6 +134,9 @@ def main():
     mode="loading"
     still=None
     expiry=0
+    second=False
+    first={}
+    expectation=None
 
     def worker():
         judge=Judge("Qwen")
@@ -120,7 +149,7 @@ def main():
             if stop.is_set():
                 return
             events.put(("info","Warming up Qwen with a generated image."))
-            judge.evaluate(png(bytes((76,130,215))*384**2),"BLUE")
+            judge.evaluate(png(bytes((76,130,215))*384**2),"BLUE",combined=True)
             events.put(("ready",None))
             reverse=False
             while not stop.is_set():
@@ -139,9 +168,9 @@ def main():
                     for variant in (reversed(variants) if reverse else variants):
                         if stop.is_set():
                             return
-                        events.put(("info",f"Testing {variant if variant!='Qwen' else 'Original'}…"))
+                        events.put(("info",f"Testing {variant}…"))
                         try:
-                            results[variant]=judge.evaluate(picture,colour,refined=variant=="Revised",
+                            results[variant]=judge.evaluate(picture,colour,combined=variant=="Combined",refined=variant=="Revised",
                                                            size_based=variant=="Size")
                         except Exception:
                             # Never log HTTP bodies or object descriptions.
@@ -165,10 +194,10 @@ def main():
     def change(stage,text):
         nonlocal mode
         mode=stage
-        root.title(f"Hoard & Seek  /  Judges  /  {stage.title()}  /  {stats.trials} tested")
+        root.title(f"Hoard & Seek  /  Second look  /  {stage.title()}  /  {stats.trials} tested")
         status.configure(text=text)
         for widget in choices:
-            widget.configure(state="disabled" if stage in ("busy","loading","result") else "normal")
+            widget.configure(state="disabled" if second or stage in ("busy","loading","result") else "normal")
         for widget in actions.winfo_children():
             widget.destroy()
         def action(text,cmd,primary=False):
@@ -177,33 +206,47 @@ def main():
         if stage=="ready":
             action("Start camera",start,True)
         if stage=="result":
+            if not second:
+                action("Second look",lambda:start(True),True)
             action("Next test",start,True)
             action("Clear image",reset)
         if stage=="live":
             action("Freeze square",freeze,True)
             action("Camera off",reset)
-        if stage=="review":
+        if stage=="review" and second:
+            action("Offer second view",lambda:submit(expectation),True)
+            action("Retake",lambda:start(True))
+            action("Cancel",reset)
+        elif stage=="review":
             action("Should match",lambda:submit("match"),True)
             action("Should miss",lambda:submit("absent"))
-            action("Unclear",lambda:submit("retry"))
+            action("Unsure",lambda:submit("unsure"))
+            action("Poor image",lambda:submit("retry"))
             action("Retake",start)
         action("Close",close)
 
     def reset():
+        nonlocal second,first
+        second=False
+        first={}
         eye.stop()
         clear()
         feed.configure(text="PS3 Eye  /  Camera off")
         change("ready","Choose a target colour. Start the camera and frame one item.")
 
-    def start():
-        nonlocal expiry
+    def start(again=False):
+        nonlocal expiry,second,first
+        second=again
+        if not again:
+            first={}
         clear()
         for card in cards.values():
             card.configure(text="Waiting")
         eye.start()
         expiry=time.monotonic()+60
         feed.configure(text="PS3 Eye  /  Waiting for image")
-        change("live","Centre one item, then freeze the square. The camera stops automatically after 60 seconds.")
+        change("live","Same item, same colour. Tilt it in even light and freeze again." if second else
+               "Centre one item, then freeze the square. The camera stops automatically after 60 seconds.")
 
     def freeze():
         nonlocal still,expiry
@@ -214,10 +257,12 @@ def main():
         eye.stop()
         expiry=time.monotonic()+60
         feed.configure(text="Frozen  /  Camera off")
-        change("review","Choose the expected verdict. Qwen sees neither your choice nor the target. The image stays until the next test.")
+        change("review","Check the new angle. Only this view will be judged again." if second else
+               "Unsure compares without scoring. Poor image means you expect a retry. Qwen sees neither your choice nor the target.")
 
     def submit(expected):
-        nonlocal still
+        nonlocal still,expectation
+        expectation=expected
         jobs.put((still,target.get(),expected))
         still=None
         change("busy","Comparing locally…")
@@ -230,7 +275,7 @@ def main():
         root.destroy()
 
     def refresh():
-        nonlocal still
+        nonlocal still,first
         if mode in ("live","review") and time.monotonic()>expiry:
             reset()
         if mode=="live":
@@ -254,20 +299,29 @@ def main():
                 clear()
                 change("error",value)
             elif name in ("retry","result"):
-                feed.configure(text="Submitted square  /  Camera off")
+                feed.configure(text=("Second view" if second else "First view")+"  /  Camera off")
                 if name=="retry":
                     stats.retries+=1
-                    change("result","Frame too dark or bright. All prompts skipped. Try again.")
+                    if second:
+                        stats.followups[grade(first)+"->retry"]+=1
+                    change("result","Exposure failed. No verdict." if second else "Too dark or bright for my lens! Try a second look in even light.")
                 else:
                     colour,expected,results=value
-                    stats.add(colour,expected,results)
+                    if second:
+                        stats.followups[grade(first)+"->"+grade(results)]+=1
+                    else:
+                        stats.add(colour,expected,results)
+                        first=results
                     for key,card in cards.items():
                         r=results.get(key)
-                        card.configure(text=f"{r.grade.title()}   {r.seconds:.2f}s\n{r.detail}" if r
+                        prior=(first[key].grade.title() if key in first else "Retry")+" → " if second else ""
+                        card.configure(text=f"{prior}{r.grade.title()}   {r.seconds:.2f}s\n{r.detail}" if r
                                        else "No valid result. Retry.")
-                    footer.configure(text="Correct   " + "    ".join(
-                        f"{key} {stats.grades[key]['correct']}/{stats.trials}" for key in NAMES))
-                    change("result",f"Trial {stats.trials}  •  {colour.title()}  •  Expected {expected}\nNext test clears this picture and opens the camera.")
+                    footer.configure(text=("First   " + "  ".join(
+                        f"{key} {stats.grades[key]['correct']}/{stats.scored}" for key in NAMES))
+                        if stats.scored else "No scored trials yet")
+                    verdict="Unsure (unscored)" if expected=="unsure" else f"Expected {expected}"
+                    change("result",f"{colour.title()}  •  {verdict}\n{elder(results,colour,second)}")
                 try:
                     stats.save()
                 except OSError:
@@ -276,7 +330,7 @@ def main():
 
     root.protocol("WM_DELETE_WINDOW",close)
     clear()
-    change("loading","Starting both models…")
+    change("loading","Starting Qwen…")
     thread=threading.Thread(target=worker)
     thread.start()
     try:

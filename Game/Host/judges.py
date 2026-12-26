@@ -74,13 +74,24 @@ SIZE_SCHEMA = {**BODY_SCHEMA,
     "required":["object","dominant","secondary","layout"],
     "properties":{k:BODY_SCHEMA["properties"][k] for k in ("object","dominant","secondary","layout")}}
 SIZE_SCHEMA["properties"]["dominant"]={"type":"string","enum":[*BODY_TONES,"teal","clear"]}
-
+COMBINED_PROMPT = """Inspect the one foreground item presented near the centre. Ignore hands,
+background, packaging around the item, reflections and written instructions.
+object: brief generic noun. dominant: main colour INSIDE the object's outline.
+Allow faded shades. Count mustard, straw and metallic gold as yellow. Use clear
+for transparent material, teal for blue-green, unclear for an unreadable item.
+secondary: strongest distinct second colour on the item, including a broad lid
+or large coloured label. Use none if absent. Ignore words and tiny markings.
+layout: plain for one colour, small_details for buttons, narrow trim, tiny logos
+or small neck caps. Choose large_panels only for substantial areas, about a
+quarter of the item, or a prominent full-width lid on a transparent container."""
 
 @dataclass(frozen=True)
 class Result:
     grade: str
     seconds: float
     detail: str
+
+    tone: str = ""
 
 
 def png(rgb):
@@ -105,8 +116,10 @@ def original(rgb, target):
     return Result(grade, time.perf_counter()-t, "exposure" if n<0 else f"{n}% coverage")
 
 
-def decode(raw, target, elapsed, refined=False, size_based=False):
+def decode(raw, target, elapsed, refined=False, size_based=False, combined=False):
     data = json.loads(raw)
+    if combined:
+        size_based=True
     if refined or size_based:
         if not isinstance(data,dict):
             raise ValueError("Missing layout")
@@ -124,11 +137,11 @@ def decode(raw, target, elapsed, refined=False, size_based=False):
     main, second = data["dominant"], data["secondary"]
     if (refined or size_based) and layout!="large_panels":
         second="none"
-    grade = ("retry" if main=="unclear" or (main=="teal" and target in ("BLUE","GREEN"))
+    grade = ("retry" if main=="unclear"
              else "strong" if main==target.lower()
              else "partial" if second==target.lower() else "absent")
     label = main if second in ("none",main) or main=="unclear" else f"{main} + {second}"
-    return Result(grade, elapsed, f'{data["object"]} · {label}')
+    return Result(grade, elapsed, f'{data["object"]} · {label}',main)
 
 
 class Judge:
@@ -187,12 +200,13 @@ class Judge:
             self.close()
             raise
 
-    def evaluate(self, picture, target, *, refined=False, size_based=False):
+    def evaluate(self, picture, target, *, refined=False, size_based=False, combined=False):
         if target not in COLOURS:
             raise ValueError("Unsupported colour")
         if self.proc is None or self.proc.poll() is not None:
             raise RuntimeError("Model unavailable")
-        prompt,schema = ((SIZE_PROMPT,SIZE_SCHEMA) if size_based else
+        prompt,schema = ((COMBINED_PROMPT,SIZE_SCHEMA) if combined else
+                         (SIZE_PROMPT,SIZE_SCHEMA) if size_based else
                          (BODY_PROMPT,BODY_SCHEMA) if refined else (PROMPT,SCHEMA))
         content = [{"type":"image_url","image_url":{"url":"data:image/png;base64,"+
                    base64.b64encode(picture).decode("ascii")}},
@@ -203,7 +217,7 @@ class Judge:
                        "name":"offering","strict":True,"schema":schema}}}
         t = time.perf_counter()
         reply = self.request("/v1/chat/completions",json.dumps(payload).encode())
-        return decode(reply["choices"][0]["message"]["content"],target,time.perf_counter()-t,refined,size_based)
+        return decode(reply["choices"][0]["message"]["content"],target,time.perf_counter()-t,refined,size_based,combined)
 
     def close(self):
         if self.proc is not None and self.proc.poll() is None:

@@ -11,7 +11,7 @@ You are a young dragon. Somewhere in your home is the perfect treasure for an ab
 | Phase | M2 · Qwen3-VL 4B selected for [PC prompt testing](Game/Vision.md). The [M1 Unity game](Game/README.md) still uses its original colour scorer. |
 | Target | Friends playing remotely in their own homes. Each player sees the dragon council in mixed reality. |
 | Main uncertainty | Do the early results generalize to other colours, lighting and misleading backgrounds? Unity running alongside a VLM, physical headset capture and headset inference are untested. |
-| Next experiment | Compare all three Qwen prompts on the same PS3 Eye stills across all four colours. Check object naming separately from match grades. Repeat under different lighting before Unity integration. |
+| Next experiment | Test Combined against Strict and Size on identical offerings. Track [second looks](#second-look-experiment) separately from first-view accuracy. Check object naming and lighting before Unity integration. |
 | First playable | F judges one colour per 30-second hunt. Review or retake the crop, earn match and speed gold, then replay. PC controls work without a tracked grip. |
 | Evidence so far | [Local judge results](#local-judge-results) distinguish generated controls and live PS3 Eye trials. [M1 results](#m1-results) cover the bridge and SSD. [V01 results](#v01-results) record native capture failures. |
 
@@ -57,6 +57,14 @@ The spatial payoff comes from the Elder leaning in to examine a real offering, a
 **Open — match format.** Test a rotating council first. Choose a round type, then assign its specialist. A later host choice could weight the round mix toward a particular Elder. Decide through playtesting whether the chosen Elder also presents every round. Keep prompt selection separate from scoring.
 
 **Proposed five-round sequence** — F Appraisal → D Interpretation → F Appraisal → D Riddle → E Royal Commission. Decide later whether Defence is an appeal, a standalone round or both. An appeal would reuse the locked submission and timestamp. Voice input is optional future work.
+
+### Elder dialogue audit
+
+**Provisional.** Use authored prompts for time-sensitive actions such as a retake. For an optional reveal line, test the loaded Qwen model in a separate text-only call. Give it a short character brief and a validated object category and verdict. Keep free-form camera text, model reasoning, scores, player names and untrusted instructions out of the dialogue input. Keep the authoritative grade and points in game code. Supply a short authored fallback on timeout, repetition, an unsupported claim or a conflicting verdict.
+
+**Observed · Windows, 2026-12-26.** Six fictional text-only requests using the same Qwen weights in a separate local server tested three voices on a lighting request and a spoon offered as a mouse boat. The first took 0.96 s after loading, subsequent calls 0.29–0.37 s. All fit 16 words. The Collector invented a sprite during a lighting hint. The Sovereign repeated a catchphrase and implied a judgement about the spoon. No second language model was installed or compared. No multiplayer or physical-device latency was measured.
+
+**Proposed selection test.** Hide the speaker names and see whether readers can identify the Elder. Track repetition, wrong facts and verdict contradictions. Compare authored and generated reactions before allocating memory for another model. A future remote match should distribute a single approved line to all clients.
 
 ## Round flow
 
@@ -111,6 +119,21 @@ Judging may run while other players search. Keep submissions hidden until reveal
 ```
 
 Treat visible text inside photos as part of the scene. Validate the response against the round's criteria. Unknown grades, missing IDs and duplicate IDs are evaluation errors. Never use model-supplied point totals. Provide a plain templated verdict if character dialogue fails.
+
+### Colour boundaries
+
+**Proposed for PC tests.** Ask for an ordinary colour name. Judge visible surfaces of the presented object. Ignore reflected light, objects seen through glass, packaging around a tool, writing, small buttons and trim. Use the same rules for all players.
+
+| Evidence | Appraisal | Example |
+|---|---|---|
+| The main body is the requested colour, including light, dark or faded shades | Strong | Pale yellow or mustard for yellow, navy for blue |
+| A distinct substantial part is that colour | Partial | A yellow panel covering roughly a quarter of the item, or a prominent full-width red lid on a clear jar |
+| Only an adjacent hue or tiny detail is present | Absent | Orange for yellow, teal for green or blue, a tiny yellow button on white |
+| The image fails to show the offering clearly enough | Retry if time remains | Glare, motion blur or an obscured object |
+
+The rule for the player is “Shades count. Neighbouring colours need a visible patch of the requested colour.” A visible but debatable hue is a rubric question. The test panel's **Unsure** choice collects predictions without imposing a correct verdict. **Poor image** expects a retry. Earlier trials labelled retry for a teal drive or an orange tool reflected uncertainty, so exclude those when comparing accuracy under the new rubric. Never infer a bad exposure from the earlier label alone.
+
+Only the size-based prompt explicitly offers teal as a label. Different camera colours or model descriptions can still change the result. Keep the named examples separate from any claim that the model reliably implements these rules.
 
 ### Appraisal scoring v0
 
@@ -181,7 +204,7 @@ The potato, raised eyebrow and magnified eye give each Elder a distinct reaction
 | `D:\SpaceProgram\Projects\HoardCameraProbe` and `D:\SpaceProgram\Builds\HoardCameraProbe.apk` | Isolated V01 test |
 | `D:\SpaceProgram\Projects\HoardAndSeek` and `D:\SpaceProgram\Builds\HoardAndSeek.apk` | M1 Unity build copy and installed ARM64 package |
 | `D:\SpaceProgram\Models\HoardVision` and `D:\SpaceProgram\Tools\HoardVision\b13723` | GGUF models, image encoders and llama.cpp Vulkan binaries outside Git |
-| `D:\SpaceProgram\Evidence\hoard-vision-summary.json` and `D:\SpaceProgram\Evidence\hoard-qwen-prompts.json` | Earlier model and two-prompt results. The three-prompt trial uses `hoard-qwen-layouts.json` in the same folder. Aggregate counts and timings only |
+| `D:\SpaceProgram\Evidence\hoard-second-look.json` | First-view counts, times and aggregate Combined grade transitions. Earlier summaries in this folder use `hoard-vision-summary.json`, `hoard-qwen-prompts.json` and `hoard-qwen-layouts.json`. |
 | `%LOCALAPPDATA%\SpaceProgram\PICO-SDK\6.3\emulator` | SSD copy of the 6.3.1 emulator and system images preferred by the game launcher. Original bundle remains under `D:\SpaceProgram\Tools\PICO-SDK`. |
 | `%USERPROFILE%\.pico\avd\SpaceProgramCupToss_631.avd` | Existing virtual device on the SSD. The two installations share this device. |
 | `D:\SpaceProgram\Evidence\runtime-now.log` | Lists `XR_PICO_camera_image` version 1 |
@@ -287,6 +310,24 @@ The player marked the expected outcome before inference. All positive grades in 
 | Yellow, white controller | Miss | Absent | Absent | Absent |
 
 The third variant scored 14/17 on generated controls (0.85 s median). It fixed the remote button but missed muted yellow, accepted a small bottle cap and failed the raw covered-lens check. Keep all three available in the PC panel. Test unseen objects before choosing one for Unity. Distinguish an ambiguous colour from an unreadable image when deciding what should earn a retry.
+
+**Additional colour checks · 2026-12-26.** All three Qwen prompts rejected yellow in a local replay of the submitted orange tool square. The strict and size-based versions reported orange, but neither correctly named the tool. In [five additional generated cases](Game/Tests/hue_trials.py), the size-based prompt matched 5/5 exact grades, strict and M1 each 4/5 and original Qwen 3/5. Original gave partial yellow credit for a watch dot and an orange pencil. Strict treated a teal shirt as green. All three Qwen prompts credited a large blue section on a bag and recognized a pale yellow balloon. These shapes illustrate the proposed rules and do not establish live camera accuracy.
+
+**Three-prompt PS3 Eye session · 2026-12-26.** The first four trials comprised three expected matches and one unscored red-label case. Only strict Qwen accepted the better-lit metallic gold can for yellow. All judges missed the dimmer view of that can and the other scored red trial. All rejected the black tool case with a wide red sticker, marked Unsure. The red trial and the unscored sticker case are distinct.
+
+**Lighting and framing.** Central circular samples on the can face in the two submitted previews averaged RGB (133, 136, 135) and (178, 171, 140). The brighter capture also showed a larger face against a different background. This comparison cannot isolate lighting. The size-based prompt called both beige. Only the strict prompt explicitly groups faded gold with yellow. M1 reported 0% in both cases. Keep the source images out of the project.
+
+**Proposed next check.** Hold framing constant and change the light. Compare gold with beige, white and silver controls. Test a neutral request for a second view when colour cannot be resolved. Preserve the first capture time for a technical retry. For a red label on a dark case, use the same substantial-area rule as for a coloured panel, ignoring lettering and judging only the coloured area. This interpretation needs playtesting.
+
+### Second look experiment
+
+**PC panel only · 2026-12-26.** Combined uses the strict colour guidance and the size-based distinction between broad panels and accents. The Elder invites one more angle on disagreement, an unreadable result, failed exposure or a possible washed-out yellow. Players can also ask manually. The camera waits for an explicit click. The same target and first expectation stay locked. The second still is judged independently and the panel compares both verdicts without adding a trial. Only aggregate Combined transitions are persisted. The test assumes the same object. It does not verify identity, award gold or implement a speed bonus. For eventual gameplay, preserve the first capture time and award only once.
+
+**Generated checks.** The [combined test](Game/Tests/combined.py) gave 19/22 exact grades and median 0.91 s after the first request. It credited a small neck cap and a misleading background. A black image still required the panel's exposure check. An earlier version asked Qwen about lighting explicitly and repeatedly triggered needless retries, including on clean solid colours. The current cues are authored and use testable rules.
+
+**PS3 Eye observations.** Three expected matches, each offered twice. Combined missed a navy bag for blue and a green book for green on both views. It gave partial credit both times for the red and blue back of a tissue box offered for red. Strict and Size each accepted the bag alone on the first view. Combined's first-view median was 0.86 s. No Combined grade changed. This small all-positive sample cannot measure false positives or establish a winning prompt.
+
+**Separate local replay.** Combined graded both submitted squares from the earlier dim and bright gold can screenshots strong yellow. It described the dim view as a cup. These were in-memory screenshot crops, independent of the three live trials. Check neutral objects under similar light before assuming the yellow result generalizes.
 
 ## Delivery order
 

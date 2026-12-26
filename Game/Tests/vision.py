@@ -34,7 +34,14 @@ class Contracts(unittest.TestCase):
         data=dict(object="jar",dominant="clear",secondary="red",layout="large_panels")
         self.assertEqual(decode(json.dumps(data),"RED",0,size_based=True).grade,"partial")
         data.update(layout="plain",dominant="teal",secondary="none")
-        self.assertEqual(decode(json.dumps(data),"GREEN",0,size_based=True).grade,"retry")
+        self.assertEqual(decode(json.dumps(data),"GREEN",0,size_based=True).grade,"absent")
+
+    def test_unsure(self):
+        stats=Stats()
+        stats.add("GREEN","unsure",{"Size":Result("absent",.8,"device")})
+        self.assertEqual(stats.summary()["scored"],0)
+        stats.add("YELLOW","absent",{"Size":Result("absent",.9,"tool")})
+        self.assertEqual((stats.trials,stats.scored,stats.grades["Size"]["correct"]),(2,1,1))
 
     def test_body_layout(self):
         for layout,grade in [("plain","absent"),("small_details","absent"),("large_panels","partial")]:
@@ -45,13 +52,13 @@ class Contracts(unittest.TestCase):
     def test_summary_omits_descriptions(self):
         stats=Stats()
         stats.add("YELLOW","match",{"M1":Result("absent",.08,"0% coverage"),
-                  "Qwen":Result("partial",.9,"sensitive noun")})
-        stats.add("BLUE","absent",{"Qwen":Result("absent",.7,"sensitive noun")})
+                  "Combined":Result("partial",.9,"sensitive noun")})
+        stats.add("BLUE","absent",{"Combined":Result("absent",.7,"sensitive noun")})
         summary=stats.summary()
         self.assertNotIn("sensitive noun",json.dumps(summary))
         self.assertEqual(summary["trials"],2)
-        self.assertEqual(summary["results"]["Qwen"]["counts"]["correct"],2)
-        self.assertEqual(summary["results"]["Qwen"]["median_s"],.8)
+        self.assertEqual(summary["results"]["Combined"]["counts"]["correct"],2)
+        self.assertEqual(summary["results"]["Combined"]["median_s"],.8)
         self.assertEqual(summary["results"]["M1"]["counts"]["correct"],0)
         self.assertEqual(summary["results"]["Revised"]["completed"],0)
 
