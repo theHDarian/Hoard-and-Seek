@@ -8,11 +8,11 @@ import threading
 import time
 import tkinter as tk
 
-from judges import Judge, FILES, CHECKS, png, original
+from judges import Judge, CHECKS, png, original
 from play import BASE, Eye, Preview
 
-REPORT = BASE / "Evidence/hoard-vision-summary.json"
-NAMES = ("M1", *FILES)
+REPORT = BASE / "Evidence/hoard-qwen-layouts.json"
+NAMES = ("M1", "Qwen", "Revised", "Size")
 BG, CARD, GOLD, MINT, WHITE = "#102336", "#1a3547", "#ffce70", "#8be7c6", "#f4f0e6"
 
 
@@ -74,7 +74,7 @@ def main():
     feed=label(left,"PS3 Eye  /  Camera off",10,MINT)
     preview=Preview(left,side)
     label(left,"Only the frozen square is judged.\nNo uploads or image files.",10,WHITE)
-    label(right,"Compare the judges",17,GOLD)
+    label(right,"Qwen  ·  Prompt comparison",17,GOLD)
     target=tk.StringVar(value="YELLOW")
     options=tk.Frame(right,bg=BG)
     options.pack(fill="x",pady=(2,6))
@@ -88,7 +88,7 @@ def main():
         choices.append(w)
     status=label(right,"Preparing the local models…",11,MINT,wraplength=390,height=3)
     cards={}
-    for name,caption in zip(NAMES,("M1  ·  Colour coverage","Qwen3-VL 4B","Gemma 4 E2B")):
+    for name,caption in zip(NAMES,("M1  ·  Colour coverage","Qwen  ·  Original","Qwen  ·  Revised (strict)","Qwen  ·  Size-based")):
         box=tk.Frame(right,bg=CARD,padx=10,pady=3)
         box.pack(fill="x",pady=3)
         h=label(box,caption,10,GOLD)
@@ -110,19 +110,17 @@ def main():
     expiry=0
 
     def worker():
-        judges=[Judge(n) for n in FILES]
+        judge=Judge("Qwen")
         try:
             if not CHECKS.exists():
                 events.put(("error","Build Tests/Checks.csproj first."))
                 return
-            for j in judges:
-                events.put(("info",f"Loading {j.name} locally. The camera is off."))
-                j.start(stop)
-            for j in judges:
-                if stop.is_set():
-                    return
-                events.put(("info",f"Warming up {j.name} with a generated image."))
-                j.evaluate(png(bytes((76,130,215))*384**2),"BLUE")
+            events.put(("info","Loading Qwen locally. The camera is off."))
+            judge.start(stop)
+            if stop.is_set():
+                return
+            events.put(("info","Warming up Qwen with a generated image."))
+            judge.evaluate(png(bytes((76,130,215))*384**2),"BLUE")
             events.put(("ready",None))
             reverse=False
             while not stop.is_set():
@@ -137,12 +135,14 @@ def main():
                         events.put(("retry",None))
                         continue
                     picture=png(rgb)
-                    for j in (judges[::-1] if reverse else judges):
+                    variants=NAMES[1:]
+                    for variant in (reversed(variants) if reverse else variants):
                         if stop.is_set():
                             return
-                        events.put(("info",f"{j.name} is inspecting the same frozen square."))
+                        events.put(("info",f"Testing {variant if variant!='Qwen' else 'Original'}…"))
                         try:
-                            results[j.name]=j.evaluate(picture,colour)
+                            results[variant]=judge.evaluate(picture,colour,refined=variant=="Revised",
+                                                           size_based=variant=="Size")
                         except Exception:
                             # Never log HTTP bodies or object descriptions.
                             pass
@@ -153,8 +153,7 @@ def main():
         except Exception as e:
             events.put(("error",f"Local test stopped ({type(e).__name__}). Check the files and GPU."))
         finally:
-            for j in judges:
-                j.close()
+            judge.close()
 
     def clear():
         nonlocal still
@@ -169,7 +168,7 @@ def main():
         root.title(f"Hoard & Seek  /  Judges  /  {stage.title()}  /  {stats.trials} tested")
         status.configure(text=text)
         for widget in choices:
-            widget.configure(state="disabled" if stage in ("busy","loading") else "normal")
+            widget.configure(state="disabled" if stage in ("busy","loading","result") else "normal")
         for widget in actions.winfo_children():
             widget.destroy()
         def action(text,cmd,primary=False):
@@ -177,6 +176,9 @@ def main():
             w.pack(side="left",padx=(0,6),fill="x",expand=True)
         if stage=="ready":
             action("Start camera",start,True)
+        if stage=="result":
+            action("Next test",start,True)
+            action("Clear image",reset)
         if stage=="live":
             action("Freeze square",freeze,True)
             action("Camera off",reset)
@@ -212,7 +214,7 @@ def main():
         eye.stop()
         expiry=time.monotonic()+60
         feed.configure(text="Frozen  /  Camera off")
-        change("review","Pick the expected verdict below. This submits the still locally. Neither model sees your choice or the target.")
+        change("review","Choose the expected verdict. Qwen sees neither your choice nor the target. The image stays until the next test.")
 
     def submit(expected):
         nonlocal still
@@ -252,11 +254,10 @@ def main():
                 clear()
                 change("error",value)
             elif name in ("retry","result"):
-                clear()
-                feed.configure(text="PS3 Eye  /  Camera off")
+                feed.configure(text="Submitted square  /  Camera off")
                 if name=="retry":
                     stats.retries+=1
-                    change("ready","Frame too dark or bright. Both models skipped. Try again.")
+                    change("result","Frame too dark or bright. All prompts skipped. Try again.")
                 else:
                     colour,expected,results=value
                     stats.add(colour,expected,results)
@@ -266,7 +267,7 @@ def main():
                                        else "No valid result. Retry.")
                     footer.configure(text="Correct   " + "    ".join(
                         f"{key} {stats.grades[key]['correct']}/{stats.trials}" for key in NAMES))
-                    change("ready",f"{colour.title()} • Expected {expected}. Try the same item again or change the colour.")
+                    change("result",f"Trial {stats.trials}  •  {colour.title()}  •  Expected {expected}\nNext test clears this picture and opens the camera.")
                 try:
                     stats.save()
                 except OSError:

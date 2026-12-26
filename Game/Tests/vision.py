@@ -30,6 +30,18 @@ def cases():
 
 
 class Contracts(unittest.TestCase):
+    def test_size(self):
+        data=dict(object="jar",dominant="clear",secondary="red",layout="large_panels")
+        self.assertEqual(decode(json.dumps(data),"RED",0,size_based=True).grade,"partial")
+        data.update(layout="plain",dominant="teal",secondary="none")
+        self.assertEqual(decode(json.dumps(data),"GREEN",0,size_based=True).grade,"retry")
+
+    def test_body_layout(self):
+        for layout,grade in [("plain","absent"),("small_details","absent"),("large_panels","partial")]:
+            raw=json.dumps(dict(object="toy",dominant="white",layout=layout,secondary="yellow"))
+            self.assertEqual(decode(raw,"YELLOW",0,True).grade,grade)
+        self.assertRaises(ValueError,decode,"{}","BLUE",0,True)
+
     def test_summary_omits_descriptions(self):
         stats=Stats()
         stats.add("YELLOW","match",{"M1":Result("absent",.08,"0% coverage"),
@@ -41,7 +53,7 @@ class Contracts(unittest.TestCase):
         self.assertEqual(summary["results"]["Qwen"]["counts"]["correct"],2)
         self.assertEqual(summary["results"]["Qwen"]["median_s"],.8)
         self.assertEqual(summary["results"]["M1"]["counts"]["correct"],0)
-        self.assertEqual(summary["results"]["Gemma"]["completed"],0)
+        self.assertEqual(summary["results"]["Revised"]["completed"],0)
 
     def test_existing_scorer(self):
         self.assertEqual(original(bytes(SIZE),"RED").grade,"retry")

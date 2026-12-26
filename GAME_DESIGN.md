@@ -8,10 +8,10 @@ You are a young dragon. Somewhere in your home is the perfect treasure for an ab
 
 | Field | Current state |
 |---|---|
-| Phase | M2 · [PC judge comparison](Game/Vision.md) running separately from the [M1 Unity game](Game/README.md). No model selected for gameplay yet. |
+| Phase | M2 · Qwen3-VL 4B selected for [PC prompt testing](Game/Vision.md). The [M1 Unity game](Game/README.md) still uses its original colour scorer. |
 | Target | Friends playing remotely in their own homes. Each player sees the dragon council in mixed reality. |
 | Main uncertainty | Do the early results generalize to other colours, lighting and misleading backgrounds? Unity running alongside a VLM, physical headset capture and headset inference are untested. |
-| Next experiment | Compare repeated matches and misses for all four colours. Test explicit neutral colours and distinguish the main body from tiny accents. Track object naming separately from the colour grade. |
+| Next experiment | Compare all three Qwen prompts on the same PS3 Eye stills across all four colours. Check object naming separately from match grades. Repeat under different lighting before Unity integration. |
 | First playable | F judges one colour per 30-second hunt. Review or retake the crop, earn match and speed gold, then replay. PC controls work without a tracked grip. |
 | Evidence so far | [Local judge results](#local-judge-results) distinguish generated controls and live PS3 Eye trials. [M1 results](#m1-results) cover the bridge and SSD. [V01 results](#v01-results) record native capture failures. |
 
@@ -84,7 +84,7 @@ Judging may run while other players search. Keep submissions hidden until reveal
 
 **Agreed direction · D07.** Evaluate a vision-language model (VLM) on one confirmed offering. Prefer inference on the headset. A cloud judge is an option for the hackathon. Model, deployment and permission to transmit images remain open. The installed M1 build still uses colour coverage.
 
-**PC experiment.** [Two local VLMs](Game/Vision.md) describe the object, dominant colour and substantial secondary colour in one reviewed square. Both see identical pixels. Neither sees the prompt colour or the player's expectation. The PC derives strong, partial, absent or retry. This keeps the judge from changing the grade independently of its observations. In an initial generated test, Gemma called a yellow disc yellow but still gave it a strong grade for blue when asked to assign the grade itself.
+**PC experiment.** [The panel](Game/Vision.md) compares three Qwen prompts on one reviewed square. All see identical pixels. None sees the requested colour or the player's expectation. The PC derives strong, partial, absent or retry. In an initial generated test, Gemma called a yellow disc yellow but still gave it a strong grade for blue when asked to assign the grade itself.
 
 **Headset route, untested.** [Gemma 4 E2B](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) via [LiteRT-LM](https://ai.google.dev/edge/litert-lm/android) is a possible Android route. [PICO SpatialML](https://developer.picoxr.com/document/pico-unity-spatialml/reference-operators-run-model-inference-operator/) documents tensor-based model inference. Direct support for the complete VLM package is unconfirmed. For judging, verify a fresh [competition](https://pico-space-program.devpost.com/rules) installation can run without the developer's PC or credentials. Include a clearly labelled sample offering path if live input is unavailable.
 
@@ -181,7 +181,7 @@ The potato, raised eyebrow and magnified eye give each Elder a distinct reaction
 | `D:\SpaceProgram\Projects\HoardCameraProbe` and `D:\SpaceProgram\Builds\HoardCameraProbe.apk` | Isolated V01 test |
 | `D:\SpaceProgram\Projects\HoardAndSeek` and `D:\SpaceProgram\Builds\HoardAndSeek.apk` | M1 Unity build copy and installed ARM64 package |
 | `D:\SpaceProgram\Models\HoardVision` and `D:\SpaceProgram\Tools\HoardVision\b13723` | GGUF models, image encoders and llama.cpp Vulkan binaries outside Git |
-| `D:\SpaceProgram\Evidence\hoard-vision-summary.json` | Latest live comparison session. Aggregate counts and timings only |
+| `D:\SpaceProgram\Evidence\hoard-vision-summary.json` and `D:\SpaceProgram\Evidence\hoard-qwen-prompts.json` | Earlier model and two-prompt results. The three-prompt trial uses `hoard-qwen-layouts.json` in the same folder. Aggregate counts and timings only |
 | `%LOCALAPPDATA%\SpaceProgram\PICO-SDK\6.3\emulator` | SSD copy of the 6.3.1 emulator and system images preferred by the game launcher. Original bundle remains under `D:\SpaceProgram\Tools\PICO-SDK`. |
 | `%USERPROFILE%\.pico\avd\SpaceProgramCupToss_631.avd` | Existing virtual device on the SSD. The two installations share this device. |
 | `D:\SpaceProgram\Evidence\runtime-now.log` | Lists `XR_PICO_camera_image` version 1 |
@@ -269,9 +269,24 @@ The player marked the expected outcome before inference. All positive grades in 
 
 **Player-confirmed examples.** In trial 3 Qwen called the sponge a sponge and Gemma called it bread. Both reported yellow plus red and gave a strong yellow grade. M1 read 0% yellow. In trial 5 both VLMs recognized a controller. Qwen classified its main colour as other, correctly rejecting it for yellow. Gemma called the white controller yellow plus green, awarding a strong match. The coloured buttons are one possible explanation. The evidence does not show which pixels the model used. No screenshots or object descriptions are retained by the comparison tool.
 
-**Proposed.** Try Qwen first for further testing when a false award or an incorrect noun would hurt the experience. Give the evaluator explicit white, grey and black options. Ask separately about body colour and accent colour. Tiny labels and buttons should not earn a dominant-colour award. Verify this on new objects before selecting a model for the game.
+**Prompt revision · 2026-12-26.** The modified Qwen prompt allows explicit neutrals and asks about body layout. The revised scorer requires large panels for secondary credit. A provisional quarter of the visible object is the guideline, estimated by Qwen. Confirmed frames remain visible alongside results until the next test, manual clearing or closing the panel. The program saves no images.
+
+**Generated tuning set.** In [17 paired cases](Game/Tests/prompt_trials.py), M1 and original Qwen each got 13 exact grades. The revised prompt and layout rule got 16. Median Qwen request time rose from 0.787 s to 0.949 s. The revision rejected a remote button and a bottle cap, accepted muted yellow and preserved partial credit for a book panel. A covered lens still fooled both raw prompts. Keep the live exposure check. This set guided prompt edits and cannot estimate accuracy on unseen objects.
 
 **Generated controls.** Eight exact grades tested separately. M1 and Qwen each matched seven. Gemma matched six. Only Qwen correctly rejected the grey square against yellow. Neither raw VLM requested a retry for a black image. The live panel therefore checks exposure before inference. Qwen also reported an extra green colour on a yellow disc. Track spurious secondary colours even when a grade happens to be correct. Model load times in this run were 6.01 s for Qwen and 4.42 s for Gemma. Warm up before timing a hunt.
+
+**Live follow-up · PS3 Eye, four additional trials.** Original Qwen agreed with 3/4 player labels (median 0.79 s). The strict revision agreed with 2/4 (0.96 s). It excluded a large red lid on a clear jar and named a blue book as a bag. All prompts missed the requested retry for the teal drive, treating it as blue.
+
+**Size-based variant · offline replay.** A third prompt asks about a second colour before its relative size. It allows broad lids and explicitly supports teal. The submitted squares were evaluated locally in memory. The player labels were known during tuning. Results below are developmental comparisons, not an independent accuracy estimate.
+
+| Target and object | Player expected | Original | Strict | Size-based |
+|---|---|---|---|---|
+| Red, clear jar with broad lid | Match | Partial | Absent | Partial |
+| Blue, book | Match | Strong | Strong | Strong |
+| Green, teal USB drive | Retry | Absent | Absent | Absent |
+| Yellow, white controller | Miss | Absent | Absent | Absent |
+
+The third variant scored 14/17 on generated controls (0.85 s median). It fixed the remote button but missed muted yellow, accepted a small bottle cap and failed the raw covered-lens check. Keep all three available in the PC panel. Test unseen objects before choosing one for Unity. Distinguish an ambiguous colour from an unreadable image when deciding what should earn a retry.
 
 ## Delivery order
 
@@ -314,5 +329,6 @@ See [M1 results](#m1-results) for automated coverage. T01, real camera errors, d
 | D05 | Agreed | Proceed with the PC bridge for emulator development after user-confirmed live video. Verify native capture independently on hardware. |
 | D06 | Open | Select a scoring rubric after repeated examples and player feedback. Decide how to handle appeals. |
 | D07 | Agreed direction | Evaluate a VLM because M1 missed a yellow sponge and counted background pixels. Prefer headset-local inference. Consider a cloud option for the hackathon, subject to a separate data decision. |
+| D08 | Agreed | Continue PC testing with Qwen before integrating into Unity. Keep the submitted square alongside its verdict for a single screenshot. |
 
 When a decision changes, revise the affected section and its acceptance cases together. Keep stable IDs for future handoffs. Record the reason and evidence in this table so the next contributor can resume without reconstructing the discussion.
