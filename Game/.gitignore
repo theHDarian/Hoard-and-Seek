@@ -1,0 +1,15 @@
+Tests/bin/
+Tests/obj/
+**/__pycache__/
+*.apk
+/Library/
+/Logs/
+/Temp/
+/UserSettings/
+/Build/
+/Builds/
+/obj/
+/*.csproj
+/*.sln*
+/.vs/
+/.vscode/

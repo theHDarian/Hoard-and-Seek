@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+.github/modernize/.runtime/
+*.gguf
+*.litertlm
+*.safetensors
+*.onnx
+*.keystore
+*.jks
+*.apk
+*.aab
+*.log
+__pycache__/
+.venv/

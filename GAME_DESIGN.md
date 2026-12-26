@@ -1,0 +1,298 @@
+# Hoard & Seek
+
+**Living game design · Unity track · PICO OS 6 · Working title**
+
+You are a young dragon. Somewhere in your home is the perfect treasure for an absurdly specific request. Find it, present it with dignity, and see if your friends can do better.
+
+## Start here
+
+| Field | Current state |
+|---|---|
+| Phase | M1 · [Solo Appraisal](Game/README.md) playable through the Windows bridge. The first real-object trials exposed inconsistent grading. |
+| Target | Friends playing remotely in their own homes. Each player sees the dragon council in mixed reality. |
+| Main uncertainty | Can a small vision-language model judge the offered object consistently and quickly alongside Unity? Physical headset capture and inference are untested. |
+| Next experiment | M2 proposal · [Compare a local model](#judging-contract) with the existing classifier on the [same offerings](#real-object-trials). Measure accuracy, retries and latency before choosing a runtime. |
+| First playable | F judges one colour per 30-second hunt. Review or retake the crop, earn match and speed gold, then replay. PC controls work without a tracked grip. |
+| Evidence so far | [Real-object trials](#real-object-trials) distinguish player feedback from phone-photo simulations. [M1 results](#m1-results) cover the bridge and SSD. [V01 results](#v01-results) record the native capture failures. |
+
+### Task index
+
+| If working on | Read | Verify with |
+|---|---|---|
+| Camera or input | [V01](#v01-camera-probe), [Presentation](#presentation) | V01, T01, T02 |
+| Rounds or dialogue | [Council](#council), [Round flow](#round-flow) | T03, T04 |
+| Vision or scoring | [Judging contract](#judging-contract) | T02–T06 |
+| Remote play | [Remote sessions](#remote-sessions) | T05–T07 |
+| Characters or animation | [Art direction](#art-direction) | T08 |
+| Planning | [Delivery order](#delivery-order), [Decision log](#decision-log) | Exit criteria for the active milestone |
+
+**Status key** — **Agreed** records the creator's direction. **Proposed** supplies a concrete starting point for testing. **Open** identifies a choice that still needs evidence or a design decision. **Observed** records a result with a named environment. All implementation details and numbers below are proposed unless explicitly marked otherwise.
+
+## Player experience
+
+**Agreed.** Players are dragons. First person is the default during the hunt and presentation. The player may also see their own avatar during a ceremony or in a mirror. Friends should recognize each other by silhouette and expression, even across a small table. Competitive accuracy and speed share the stage with creative interpretation and comedy.
+
+**Example round.** D asks for a boat suitable for a mouse. One player presents a walnut shell, another a slipper. Their dragons wait with wrapped offerings. At reveal, the Elder peers into the slipper and declares, “A fine passenger vessel. I do worry about the smell.” Each player sees what earned gold. The slipper's owner bows with complete sincerity.
+
+The spatial payoff comes from the Elder leaning in to examine a real offering, a friend's dragon reacting across the table, and coins landing in each player's growing hoard. Keep these moments legible before adding menus or progression.
+
+## Council
+
+**Agreed direction.** D and F capture the original tone most closely. All three Elders have a place in the game. The letters refer to the [Elder sheet](#elder-reference). Titles are working names.
+
+| Elder | Specialty | What the player should feel | Performance cue |
+|---|---|---|---|
+| D · The Collector | Interpretation, Riddle | Clever alternatives are welcome | Peers over tiny spectacles, searches an enormous book, delights in a discovery |
+| E · The Sovereign | Royal Commission, Defence | Earning approval feels exceptional | Holds a long silence, raises one brow, strikes the gavel |
+| F · The Treasure Hunter | Appraisal | A good find is worth celebrating | Examines a detail through a loupe, announces the result with gusto |
+
+| Type | Example request | Evaluation principle |
+|---|---|---|
+| Appraisal | “Bring me something red and round.” | Assess each visible attribute independently. |
+| Interpretation | “Find a shield for a tiny knight.” | Accept plausible uses. Explain how the visible form fits. |
+| Riddle | “I have teeth but never bite.” | Accept a comb, zipper or other defensible answer. Check the clues. |
+| Royal Commission | “Bring a two-coloured vessel fit for a royal feast.” | Publish each requirement before the hunt. Separate decorative flair from mandatory criteria. |
+| Defence | “Explain why this colander belongs on my royal head.” | Consider the player's argument against the original request and evidence. |
+
+**Open — match format.** Test a rotating council first. Choose a round type, then assign its specialist. A later host choice could weight the round mix toward a particular Elder. Decide through playtesting whether the chosen Elder also presents every round. Keep prompt selection separate from scoring.
+
+**Proposed five-round sequence** — F Appraisal → D Interpretation → F Appraisal → D Riddle → E Royal Commission. Decide later whether Defence is an appeal, a standalone round or both. An appeal would reuse the locked submission and timestamp. Voice input is optional future work.
+
+## Round flow
+
+| State | Player sees | Transition |
+|---|---|---|
+| Ready | Local council table, other dragons, clear play area reminder | Players ready |
+| Brief | Elder, prompt, criteria and time allowance | Shared start time arrives |
+| Hunt | Passthrough, unobtrusive prompt and remaining time | Player presents an object or time expires |
+| Present | Framing ring and short visible countdown | Cancel back to Hunt, retry an unclear shot, or lock a valid capture |
+| Locked | Wrapped offering and waiting animation | All players locked or deadline passed |
+| Reveal | One offering and verdict at a time, with reactions | All results resolved or timed out |
+| Award | Gold lands in hoards, totals update once | Next brief or final standings |
+
+Judging may run while other players search. Keep submissions hidden until reveal. A missed deadline yields a pass for that round. If a service fails, report that separately from a failed match. Never make the room wait indefinitely.
+
+### Presentation
+
+- Keep prompts achievable with common objects within comfortable reach. Invite players to clear a play area and stay within it. Avoid challenges involving running, sharp tools, hot items or fragile valuables. Offer a pass.
+- Prefer framing and a short stable hold over precise pinch gestures. Show a preview of the actual crop and let the player cancel. A held object may hide fingers. Test a fallback trigger that requires no tracked grip.
+- Fade virtual paws near a physical object if they obscure the grasp. Keep the object, the real hand and the timer readable.
+- Start with visible colours, outlines and patterns. Say “looks wooden” or “looks bumpy” when appearance is what counts. A photograph cannot establish weight, feel or material composition.
+- Explain capture before use. Process only a deliberately submitted crop externally, with consent. Default remote reveals to a label and illustration. Photo sharing requires a separate opt-in. Discard temporary images when judging finishes.
+
+## Judging contract
+
+**Agreed direction · D07.** Evaluate a vision-language model (VLM) on one confirmed offering. Prefer inference on the headset. A cloud judge is an option for the hackathon. Model, deployment and permission to transmit images remain open. The installed M1 build still uses colour coverage.
+
+**Proposed experiment.** Start with the Windows bridge and a local model. Use the same reviewed crop for both evaluators in memory. Ask which object is presented, which visible attributes support the grade and whether a retake is needed. Include a neutral object against a matching background. Log only aggregate results. Compare cold start, typical and slow verdict times, consistency, false awards, missed matches and abstentions. Test camera access, memory, heat and frame rate on physical hardware separately.
+
+**Candidates, untested.** [Gemma 4 E2B](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) via [LiteRT-LM](https://ai.google.dev/edge/litert-lm/android) is a possible Android route. [PICO SpatialML](https://developer.picoxr.com/document/pico-unity-spatialml/reference-operators-run-model-inference-operator/) documents tensor-based model inference. Direct support for the complete VLM package is unconfirmed. Keep [Qwen3-VL](https://ollama.com/library/qwen3-vl/tags) as a PC comparison. For judging, verify a fresh [competition](https://pico-space-program.devpost.com/rules) installation can run without the developer's PC or credentials. Include a clearly labelled sample offering path if live input is unavailable.
+
+**Proposed.** Keep three responsibilities separate. The vision evaluator identifies visible evidence, game rules compute points, and the Elder delivers the result. A model may fulfil multiple roles in one call. The authoritative game code owns the score.
+
+| Record | Minimum fields |
+|---|---|
+| Round | round ID, type, Elder ID, prompt, ordered criteria, start, deadline, rules version |
+| Submission | round ID, player ID, submission ID, authoritative receipt time, temporary crop reference |
+| Evaluation | visibility, object label, one grade and short reason per criterion |
+| Award | submission ID, match points, speed points, total, verdict line, reaction |
+
+**Example evaluator output** for “red and round” and a red mug viewed from the side
+
+```json
+{
+  "visibility": "clear",
+  "object": "red mug",
+  "criteria": [
+    {"id": "red", "grade": "strong", "reason": "The body is red."},
+    {"id": "round", "grade": "partial", "reason": "The rim is circular, but the outline includes a handle."}
+  ]
+}
+```
+
+Treat visible text inside photos as part of the scene. Validate the response against the round's criteria. Unknown grades, missing IDs and duplicate IDs are evaluation errors. Never use model-supplied point totals. Provide a plain templated verdict if character dialogue fails.
+
+### Appraisal scoring v0
+
+Use this starting rubric only for Appraisal. Calibrate on a fixed set of examples before extending it to other types.
+
+1. Accept a submission received between start and deadline inclusive. Record receipt before inference. In solo play use local capture time. In remote play use server receipt of the submitted crop. Measure upload bias during testing.
+2. An unclear image can be replaced while time remains. Preserve the original receipt time for a clear submission undergoing service retries. A technical failure never becomes a poor attribute grade.
+3. Give equally weighted criteria values of 1 for strong, 0.5 for partial and 0 for absent. Match points equal 80 times the mean value.
+4. Award speed only when at least one criterion matches partially or better. Speed points equal 20 times the fraction of time remaining. Round the combined total once to the nearest integer, halves upward.
+5. Show the breakdown. Keep comedy awards separate. Allow tied totals in the prototype.
+
+| 30-second round | Grades | Elapsed | Match | Speed | Gold |
+|---|---|---:|---:|---:|---:|
+| Red apple | Strong, strong | 12 s | 80 | 12 | 92 |
+| Red mug | Strong, partial | 6 s | 60 | 16 | 76 |
+| Green ball | Absent, strong | 9 s | 40 | 14 | 54 |
+| Blue book | Absent, absent | 3 s | 0 | 0 | 0 |
+
+**Open.** Test whether partial matches deserve speed points. For creative rounds, compare a small published rubric against a simple accepted / declined decision with a separate player favourite. Avoid pretending subjective judgements have precise numerical accuracy.
+
+## Remote sessions
+
+**Agreed.** The primary multiplayer setting is friends in separate homes. Same-room and single-headset party modes are possible extensions.
+
+**Proposed.** Start with two clients joining a private room by code. Each places a table in local coordinates. Synchronize seat IDs, round state, shared deadlines, submission status, reveal order and awards. Each client animates its own copy of the council. No shared physical coordinate system is needed.
+
+- An authoritative session service owns the clock and ledger. Lock at most one clear submission per player per round. Make retries idempotent using submission IDs and a unique round/player award key.
+- Reconnecting clients fetch the current phase and totals. A disconnected player cannot block the timer. Use a bounded judging wait and a neutral technical-failure message.
+- Keep provider credentials server-side. Transmit minimal data. Do not send continuous room video to friends or the judge.
+- Networking provider, vision provider, hosting budget and retention settings remain open. A local fake evaluator should support deterministic game tests.
+
+## Art direction
+
+**Agreed.** B is the baseline. A and C demonstrate the desired range. Aim for the softness of a plush silhouette and the expressive acting of a classic 3D platformer. Literal plush material is optional. Use original designs, bold colour blocks, painted gradients and simple readable forms.
+
+### Player reference
+
+![A, B and C showing the range of avatar builds](<Concept Art/Dragon lineup 01.png>)
+
+**A** is round and soft. **B** is springy and balanced. **C** is angular and lean. Separate appearance from personality. Try a shared skeleton and modular features, then check the extreme builds for clipping before committing to a common rig.
+
+![Baseline B in four views](<Concept Art/Dragon B turnaround 01.png>)
+
+Preserve B's curled orange horns, teal crest, cheek freckles, broad muzzle and compact wings. The turnaround is conceptual. Reconcile the jaw, paws, wing roots and tail across views during modelling.
+
+![Approved acting reference for B](<Concept Art/Dragon B poses 01.png>)
+
+**Agreed expression target.** Clockwise from upper left, B celebrates, sulks, laughs, recoils, waits hopefully and presents a wooden spoon with enormous pride. Use the spoon pose as the submission gesture. Keep eyebrows, eyes and paws legible at tabletop distance.
+
+### Elder reference
+
+![D with a book, E with a gavel and F with a loupe](<Concept Art/Elder candidates 01.png>)
+
+The potato, raised eyebrow and magnified eye give each Elder a distinct reaction. Preserve those readable silhouettes during simplification. [Lineup prompt](<Concept Art/Dragon lineup 01 prompt.txt>) · [Sheet prompts](<Concept Art/Dragon sheets 01 prompts.txt>)
+
+## V01 Camera probe
+
+**Question.** Can the application acquire usable live physical-object pixels through the native camera API in the emulator? A hand skeleton, visible passthrough or an advertised extension alone cannot answer this.
+
+### Local environment
+
+**Observed in the sample setup.** Windows, Unity 6000.6.12f1, PICO Unity SDK 6.3.2 (`com.bytedance.pico.xr`), XR mode, PICO OS 6 emulator, PS3 Eye via PSCam4Win. The user saw hands and found precise grabs and buttons difficult.
+
+| Local reference | Purpose |
+|---|---|
+| `D:\SpaceProgram` | User's preferred location for tools, large downloads and Unity projects |
+| `D:\SpaceProgram\Projects\SpaceProgramCupToss` | Separate working sample for comparison |
+| `D:\SpaceProgram\Projects\HoardCameraProbe` and `D:\SpaceProgram\Builds\HoardCameraProbe.apk` | Isolated V01 test |
+| `D:\SpaceProgram\Projects\HoardAndSeek` and `D:\SpaceProgram\Builds\HoardAndSeek.apk` | M1 Unity build copy and installed ARM64 package |
+| `%LOCALAPPDATA%\SpaceProgram\PICO-SDK\6.3\emulator` | SSD copy of the 6.3.1 emulator and system images preferred by the game launcher. Original bundle remains under `D:\SpaceProgram\Tools\PICO-SDK`. |
+| `%USERPROFILE%\.pico\avd\SpaceProgramCupToss_631.avd` | Existing virtual device on the SSD. The two installations share this device. |
+| `D:\SpaceProgram\Evidence\runtime-now.log` | Lists `XR_PICO_camera_image` version 1 |
+| `D:\SpaceProgram\Evidence\pscam-camera.txt` | Reports the hand tracker opening a webcam |
+
+### Procedure and exit conditions
+
+1. Use an isolated Unity XR test scene in a separate project. Declare and request Android camera permission. Handle refusal visibly.
+2. Enumerate available cameras through `PXR_CameraImage`. Record camera IDs, negotiated format, resolution and result codes. Acquire and release frames correctly. Stop capture and release the session on exit.
+3. Display the acquired image inside the application. With the user's participation, move a coloured object left and right, exchange it for a different one and cover the lens briefly. Confirm that **the in-app image** changes in sync. Repeat with hand tracking enabled.
+4. Check orientation, crop alignment, colour and stability. Record only non-image diagnostics and observations. Keep this probe local.
+
+| Outcome | Consequence |
+|---|---|
+| Live objects visible and usable | Proceed to crop preview and a small recognition trial. Verify on physical hardware separately when available. |
+| Live feed conflicts with tracking | Retest without tracking. Evaluate hands-free submission and document the limitation. |
+| Virtual scene, blank frames or unavailable API | Record the exact failure. Try a separately labelled PC snapshot bridge with consent, or use a labelled fixture deck to test the game loop. Leave native object capture unverified. |
+| Permission refused | Explain how to retry or use fixtures. Do not open another capture path automatically. |
+
+Record each result with date, environment, input source, observed change, evidence location and next action. Keep device, emulator, bridge and fixture results separate.
+
+### Technical references
+
+[PICO camera API](https://developer.picoxr.com/document/unity/camera-image-data-management/) · [Emulator capabilities](https://developer.picoxr.com/document/pico-unity-quickstart/pico-emulator/) · [Webcam hand tracking](https://developer.picoxr.com/blog/pico-emu-handtrack/) · [Hackathon site](https://picospaceprogram.com/)
+
+### V01 results
+
+**Observed · 2026-12-26 · Windows · PICO emulator 6.3.1.** The test used the PS3 Eye through PSCam4Win. The emulator's saved front camera was `emulated`. A temporary launch setting mapped it to `webcam0` while the back camera remained `virtualscene`. The saved configuration was restored after starting the test guest.
+
+| Path | Observation |
+|---|---|
+| Android control | Temporary ARM64 Android app opened front camera 11 at 640 × 480. No preview callbacks arrived in either eye-hand or controller mode. The user saw a blank window. Removed the control and rebooted the guest to clear the camera client. |
+| Unity PICO XR | Camera permission granted. Both RGB IDs enumerated. Left camera, 640 × 640, 30 fps requested, RGBA8888, raw buffer, pinhole. Device and session creation returned success. The call to begin capture stalled. The user saw the loading screen. |
+| Camera service | Guest listed the Windows webcam. A legacy pipe handshake returned I/O error 5, then the fallback channel reported opening successfully. No first frame was observed. This sequence does not establish the root cause or rule out a working configuration on other systems. |
+| PC bridge · confirmed | The user saw live PS3 Eye video in the Unity probe and reported low frame rate. The bridge deliberately requests 8 fps at 640 × 480. Unity reported 125 texture uploads over about 15 seconds. This measures delivery, not headset display rate or end-to-end latency. |
+
+**Decision.** Use the [local PC bridge](CameraProbe/README.md) as the emulator input for the first playable. Keep the image source replaceable. This test did not establish native webcam passthrough, physical headset behaviour, simultaneous hand-joint reliability, or object recognition. For M1, measure frame age, check crop orientation and show the exact still being submitted. Judge a single confirmed frame. Keep motion-sensitive controls independent of the preview rate.
+
+Source files live in [CameraProbe](CameraProbe/). Native and bridge modes must stay independently labelled. No object recognition or remote sharing was tested.
+
+### M1 results
+
+**Observed · 2026-12-26 · Windows · PICO emulator 6.3.1 · Unity 6000.6.12f1 · PICO XR 6.3.2.** The installed `com.hoardseek.appraisal` app is separate from V01 and Cup Toss. [Game](Game/) contains the source and [a synthetic hunt](Game/Preview.png). The player reported working basic actions but could not see their camera. The automated session used generated colours. Opening the app alone also starts camera-free practice. Use the PC launcher for the live trial.
+
+| Test | Evidence and limits |
+|---|---|
+| Rules and controller | 29 C# checks and 6 Python tests passed. These cover the four T03 scores, invalid grade, exposure and age checks, timing, duplicate local awards, the FFmpeg crop, PC preview pixels at both sizes and clearing stale frames. |
+| Emulator with generated images | Rejected stale and dark input, retook a blue still, awarded 94 gold for red at 61% weighted coverage, then awarded zero for a mismatch and a pass without changing the bank. A separate yellow round earned 85. No webcam, headset or multiplayer validation. |
+| Startup and response | PICO logs report 360.2 s for an earlier HDD boot and 24.7 s on SSD, with different background workloads. The SSD start command took 47.9 s overall. With medium graphics, 84 generated crops had 36 ms median and 56 ms maximum controller round-trip time. These timings exclude camera and display. |
+| PS3 Eye through PSCam4Win | The user confirmed the real object appeared in the new PC preview and the correct frozen still appeared in PICO. The controller reached Inspecting and Verdict with no bridge capture process running. No live image was saved. Exact live grades, end-to-end frame rate and hand-ray reliability remain unverified. |
+
+**Prototype defaults.** Prompts cycle red, blue, green and yellow. Capture waits one second for a fresh image. Review expires after 15 seconds and a retake keeps the original deadline. The [colour evaluator](Game/Assets/Appraisal.cs) uses three nearest swatches and weights the centre more heavily. Partial credit starts at 12% and strong at 42%. Fingers and background count. The game cannot identify objects or materials. F has [three illustrated poses](Game/Art-prompt.md) and authored lines. No remote service evaluates or stores submissions.
+
+### Real-object trials
+
+**Player report · 2026-12-26 · Windows, PICO emulator, PS3 Eye.** Performance was good. Clear matches usually passed, but the same object sometimes received different verdicts and lighting mattered. A yellow sponge never passed. The player described the webcam image as grainy and washed out. No exact webcam scores, camera settings or rejected frames were collected.
+
+**Separate offline check · same day.** The player supplied a **phone** photograph of the sponge. The current C# evaluator ran in memory on selected square regions sampled onto its 384 × 384 grid. No photograph or crops were added to the project. The numbers below are weighted yellow coverage. Partial starts at 12% and strong at 42%.
+
+| Region | Original | Reduced detail | Added grain | 30% less colour |
+|---|---:|---:|---:|---:|
+| Wide centre square | 18% | 19% | 19–21% | 6% |
+| Whole sponge with surroundings | 29% | 30% | 27–28% | 9% |
+| Closer view | 42% | 44% | 37–38% | 14% |
+| Mostly yellow foam | 62% | 63% | 54–55% | 21% |
+| Tabletop patch | 0% | 0% | 0% | 0% |
+
+Each column varies one factor. Reduced detail averages 4 × 4 blocks to 96 × 96 effective resolution. Grain adds independent uniform RGB noise of ±20 on a 0–255 scale across 20 trials. Colour loss moves each channel 30% toward the pixel's channel mean. A separate 5% reduction in green moved the closer view from 42% to 35%. These sensitivity checks do not establish the PS3 Eye's actual response or reproduce a particular live rejection.
+
+**Synthetic control.** A centred grey square half the frame width on a yellow field scored 50% yellow. Swapping the two colours also scored 50%. Either earns a strong match. Lowering thresholds alone leaves this failure in place.
+
+**Proposed next check.** Hold the sponge and camera still, then compare repeated readings for the broad yellow side, the mixed face, a saturated yellow control and a neutral object on yellow. Repeat under a second light. Compare central colour strength, whole-frame coverage, grade variation and time to settle. Keep aggregate values only. Evaluate an object-focused score against these controls before adopting a new rubric.
+
+## Delivery order
+
+**Proposed hackathon plan.** Each row has an observable exit condition. Keep the solo loop demonstrable while adding multiplayer.
+
+| Milestone | Exit condition |
+|---|---|
+| M0 · Capture feasibility | Met for emulator development via the PC bridge. Native capture remains open. |
+| M1 · F's solo Appraisal | Demonstrated on the emulator. Live framing and frozen review confirmed by the user. Verdict observed. Score arithmetic, single award and replay checked with generated inputs. |
+| M2 · Reliable judging | Test clear matches, near misses, obvious failures and unclear frames. Record repeated grade consistency, latency and per-round cost before choosing a provider. |
+| M3 · Remote reveal | Two clients in separate spaces join, get the same prompt, reveal different offerings and finish with matching totals. |
+| M4 · Variety and polish | Add D's Interpretation and animated reactions. Demo the competitive and comic loops in one short match. |
+| Expansion | Riddles, E's Royal Commission and Defence, weighted matches, more builds, voice and co-located play. |
+
+If time is tight, preserve a reliable end-to-end round and the remote reveal before adding more characters. Recheck the event's submission requirements before packaging.
+
+## Acceptance cases
+
+See [M1 results](#m1-results) for automated coverage. T01, real camera errors, dialogue variation, remote synchronization and T08 need separate playtests.
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| T01 | Object obscures fingers | Player can present it without a precise grab. The ring does not block the object. |
+| T02 | Crop is unclear or camera access denied | Clear retry or fallback guidance. No false negative grade, hidden upload or unapproved photo reveal. |
+| T03 | Run the four scoring examples | Gold totals are 92, 76, 54 and 0. |
+| T04 | Change Elder dialogue or return malformed grades | Dialogue leaves totals unchanged. Invalid grades trigger error handling. |
+| T05 | Submit at deadline, then one tick late. Add inference delay. | On-time entry earns match points only. Late entry is rejected. Inference delay changes no score. |
+| T06 | Duplicate submission, retry or reconnect | One award per player per round. Both clients see the same ledger. |
+| T07 | One player passes or disconnects | Remaining players finish. No early reveal of locked offerings. |
+| T08 | View dragons across the table | Players can distinguish hopeful, proud, offended and delighted reactions without captions. |
+
+## Decision log
+
+| ID | Status | Decision or next evidence |
+|---|---|---|
+| D01 | Agreed | First-person dragon identity, remote friends, competitive and creative challenges. |
+| D02 | Agreed | B anchors player design. Preserve A–C variety and B's expression range. |
+| D03 | Agreed direction | Associate F with Appraisal, D with Interpretation and Riddle, E with Royal Commission and Defence. |
+| D04 | Open | Compare rotating specialists and host-selected weights after a mixed match is playable. |
+| D05 | Agreed | Proceed with the PC bridge for emulator development after user-confirmed live video. Verify native capture independently on hardware. |
+| D06 | Open | Select a scoring rubric after repeated examples and player feedback. Decide how to handle appeals. |
+| D07 | Agreed direction | Evaluate a VLM because M1 missed a yellow sponge and counted background pixels. Prefer headset-local inference. Consider a cloud option for the hackathon, subject to a separate data decision. |
+
+When a decision changes, revise the affected section and its acceptance cases together. Keep stable IDs for future handoffs. Record the reason and evidence in this table so the next contributor can resume without reconstructing the discussion.
