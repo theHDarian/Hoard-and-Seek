@@ -1,0 +1,63 @@
+:root{color-scheme:dark;--gold:#ffcd73;--mint:#95dfcf;--ink:#102431}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:auto;width:min(94%,910px);font:16px/1.45 "Segoe UI",sans-serif;color:#fff3d6;background:radial-gradient(ellipse at 22% 20%,#21535a,transparent 56%),linear-gradient(130deg,#132e3d,#0c1827);min-height:100vh}
+header,footer,#hero,#lobby,#actions,#capture,form,.player{display:flex;align-items:center;gap:14px}
+header,footer{justify-content:space-between;padding:18px 0;border-bottom:1px solid #f5ca743d}
+header b{font: bold 28px Georgia;color:var(--gold)}
+header i{color:#ffeaca}
+small{font-weight:700;color:var(--mint);letter-spacing:2px;font-size:12px}
+#hero{padding:12px 0;justify-content:center;gap:4%}
+#elder{width:40%;aspect-ratio:1;background:url(/hunter.png) left center/300% 100% no-repeat;filter:drop-shadow(0 12px 14px #090c1555)}
+#elder.inspect{background-position:center}
+#elder.cheer{background-position:right}
+#speech{width:54%}
+h1{font: bold clamp(32px,4.6vw,54px)/1.04 Georgia;margin:9px 0;letter-spacing:-1.5px}
+p{margin:14px 0;color:#d5e7e3}
+button,a,input{font:inherit;font-weight:650;border-radius:12px;padding:11px 19px}
+button,a{cursor:pointer;color:var(--ink);background:var(--gold);border:1px solid #ffda91;box-shadow:0 3px #bc803c;text-decoration:none;display:inline-block}
+button:hover,a:hover{filter:brightness(1.13);transform:translateY(-1px)}
+button:disabled{opacity:.65;cursor:default;transform:none}
+.quiet,a,input{background:#234354;border:1px solid #497080;color:#fff3d6;box-shadow:none}
+input{min-width:0;width:185px;background:#0c2230;text-transform:uppercase;letter-spacing:1px}
+form{margin:16px auto}
+#seats,#samples{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+.player{background:#091e2dbd;border:1px solid #35505c;border-radius:16px;padding:17px;min-height:106px}
+.player.me{border-color:#74cabb}
+.player b{color:var(--gold)}
+.player span{color:#c6dad7;font-size:14px;display:block}
+.player strong{font: bold 24px Georgia;color:var(--gold);margin-left:auto;text-align:center}
+.player strong span{font:12px "Segoe UI";letter-spacing:1px}
+#lobby,#actions{justify-content:center;margin:22px 0;flex-wrap:wrap}
+#samples{grid-template-columns:repeat(4,1fr);margin-top:16px}
+#samples button{background:#203d50;border-color:#395866;color:white;box-shadow:0 3px #091924;font-size:15px}
+svg{width:64px;display:block;margin:0 auto 4px;flex-shrink:0;filter:drop-shadow(0 4px 4px #0004)}
+#capture{justify-content:center;margin-top:14px;flex-wrap:wrap}
+#capture div{max-width:360px}
+canvas,video{width:min(270px,90vw);aspect-ratio:1;object-fit:cover;border:2px solid var(--gold);border-radius:16px}
+#error{color:#ffd49f;text-align:center}
+footer{border:0;border-top:1px solid #f5ca743d;font-size:13px;color:#96b8c2}
+#leave{color:inherit;background:none;border:0;box-shadow:none;padding:4px}
+@media(max-width:690px){
+ header b{font-size:21px}small{letter-spacing:1px;font-size:10px}
+ #hero{gap:1%}#elder{width:32%}#speech{width:67%}h1{font-size:29px}p{font-size:14px}
+ button,a,input{padding:9px 10px;font-size:14px}
+ .player{padding:10px;gap:6px;flex-wrap:wrap}.player span{font-size:12px}.player strong{font-size:19px}
+ #samples{grid-template-columns:1fr 1fr}svg{width:42px}
+ #capture div{text-align:center}
+}
+#elder{border-radius:48% 48% 27% 27% / 48% 48% 22% 22%;box-shadow:0 0 0 3px #e9be71,0 0 0 9px #102b36,0 0 0 10px #caa46288,0 16px 40px #06131f80}
+#hero{padding:32px 0;gap:7%}
+#speech{width:52%}
+#elder{width:37%}
+#seats .player{border-top:2px solid #d1a865}
+#seats .me{border-top-color:var(--mint)}
+@media(max-width:690px){
+ #hero{gap:6%}#elder{width:30%}#speech{width:62%}#entry form{gap:5px}
+ header b{font-size:19px}header small{letter-spacing:.5px}
+}
+@media(max-height:800px) and (min-width:691px){
+ #elder{width:28%}#hero{padding:22px 0}
+ #speech{width:58%}#capture canvas,#capture video{width:190px}
+ #capture div{max-width:390px}
+}

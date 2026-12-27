@@ -1,5 +1,7 @@
 # Hoard & Seek
 
+**M3 preview** · [Play the two-seat room](Game/Room/README.md) on a Windows PC. The Unity APK remains solo.
+
 A mixed reality scavenger hunt for the PICO Space Program Unity track. You're a young dragon with 30 seconds to find a treasure. Present it to the Treasure Hunter, inspect the frozen offering and earn gold for the match and your speed.
 
 ![A synthetic yellow offering in the PICO OS 6 emulator](Game/Preview.png)
@@ -11,7 +13,7 @@ Open [Game](Game/) in Unity 6000.6.12f1 with Android build support. The XR scene
 - Opening the installed APK directly starts camera-free practice with a simulated gem.
 - The real-object experiment uses a separate Windows controller, a PS3 Eye and a local ADB connection. The launcher currently assumes the developer's tool locations and virtual device name.
 - The first playable judges colour coverage locally. Remote multiplayer and physical headset capture are unverified.
-- The [local comparison panel](Game/Vision.md) runs three Qwen3-VL 4B prompts and the original colour judge against a single reviewed PS3 Eye image on a Windows PC.
+- The [local comparison panel](Game/Vision.md) runs Revised Qwen3-VL 4B, Hybrid and the original colour judge against a single reviewed PS3 Eye image on a Windows PC.
 
 ## Development
 

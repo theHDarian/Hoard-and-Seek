@@ -24,6 +24,7 @@ class Panel(unittest.TestCase):
         root.withdraw()
         eye=Mock(latest=None,error="")
         model=Mock(name="Qwen")
+        model.infer.return_value=('{"bbox_2d":[50,50,950,950]}',.75)
         model.evaluate.return_value=Result("strong",.8,"cup · red")
         def widgets(w):
             for child in w.winfo_children():
@@ -44,7 +45,7 @@ class Panel(unittest.TestCase):
                     root.after(25,step,n,attempts+1)
                     return
                 if n in (0,3):
-                    eye.latest=(time.monotonic(),bytes((215,20,15))*384**2)
+                    eye.latest=(time.monotonic(),bytes((235,205,32))*384**2)
                 if n in (1,4):
                     frame=image
                     eye.latest=None
@@ -53,9 +54,12 @@ class Panel(unittest.TestCase):
                     self.assertEqual(frame,image)
                 if n==6:
                     self.assertNotIn("Second look",buttons)
+                    buttons["Show measured area"].invoke()
+                    self.assertIn("Hide measured area",[w.cget("text") for w in buttons.values()])
                     self.assertTrue(all(str(w.cget("state"))=="disabled" for w in widgets(root) if isinstance(w,tk.Radiobutton)))
                 if n==7:
                     self.assertFalse(image)
+                    self.assertEqual(str(buttons["Show measured area"].cget("state")),"disabled")
                 buttons[action].invoke()
                 if n<7:
                     root.after(100,step,n+1)

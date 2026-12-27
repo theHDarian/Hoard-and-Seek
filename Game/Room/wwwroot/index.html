@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoard &amp; Seek • Two dragons</title>
+<link rel="stylesheet" href="/style.css">
+<header><b>Hoard <i>&amp;</i> Seek</b><small id="room">TWO DRAGONS</small></header>
+<main>
+ <section id="hero">
+  <div id="elder" aria-label="The Treasure Hunter" role="img"></div>
+  <div id="speech">
+    <small id="kicker">THE TREASURE HUNTER</small>
+    <h1 id="title">A duel of hoards</h1>
+    <p id="line">Two dragons. One colour. Bring me a treasure in 30 seconds.</p>
+    <div id="entry">
+     <button id="create">Create a room</button>
+     <form id="join"><input id="code" aria-label="Room code" placeholder="Room code" required maxlength="10" autocomplete="off"><button class="quiet">Join</button></form>
+    </div>
+  </div>
+ </section>
+ <section id="match" hidden>
+  <div id="seats"></div>
+  <div id="lobby" hidden>
+   <a id="friend" rel="noopener noreferrer" target="_blank">Open second seat ↗</a>
+   <button id="ready">Ready up</button>
+  </div>
+  <div id="hunt" hidden>
+   <div id="samples"></div>
+   <div id="capture" hidden>
+    <video id="video" autoplay muted playsinline></video>
+    <canvas id="still" width="384" height="384" hidden></canvas>
+    <div><p id="consent">Only the square you confirm goes to this PC’s judge. Your friend sees a label.</p>
+    <button id="freeze">Freeze square</button><button id="offer" hidden>Send square to judge</button>
+    <button class="quiet" id="cancel">Discard</button></div>
+   </div>
+   <div id="actions"><button class="quiet" id="camera">Use camera</button><button id="pass" class="quiet">Pass</button></div>
+  </div>
+ </section>
+ <p id="error" role="alert"></p>
+</main>
+<footer><span id="mode">Private room · Local preview</span><button id="leave" hidden>Leave room</button></footer>
+<script src="/room.js"></script>
+</html>

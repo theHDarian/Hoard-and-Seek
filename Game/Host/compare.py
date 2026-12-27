@@ -8,16 +8,17 @@ import threading
 import time
 import tkinter as tk
 
+from hybrid import hybrid
 from judges import Judge, CHECKS, png, original
 from play import BASE, Eye, Preview
 
-REPORT = BASE / "Evidence/hoard-second-look.json"
-NAMES = ("M1", "Combined", "Revised", "Size")
+REPORT = BASE / "Evidence/hoard-hybrid.json"
+NAMES = ("M1", "Revised", "Hybrid")
 BG, CARD, GOLD, MINT, WHITE = "#102336", "#1a3547", "#ffce70", "#8be7c6", "#f4f0e6"
 
 
 def grade(results):
-    return results["Combined"].grade if "Combined" in results else "retry"
+    return results["Hybrid"].grade if "Hybrid" in results else "retry"
 
 
 def elder(results, target, second):
@@ -99,6 +100,14 @@ def main():
     label(left,"Hoard & Seek",19,GOLD)
     feed=label(left,"PS3 Eye  /  Camera off",10,MINT)
     preview=Preview(left,side)
+    outline=preview.canvas.create_rectangle(0,0,0,0,outline=MINT,width=2,dash=(6,3),state="hidden")
+    def toggle_region():
+        visible=preview.canvas.itemcget(outline,"state")=="normal"
+        preview.canvas.itemconfigure(outline,state="hidden" if visible else "normal")
+        region_button.configure(text="Show measured area" if visible else "Hide measured area")
+    region_button=button(left,"Show measured area",toggle_region)
+    region_button.configure(state="disabled",pady=3)
+    region_button.pack(fill="x")
     label(left,"Only the frozen square is judged.\nNo uploads or image files.",10,WHITE)
     label(right,"The Treasure Hunter",17,GOLD)
     target=tk.StringVar(value="YELLOW")
@@ -114,7 +123,7 @@ def main():
         choices.append(w)
     status=label(right,"Preparing the local models…",11,MINT,wraplength=390,height=3)
     cards={}
-    for name,caption in zip(NAMES,("M1  ·  Colour coverage","Qwen  ·  Combined","Qwen  ·  Strict","Qwen  ·  Size-based")):
+    for name,caption in zip(NAMES,("M1  ·  Whole square","Revised  ·  Qwen without colour examples","Hybrid  ·  Revised + region colour check")):
         box=tk.Frame(right,bg=CARD,padx=10,pady=3)
         box.pack(fill="x",pady=3)
         h=label(box,caption,10,GOLD)
@@ -149,9 +158,8 @@ def main():
             if stop.is_set():
                 return
             events.put(("info","Warming up Qwen with a generated image."))
-            judge.evaluate(png(bytes((76,130,215))*384**2),"BLUE",combined=True)
+            judge.evaluate(png(bytes((76,130,215))*384**2),"BLUE",revised=True)
             events.put(("ready",None))
-            reverse=False
             while not stop.is_set():
                 task=jobs.get()
                 if task is None:
@@ -164,18 +172,17 @@ def main():
                         events.put(("retry",None))
                         continue
                     picture=png(rgb)
-                    variants=NAMES[1:]
-                    for variant in (reversed(variants) if reverse else variants):
+                    events.put(("info","Reading the item with Qwen…"))
+                    try:
+                        base=judge.evaluate(picture,colour,revised=True)
+                        results["Revised"]=base
                         if stop.is_set():
                             return
-                        events.put(("info",f"Testing {variant}…"))
-                        try:
-                            results[variant]=judge.evaluate(picture,colour,combined=variant=="Combined",refined=variant=="Revised",
-                                                           size_based=variant=="Size")
-                        except Exception:
-                            # Never log HTTP bodies or object descriptions.
-                            pass
-                    reverse=not reverse
+                        events.put(("info","Locating the item and measuring its colours…"))
+                        results["Hybrid"]=hybrid(judge,picture,rgb,colour,base)
+                    except Exception:
+                        # Keep valid results on locator failure. Never log model responses.
+                        pass
                     events.put(("result",(colour,expected,results)))
                 finally:
                     rgb=picture=None
@@ -187,6 +194,8 @@ def main():
     def clear():
         nonlocal still
         still=None
+        preview.canvas.itemconfigure(outline,state="hidden")
+        region_button.configure(state="disabled",text="Show measured area")
         preview.canvas.itemconfigure(preview.photo,image="")
         preview.canvas.itemconfigure(preview.copy,text="Camera off")
         preview.image=preview.tick=None
@@ -194,7 +203,7 @@ def main():
     def change(stage,text):
         nonlocal mode
         mode=stage
-        root.title(f"Hoard & Seek  /  Second look  /  {stage.title()}  /  {stats.trials} tested")
+        root.title(f"Hoard & Seek  /  Hybrid comparison  /  {stage.title()}  /  {stats.trials} tested")
         status.configure(text=text)
         for widget in choices:
             widget.configure(state="disabled" if second or stage in ("busy","loading","result") else "normal")
@@ -307,6 +316,10 @@ def main():
                     change("result","Exposure failed. No verdict." if second else "Too dark or bright for my lens! Try a second look in even light.")
                 else:
                     colour,expected,results=value
+                    measured=results.get("Hybrid")
+                    if measured and measured.region:
+                        preview.canvas.coords(outline,*(v*side/384 for v in measured.region))
+                        region_button.configure(state="normal")
                     if second:
                         stats.followups[grade(first)+"->"+grade(results)]+=1
                     else:

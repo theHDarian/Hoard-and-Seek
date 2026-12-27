@@ -1,8 +1,10 @@
 # Hoard & Seek · Solo Appraisal
 
+**M3 preview** · [Play the two-seat room](Room/README.md) on a Windows PC. The Unity APK remains solo.
+
 A short colour hunt with the Treasure Hunter for the PICO OS 6 Unity track. This project is independent of Cup Toss and the V01 probe. See the [design document](../GAME_DESIGN.md) for the council and planned game modes.
 
-For the separate Windows experiment comparing three Qwen3-VL prompts and this build on the same PS3 Eye offering, see [Local judge comparison](Vision.md).
+For the separate Windows experiment comparing Revised Qwen, Hybrid and this build on the same PS3 Eye offering, see [Local judge comparison](Vision.md).
 
 ## Play here on Windows
 

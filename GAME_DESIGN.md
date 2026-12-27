@@ -8,10 +8,10 @@ You are a young dragon. Somewhere in your home is the perfect treasure for an ab
 
 | Field | Current state |
 |---|---|
-| Phase | M2 · Qwen3-VL 4B selected for [PC prompt testing](Game/Vision.md). The [M1 Unity game](Game/README.md) still uses its original colour scorer. |
+| Phase | M2 provisionally complete. M3 · [two-player room](Game/Room/README.md) running on PC. The [M1 Unity game](Game/README.md) is still solo. |
 | Target | Friends playing remotely in their own homes. Each player sees the dragon council in mixed reality. |
-| Main uncertainty | Do the early results generalize to other colours, lighting and misleading backgrounds? Unity running alongside a VLM, physical headset capture and headset inference are untested. |
-| Next experiment | Test Combined against Strict and Size on identical offerings. Track [second looks](#second-look-experiment) separately from first-view accuracy. Check object naming and lighting before Unity integration. |
+| Main uncertainty | The local room has two browser seats. Separate homes, Unity room integration, live browser camera capture and physical PICO colour reproduction are unverified. |
+| Next experiment | Connect one Unity seat to the local room with a second browser seat. Verify the same prompt, private lock, reveal and totals. Test a second device over private transport with samples before any remote photos. |
 | First playable | F judges one colour per 30-second hunt. Review or retake the crop, earn match and speed gold, then replay. PC controls work without a tracked grip. |
 | Evidence so far | [Local judge results](#local-judge-results) distinguish generated controls and live PS3 Eye trials. [M1 results](#m1-results) cover the bridge and SSD. [V01 results](#v01-results) record native capture failures. |
 
@@ -92,7 +92,7 @@ Judging may run while other players search. Keep submissions hidden until reveal
 
 **Agreed direction · D07.** Evaluate a vision-language model (VLM) on one confirmed offering. Prefer inference on the headset. A cloud judge is an option for the hackathon. Model, deployment and permission to transmit images remain open. The installed M1 build still uses colour coverage.
 
-**PC experiment.** [The panel](Game/Vision.md) compares three Qwen prompts on one reviewed square. All see identical pixels. None sees the requested colour or the player's expectation. The PC derives strong, partial, absent or retry. In an initial generated test, Gemma called a yellow disc yellow but still gave it a strong grade for blue when asked to assign the grade itself.
+**PC experiment.** [The panel](Game/Vision.md) compares Revised Qwen, Hybrid and the original pixel scorer on one reviewed square. All see identical pixels. None sees the requested colour or the player's expectation. The PC derives strong, partial, absent or retry. In an initial generated test, Gemma called a yellow disc yellow but still gave it a strong grade for blue when asked to assign the grade itself.
 
 **Headset route, untested.** [Gemma 4 E2B](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) via [LiteRT-LM](https://ai.google.dev/edge/litert-lm/android) is a possible Android route. [PICO SpatialML](https://developer.picoxr.com/document/pico-unity-spatialml/reference-operators-run-model-inference-operator/) documents tensor-based model inference. Direct support for the complete VLM package is unconfirmed. For judging, verify a fresh [competition](https://pico-space-program.devpost.com/rules) installation can run without the developer's PC or credentials. Include a clearly labelled sample offering path if live input is unavailable.
 
@@ -133,7 +133,7 @@ Treat visible text inside photos as part of the scene. Validate the response aga
 
 The rule for the player is “Shades count. Neighbouring colours need a visible patch of the requested colour.” A visible but debatable hue is a rubric question. The test panel's **Unsure** choice collects predictions without imposing a correct verdict. **Poor image** expects a retry. Earlier trials labelled retry for a teal drive or an orange tool reflected uncertainty, so exclude those when comparing accuracy under the new rubric. Never infer a bad exposure from the earlier label alone.
 
-Only the size-based prompt explicitly offers teal as a label. Different camera colours or model descriptions can still change the result. Keep the named examples separate from any claim that the model reliably implements these rules.
+Size, Combined and the current Revised schema allow teal as a label. Different camera colours or model descriptions can still change the result. Keep the named examples separate from any claim that the model reliably implements these rules.
 
 ### Appraisal scoring v0
 
@@ -164,6 +164,12 @@ Use this starting rubric only for Appraisal. Calibrate on a fixed set of example
 - Reconnecting clients fetch the current phase and totals. A disconnected player cannot block the timer. Use a bounded judging wait and a neutral technical-failure message.
 - Keep provider credentials server-side. Transmit minimal data. Do not send continuous room video to friends or the judge.
 - Networking provider, vision provider, hosting budget and retention settings remain open. A local fake evaluator should support deterministic game tests.
+
+### M3 room test
+
+**Observed · Windows, 2026-12-26.** The [development host](Game/Room/README.md) serves two private browser seats over loopback and links Unity's Score class. Thirteen clock and ledger checks passed, including T05–T07 cases. Over HTTP a generated square judged by local Revised Qwen and a simulated mug scored 100 and 60. Both clients agreed. A second round of passes preserved totals. A separate two-tab browser match showed identical red prompts, a sealed first submission, an ordered reveal and totals of 97 and 56 for the practice apple and mug. Reloading the second seat restored those totals. No live camera was opened in these checks.
+
+**Open.** These are development clients sharing a PC. No external relay, field deployment, emulator seat or headset capture was tested. The PC receives a confirmed crop for judging only. The peer receives a generic illustration and label. Explicitly resolve remote photo consent before using the camera across homes.
 
 ## Art direction
 
@@ -327,7 +333,29 @@ The third variant scored 14/17 on generated controls (0.85 s median). It fixed t
 
 **PS3 Eye observations.** Three expected matches, each offered twice. Combined missed a navy bag for blue and a green book for green on both views. It gave partial credit both times for the red and blue back of a tissue box offered for red. Strict and Size each accepted the bag alone on the first view. Combined's first-view median was 0.86 s. No Combined grade changed. This small all-positive sample cannot measure false positives or establish a winning prompt.
 
+**Paired local replay.** The live second-view screenshots showed Combined reporting teal on the navy package and pale green book, and teal plus red on the tissue box. Strict and Size reported blue on all three. On Windows with Qwen3-VL 4B, replay each 384 px submitted square and separately fit each phone reference to 384 px with grey padding. The variant removed only “teal for blue-green,” while retaining teal as an allowed answer. Each cell shows original → variant. No photos saved to the project.
+
+| Offering | Webcam screenshot replay | Phone reference replay |
+|---|---|---|
+| Navy package | teal → blue | teal → blue |
+| Pale green book | blue-green (teal) → blue | yellow → yellow, identified as a scroll |
+| Tissue box | teal → blue + red | blue + red → blue + red |
+
+The original webcam replay missed the red panel credited live. The discrepancy is unresolved. The phone views also changed framing and light. These six paired checks suggest prompt sensitivity on navy and leave pale green unresolved. They do not isolate camera quality or justify scoring teal as either target.
+
 **Separate local replay.** Combined graded both submitted squares from the earlier dim and bright gold can screenshots strong yellow. It described the dim view as a cup. These were in-memory screenshot crops, independent of the three live trials. Check neutral objects under similar light before assuming the yellow result generalizes.
+
+### Hybrid comparison
+
+**PC test only.** The [comparison panel](Game/Vision.md) now shows M1, Revised (no colour examples) and Hybrid (same Revised answer plus an independent Qwen bounding box and local pixel check). Second look transitions now track Hybrid. The previous Combined experiment remains historical. Unity scoring is unchanged.
+
+**Windows, RX 6700 XT, Qwen3-VL 4B.** The [paired controls](Game/Tests/paired.py) gave Revised 19/22 and Hybrid 20/22 exact grades. Median times excluding the first pair were 0.86 s and 1.73 s respectively, with Hybrid including Revised. Hybrid recovered muted yellow. Both credited a small bottle cap and missed the covered-lens retry in this raw test. The live exposure guard runs first.
+
+**In-memory replay of earlier PS3 Eye second views.** Both graded the navy package strong blue, the pale green book absent for green and the tissue box partial for red. Rounded target coverage inside the measured regions was 98%, 0% and 0%. Qwen supplied the partial match. These are screenshot replays, not fresh captures. The pixel method cannot reliably recover washed-out hues. Physical headset testing remains open.
+
+**Live M2 closeout · Windows, PS3 Eye.** In the final nine-trial panel session eight first views were scored and one was unsure. M1 scored 4/8. Revised and Hybrid each scored 5/8 with identical first grades. Median time across nine first views was 0.874 s and 1.733 s respectively. All four Hybrid second views stayed absent in this session. A separate cable screenshot showed Hybrid changing absent to partial on a second look at 37% yellow coverage. Do not pool that with this session. The package and blue and red tissue box prompts worked. The white controller did not pass on its tiny accent. The pale green book and dim gold can remained misses. The orange item was marked expected yellow in the panel, although the proposed hue rule excludes orange. Preserve the original denominator. Local inference incurs no per-request provider fee. Power cost was not measured.
+
+**Decision.** M2 is provisionally complete at the creator's request. Use Revised first for the PC room based on the latency difference. Keep Hybrid experimental. No improvement on physical hardware has been demonstrated.
 
 ## Delivery order
 
@@ -337,8 +365,8 @@ The third variant scored 14/17 on generated controls (0.85 s median). It fixed t
 |---|---|
 | M0 · Capture feasibility | Met for emulator development via the PC bridge. Native capture remains open. |
 | M1 · F's solo Appraisal | Demonstrated on the emulator. Live framing and frozen review confirmed by the user. Verdict observed. Score arithmetic, single award and replay checked with generated inputs. |
-| M2 · Reliable judging | Test clear matches, near misses, obvious failures and unclear frames. Record repeated grade consistency, latency and per-round cost before choosing a provider. |
-| M3 · Remote reveal | Two clients in separate spaces join, get the same prompt, reveal different offerings and finish with matching totals. |
+| M2 · Reliable judging | Provisionally complete by creator decision. [Hybrid results](#hybrid-comparison) support Revised for this PC experiment. Keep pale green and dim metallic colours as known misses. |
+| M3 · Remote reveal | In progress. [Two browser seats on one PC](#remote-sessions) verified. Two clients in separate spaces still need to join, receive the same prompt, reveal different offerings and finish with matching totals. |
 | M4 · Variety and polish | Add D's Interpretation and animated reactions. Demo the competitive and comic loops in one short match. |
 | Expansion | Riddles, E's Royal Commission and Defence, weighted matches, more builds, voice and co-located play. |
 
@@ -346,7 +374,7 @@ If time is tight, preserve a reliable end-to-end round and the remote reveal bef
 
 ## Acceptance cases
 
-See [M1 results](#m1-results) for automated coverage. T01, real camera errors, dialogue variation, remote synchronization and T08 need separate playtests.
+See [M1 results](#m1-results) for automated coverage. T01, real camera errors, dialogue variation, cross-device synchronization and T08 need separate playtests.
 
 | ID | Scenario | Expected result |
 |---|---|---|

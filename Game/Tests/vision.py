@@ -8,6 +8,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]/"Host"))
 from judges import Judge, FILES, Result, decode, png, original, SIZE
 from compare import Stats
+from hybrid import bounds, hybrid, tone
 from on_device import sample
 
 
@@ -30,6 +31,26 @@ def cases():
 
 
 class Contracts(unittest.TestCase):
+    def test_box(self):
+        self.assertIsNone(bounds('{"bbox_2d":[0,0,0,0]}'))
+        for box in ([0,0,1001,1000],[850,0,0,500],[0,0,500],[True,0,800,900]):
+            self.assertRaises(ValueError,bounds,json.dumps(dict(bbox_2d=box)))
+
+    def test_region(self):
+        model=Judge("Qwen")
+        grey=(140,140,140)
+        navy=(39,55,130)
+        with patch.object(model,"infer",return_value=('{"bbox_2d":[250,250,750,750]}',.1)):
+            def check(fg,bg,grade):
+                return hybrid(model,b"",square(fg,bg),"BLUE",Result(grade,.3,"")).grade
+            self.assertEqual(check(grey,navy,"absent"),"absent")
+            self.assertEqual(check(navy,grey,"absent"),"strong")
+            self.assertEqual(check(navy,grey,"retry"),"retry")
+            self.assertEqual(check((20,180,55),grey,"strong"),"retry")
+            self.assertEqual(check(grey,navy,"partial"),"partial")
+        self.assertIsNone(tone(40,145,145))
+        self.assertIsNone(tone(230,125,35))
+
     def test_size(self):
         data=dict(object="jar",dominant="clear",secondary="red",layout="large_panels")
         self.assertEqual(decode(json.dumps(data),"RED",0,size_based=True).grade,"partial")
@@ -38,10 +59,10 @@ class Contracts(unittest.TestCase):
 
     def test_unsure(self):
         stats=Stats()
-        stats.add("GREEN","unsure",{"Size":Result("absent",.8,"device")})
+        stats.add("GREEN","unsure",{"Revised":Result("absent",.8,"device")})
         self.assertEqual(stats.summary()["scored"],0)
-        stats.add("YELLOW","absent",{"Size":Result("absent",.9,"tool")})
-        self.assertEqual((stats.trials,stats.scored,stats.grades["Size"]["correct"]),(2,1,1))
+        stats.add("YELLOW","absent",{"Revised":Result("absent",.9,"tool")})
+        self.assertEqual((stats.trials,stats.scored,stats.grades["Revised"]["correct"]),(2,1,1))
 
     def test_body_layout(self):
         for layout,grade in [("plain","absent"),("small_details","absent"),("large_panels","partial")]:
@@ -52,13 +73,13 @@ class Contracts(unittest.TestCase):
     def test_summary_omits_descriptions(self):
         stats=Stats()
         stats.add("YELLOW","match",{"M1":Result("absent",.08,"0% coverage"),
-                  "Combined":Result("partial",.9,"sensitive noun")})
-        stats.add("BLUE","absent",{"Combined":Result("absent",.7,"sensitive noun")})
+                  "Hybrid":Result("partial",.9,"sensitive noun")})
+        stats.add("BLUE","absent",{"Hybrid":Result("absent",.7,"sensitive noun")})
         summary=stats.summary()
         self.assertNotIn("sensitive noun",json.dumps(summary))
         self.assertEqual(summary["trials"],2)
-        self.assertEqual(summary["results"]["Combined"]["counts"]["correct"],2)
-        self.assertEqual(summary["results"]["Combined"]["median_s"],.8)
+        self.assertEqual(summary["results"]["Hybrid"]["counts"]["correct"],2)
+        self.assertEqual(summary["results"]["Hybrid"]["median_s"],.8)
         self.assertEqual(summary["results"]["M1"]["counts"]["correct"],0)
         self.assertEqual(summary["results"]["Revised"]["completed"],0)
 
