@@ -61,3 +61,10 @@ footer{border:0;border-top:1px solid #f5ca743d;font-size:13px;color:#96b8c2}
  #speech{width:58%}#capture canvas,#capture video{width:190px}
  #capture div{max-width:390px}
 }
+@media(prefers-reduced-motion:no-preference){
+ .unwrapped svg{animation:unseal .68s ease-out both}
+ .unwrapped{box-shadow:inset 0 0 24px #ffcd7324}
+ .paid strong{animation:reward .6s ease-out both}
+ @keyframes unseal{from{opacity:0;transform:translateY(14px) scale(.6)}65%{transform:translateY(-6px) scale(1.09)}to{opacity:1;transform:none}}
+ @keyframes reward{from{opacity:0;transform:translateY(-18px)}70%{transform:translateY(3px)}to{opacity:1;transform:none}}
+}

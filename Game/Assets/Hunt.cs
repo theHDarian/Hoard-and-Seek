@@ -19,6 +19,7 @@ namespace Hoard
         Stage shown;
         bool paused;
         int demoIndex;
+        int paidRound;
         readonly HandAimState[] hands=new HandAimState[2];
         readonly bool[] armed=new bool[2];
         static double Now => Time.realtimeSinceStartupAsDouble;
@@ -36,7 +37,9 @@ namespace Hoard
 
         void Frame(byte[] frame,double when)
         {
-            if(paused || round.Phase!=Stage.Hunt || when<round.Began || when<=frameAt || Now-when>Round.Fresh) return;
+            if(paused || when<=frameAt || Now-when>Round.Fresh) return;
+            if(link.Room!=null ? link.Room.Phase!=RoomSeat.Hunt || when<link.Room.Began :
+                round.Phase!=Stage.Hunt || when<round.Began) return;
             Buffer.BlockCopy(frame,0,live,0,live.Length);
             frameAt=when;
             feed.LoadRawTextureData(live); feed.Apply(false);
@@ -75,6 +78,12 @@ namespace Hoard
             if(key==4 || (key==3 && (!link.Demo || round.Phase!=Stage.Hunt))){table.Place();return;}
             if(now-lastAction<.32) return;
             lastAction=now;
+            if(link.Room!=null)
+            {
+                link.Room.Act(key,now,live,frameAt);
+                if(link.Room.Phase!=RoomSeat.Review) Forget();
+                return;
+            }
             round.Tick(now);
             switch(round.Phase)
             {
@@ -120,6 +129,23 @@ namespace Hoard
         {
             if(paused || link==null) return;
             double now=Now;
+            if(link.Room!=null)
+            {
+                var room=link.Room;
+                if(room.State==null){table.Draw(round,link,now,100,-1);return;}
+                bool connected=link.Connected && now-room.Updated<3;
+                if(!connected){room.Cancel();Forget();}
+                else if(frameAt>0 && room.Phase!=RoomSeat.Review &&
+                    (room.Phase!=RoomSeat.Hunt || now-frameAt>Round.Fresh))Forget();
+                if(room.Phase==RoomSeat.Award && room.State.round>paidRound)
+                {
+                    paidRound=room.State.round;
+                    table.Pay(room.Me.offering?.gold??0,room.Me.bank);
+                }
+                table.DrawRoom(room,connected,now,now-frameAt);
+            }
+            else
+            {
             round.Tick(now);
             if(!link.Connected && (round.Phase==Stage.Hunt || round.Phase==Stage.Review))
                 round.Pass("Link closed",now);
@@ -150,6 +176,7 @@ namespace Hoard
             }
             Sync();
             table.Draw(round,link,now,now-frameAt,settle);
+            }
             int action=0;
             var keyboard=Keyboard.current;
             if(keyboard!=null)
@@ -191,6 +218,7 @@ namespace Hoard
             if(link==null) return;
             if(value)
             {
+                link.Room?.Cancel();
                 if(round.Phase==Stage.Hunt || round.Phase==Stage.Review) round.Pass("Hunt paused",Now);
                 Forget(); Sync();
             }

@@ -1,6 +1,6 @@
 # Hoard & Seek · Solo Appraisal
 
-**M3 preview** · [Play the two-seat room](Room/README.md) on a Windows PC. The Unity APK remains solo.
+**M3 preview** · [Play the two-seat room](Room/README.md) with the PICO emulator and a browser, or two browser tabs. Direct APK launch keeps solo practice.
 
 A short colour hunt with the Treasure Hunter for the PICO OS 6 Unity track. This project is independent of Cup Toss and the V01 probe. See the [design document](../GAME_DESIGN.md) for the council and planned game modes.
 
@@ -46,13 +46,13 @@ The Unity project root is this folder. Open the **Appraisal** scene in Unity 600
 
 ### Local environment
 
-The [machine paths](../GAME_DESIGN.md#local-environment) identify the working build copy, SDKs and saved device. Keep this repository in sync with that build copy. The launcher uses the existing tools, the SpaceProgramCupToss_631 AVD on emulator-5554 and the PSCam4Win device name. It prefers the verified SSD copy of PICO 6.3.1 for cold starts and reuses a running instance. To revert, close the emulator and run `$env:HOARD_USE_ORIGINAL_SDK='1'` in PowerShell before launching from that shell. Both copies share the same device data. Only start one at a time. The launcher installs the local APK only if `com.hoardseek.appraisal` is absent. Explicitly replace it when testing a new build.
+The [machine paths](../GAME_DESIGN.md#local-environment) identify the working build copy, SDKs and saved device. Keep this repository in sync with that build copy. The launcher uses the existing tools, the SpaceProgramCupToss_631 AVD on emulator-5554 and the PSCam4Win device name. It prefers the verified SSD copy of PICO 6.3.1 for cold starts and reuses a running instance. To revert, close the emulator and run `$env:HOARD_USE_ORIGINAL_SDK='1'` in PowerShell before launching from that shell. Both copies share the same device data. Only start one at a time. The launcher installs the local APK only if `com.hoardseek.appraisal` is absent. For the duel, install the new HoardCouncil.apk explicitly. Replace the old build when testing a new build.
 
 Build in PowerShell from the game project with the editor closed. The build regenerates the Appraisal scene from the sample XR rig and [HoardBuild.cs](Assets/Editor/HoardBuild.cs). Make permanent changes in source.
 
 ```powershell
 . D:\SpaceProgram\Enter-SpaceProgram.ps1
-$apk = 'D:\SpaceProgram\Builds\HoardAndSeek.apk'
+$apk = 'D:\SpaceProgram\Builds\HoardCouncil.apk'
 unity build "$PWD" --target Android --execute-method HoardBuild.Build --output $apk --android-export-type apk --log-file D:\SpaceProgram\Evidence\hoard-rebuild.log --timeout 4200
 if ($LASTEXITCODE -eq 0) { & $p app install $apk --device emulator-5554 --replace }
 ```

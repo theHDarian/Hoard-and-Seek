@@ -64,19 +64,30 @@ function draw(s,vision){
  text("room","ROOM  "+s.code);
  text("mode","Practice treasures · "+(vision==="ready"?"Local Qwen ready":vision==="loading"?"Local Qwen warming up":"Camera judge off"));
  text("kicker",s.round?"APPRAISAL   /   ROUND "+s.round:"THE TREASURE HUNTER");
- $("seats").replaceChildren(...s.players.map(seat));
- $("elder").className=phase==="award"?"cheer":me.locked||phase==="reveal"?"inspect":"";
+ const seats=$("seats");
+ const display=JSON.stringify([s.seat,phase,s.players]);
+ if(seats.dataset.display!==display){
+   seats.dataset.display=display;
+   seats.replaceChildren(...s.players.map(seat));
+   if(phase==="reveal")seats.children[s.players[1].offering?1:0].classList.add("unwrapped");
+   if(phase==="award")seats.classList.add("paid");else seats.classList.remove("paid");
+ }
+ $("elder").className=phase==="award"?"cheer":me.pending||phase==="reveal"?"inspect":"";
  const sec=Math.ceil(s.left/1000);
  let title="Welcome, "+names[s.seat],line=other.joined?"Both dragons are here. Ready up to start.":"Share the room code or open the second seat in a new tab.";
  if(phase==="brief"){title="Get ready · "+sec;line="Find something "+s.prompt.toLowerCase()+". Stay within reach and use safe objects.";}
  if(hunting){title=s.prompt+" · "+sec+"s";line=warning||s.notice||"Offer a practice treasure below or show one real item. Stay within reach.";}
  if((phase==="hunt"&&me.locked)||phase==="judging"){
    title=me.pending?"A closer look…":"Treasure sealed";
-   line=phase==="judging"?"Time’s up. Finishing the appraisal.":"Offerings stay hidden until both dragons finish. "+sec+"s left.";
+   line=phase==="judging"?"Time’s up. Finishing the appraisal.":me.pending?
+      "Checking your offering privately. Stay for a possible retry.":
+      "Offerings stay hidden until both dragons finish. "+sec+"s left.";
  }
  if(phase==="reveal"){
    const n=other.offering&&me.offering?1:0;
-   title=names[n]+"’s offering";line="The Hunter examines each treasure in turn.";
+   const o=s.players[n].offering;
+   title=names[n]+"’s offering";
+   line=o.label?({Strong:"Magnificent! A prize for my vault!",Partial:"A glimmer of the colour I seek. Worth a few coins!",Absent:"A curious treasure, but the colour eludes me."}[o.status]||o.status):o.status;
  }
  if(phase==="award"){
    const diff=me.bank-other.bank;

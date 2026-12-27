@@ -13,6 +13,7 @@ sealed class Council
     readonly bool[] ready = [false,false];
     readonly HashSet<Guid>[] seen = [[],[]];
     readonly Entry?[] entries = new Entry?[2];
+    readonly Score[] awards = new Score[2];
     readonly string?[] notices = new string?[2];
     public int Number {get;private set;}
     public long Start {get;private set;}
@@ -23,10 +24,8 @@ sealed class Council
         (now<Reveal+4800 ? "reveal" : "award") :
         now<Start ? "brief" : now<=Deadline ? "hunt" : "judging";
 
-    public sealed record Entry(Guid Id,long At,string Label,Grade? Value,string Status,string Colour)
-    {
-        public Score Points => Value is Grade g ? new Score(At/1000d,g) : default;
-    }
+    // A private observation has no points. Only the joint reveal creates scores.
+    sealed record Entry(Guid Id,long At,string Label,Grade? Value,string Status,string Colour);
     static Entry Skip(string why) => new(Guid.Empty,0,"",null,why,"");
     public string Join(string code)
     {
@@ -45,6 +44,7 @@ sealed class Council
         Reveal=-1;
         Array.Clear(ready);
         Array.Clear(entries);
+        Array.Clear(awards);
         Array.Clear(notices);
         foreach(var ids in seen) ids.Clear();
     }
@@ -81,7 +81,11 @@ sealed class Council
         }
         if(entries.Any(e=>e==null || e.Status=="Pending")) return;
         Reveal=now;
-        for(int i=0;i<2;i++) Bank[i]+=entries[i]!.Points.Gold;
+        for(int i=0;i<2;i++){
+            var entry=entries[i]!;
+            if(entry.Value is Grade g) awards[i]=new Score(entry.At/1000d,g);
+            Bank[i]+=awards[i].Gold;
+        }
     }
     public object View(int seat,long now)
     {
@@ -90,11 +94,11 @@ sealed class Council
         var players=Enumerable.Range(0,2).Select(i=>{
             var item=entries[i];
             bool show=Reveal>=0 && now>=Reveal+2400*i;
-            var score=show ? item!.Points : default;
+            var score=show ? awards[i] : default;
             return new {
                 joined=Keys[i]!=null, ready=ready[i], locked=item!=null,
                 pending=i==seat && item?.Status=="Pending",
-                bank=Bank[i]-(Reveal>=0 && phase!="award" ? item!.Points.Gold : 0),
+                bank=Bank[i]-(Reveal>=0 && phase!="award" ? awards[i].Gold : 0),
                 offering=show ? new {item!.Label,item.Status,item.Colour,score.Match,score.Speed,score.Gold} : null
             };
         }).ToArray();

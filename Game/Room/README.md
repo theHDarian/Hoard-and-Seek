@@ -1,8 +1,23 @@
 # Two dragons · M3 development room
 
-This is a PC browser test for the Unity game's multiplayer rules. The [room service](Council.cs) runs the round and uses the same [C# scoring implementation](../Assets/Appraisal.cs) as Unity. The installed solo APK does not join yet.
+The [room service](Council.cs) runs the clock and both banks using the [same C# score rules as Unity](../Assets/Appraisal.cs). This is a loopback prototype. No accounts, internet relay or camera access are required for a practice match.
 
-## Play on the development PC
+## PICO emulator and browser
+
+1. Use the room-enabled Android build on the dedicated emulator. The first install needs [the build and replace steps](../README.md#development). Keep the original solo APK for rollback. Launching the installed app directly still starts solo practice.
+2. Run [Play PICO Duel.cmd](<../Play PICO Duel.cmd>) on the development PC. The launcher starts the room host if necessary, prepares the emulator, creates a room and connects the first seat. Keep both consoles open. Wait for local Qwen and the controls.
+3. Select **Open browser seat**, then **Join**. Alternatively open [the lobby](http://127.0.0.1:38496/) in a fresh browser tab and enter the code on the controller. To join a browser-created room, run `python -B Host/duel.py --join CODE` from the Game folder with the host running and one free seat.
+4. Start with **Sample square**. Ready up on both clients. The first prompt is red. Use **Capture** in PICO or on the PC controller, check the frozen square in PICO, then **Offer it**. Try the browser's **Sapphire mug** for a partial match. Use **Swap sample colour** in the PC panel to change squares during later hunts. The Unity sample goes through Qwen. Browser practice treasures use fixed evidence.
+5. For a real offering select **Use PS3 Eye next hunt** before readying up. Only use one camera client at a time. Live preview is between Windows and the local emulator. A confirmed square goes to the Windows judge. The other seat gets a generic label, colour and points, never the image. **Retake** clears the private review. The original 30-second hunt keeps running throughout review. Review also expires after 15 seconds. At award the PICO seat returns to sample mode.
+6. Close the controller to end the PICO link. It closes the game and removes its temporary forward. The controller has a 30-minute session limit. Press Ctrl+C in the host console to unload the model and end all rooms.
+
+## Inspection and ceremony
+
+An accepted image enters the private judge queue immediately. The one PC model processes one request at a time. A failed exposure check or an unclear answer allows a replacement while the original clock runs. An ordinary miss stays sealed. Judge failure is separate from a miss. The service calculates both awards once all seats have resolved, including passes, timeouts and unavailable judgements. Speed uses receipt of the successful submission. The Elder presents one seat every 2.4 seconds, then displays the totals. Unity animates the illustrated Elder and the local gold pile. The browser shows a stylized icon. A backgrounded or slow client may skip a pose and still recover the same bank.
+
+The [PC relay](../Host/duel.py) keeps the seat key off the headset and communicates with [Unity](../Assets/OfferingLink.cs) over the dedicated ADB loopback forward. The ROOM1 handshake selects room mode separately from HUNT1. Each update carries a bounded JSON snapshot, an optional RGB frame and a phase-checked button. Unity replies with the local phase, action, revealed flags, round and authoritative balances. Only a confirm action includes the retained RGB square. No image or model text is saved by the relay. Losing the controller ends this Unity seat. The browser's refresh support does not provide Unity seat recovery.
+
+## Two browser tabs
 
 1. Double-click [Play Two Dragons.cmd](<../Play Two Dragons.cmd>) and keep its console open. Visit [the lobby](http://127.0.0.1:38496/) in a browser. If the console is already running, just open the lobby.
 2. Choose **Create a room**, then **Open second seat** and **Join**. Alternatively open a fresh tab at the same address and enter the code. Duplicating a tab may copy the original player's session.
@@ -29,3 +44,7 @@ dotnet bin/Debug/net10.0/Council.dll
 ```
 
 From a second terminal in this directory run `python -B ../Tests/room.py`. For the generated RGB integration test, use the Windows launcher instead of the last dotnet command and run `python -B ../Tests/room.py --vision`. This requires [local Qwen setup](../Vision.md). The integration test creates a fresh room and never opens a camera. It verifies two different seats, a rejected third join, unauthorized and extra-field requests, sealed offers, duplicate suppression, staged reveal, bank agreement and a second round of passes. The vision test additionally verifies a rejected black frame and a generated red square.
+
+## Unity seat checks
+
+From the Game directory run `dotnet run --project Tests/Checks.csproj` and `python -B Tests/duel_relay.py`. The first tests the seat with a desktop JSON adapter. The second uses synthetic packets. For an actual Android test, start the host with Qwen, wait for it to warm up and ensure the room-enabled app is installed and the dedicated emulator is running. Close the PICO controller first. Run `python -B Tests/duel_device.py` to replace any active Hoard & Seek session with a camera-free two-client test. Add `--browser` to use a manual second seat. Open the printed link, join, ready up and wait for the first offering to seal before selecting the mug.

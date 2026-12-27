@@ -72,6 +72,7 @@ class Checks
         Expect(game.Phase==Stage.Award && game.Bank==172,"pass keeps bank");
         game.Start(140);game.Tick(171);
         Expect(game.Phase==Stage.Award && game.Bank==172,"timeout and replay");
+        SeatChecks.Run(Expect);
         Console.WriteLine("Passed "+count+" checks.");
     }
 }

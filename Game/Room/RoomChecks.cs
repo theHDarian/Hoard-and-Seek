@@ -20,6 +20,7 @@ static class RoomChecks
         Check(r.Lock(0,1,a,t+12000),"Lock");
         Check(!r.Lock(0,1,a,t+12001) && !r.Lock(0,1,b,t+12002),"Duplicate or replacement");
         r.Finish(0,1,a,t+20000,"apple",Grade.Strong,"red");
+        Check(r.Reveal<0 && r.Bank.All(total=>total==0),"Private inspection never awards early");
         Check(!JsonSerializer.Serialize(r.View(1,t+21000)).Contains("apple"),"Hidden");
         Check(r.Lock(1,1,b,r.Deadline),"Inclusive deadline");
         r.Finish(1,1,b,r.Deadline+5000,"jar",Grade.Partial,"blue");

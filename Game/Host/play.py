@@ -70,7 +70,7 @@ def pico(*parts, timeout=280):
     return json.loads(result.stdout.decode("utf-8-sig"))
 
 
-def prepare():
+def prepare(apk=APK):
     status = pico("emulator", "status", "--adb-device", "emulator-5554")
     device = get_avd() if status.get("data", {}).get("adbOnline") else None
     if device and device != AVD:
@@ -96,9 +96,9 @@ def prepare():
     else:
         raise RuntimeError("PICO did not become ready on emulator-5554.")
     if not installed():
-        if not APK.exists():
-            raise FileNotFoundError(APK)
-        result = pico("app", "install", str(APK), "--device", "emulator-5554")
+        if not apk.exists():
+            raise FileNotFoundError(apk)
+        result = pico("app", "install", str(apk), "--device", "emulator-5554")
         if result["tool_status"] != "SUCCESS":
             raise RuntimeError(result["summary"])
 
@@ -158,6 +158,8 @@ class Eye:
 
 
 class Play:
+    protocol = "HUNT1"
+    extras = ()
     def __init__(self, fixture=False):
         self.fixture = fixture
         self.stop = threading.Event()
@@ -172,11 +174,15 @@ class Play:
             sock = None
             try:
                 sock = socket.create_connection(("127.0.0.1", port), timeout=5)
-                expected = ("HUNT1 " + tag + "\n").encode()
-                if read_all(sock, len(expected)) == expected:
+                expected = (self.protocol + " " + tag + "\n").encode()
+                greeting=read_all(sock, len(expected))
+                if greeting==expected:
                     sock.settimeout(5)
                     sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
                     return sock
+                if self.protocol=="ROOM1" and greeting.startswith(b"HUNT1 "):
+                    sock.close()
+                    raise RuntimeError("Solo build installed. Install HoardCouncil.apk for duels.")
             except OSError:
                 pass
             if sock:
@@ -232,7 +238,7 @@ class Play:
         try:
             adb("shell", "am", "force-stop", PKG)
             adb("shell", "am", "start", "-n", PKG + "/com.unity3d.player.UnityPlayerActivity",
-                "--es", "hoardLink", tag, "--ei", "fixture", "1" if self.fixture else "0")
+                "--es", "hoardLink", tag, "--ei", "fixture", "1" if self.fixture else "0", *self.extras)
             with self.connect(port, tag) as peer:
                 if handler:
                     handler(self, peer)

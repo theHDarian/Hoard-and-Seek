@@ -8,10 +8,10 @@ You are a young dragon. Somewhere in your home is the perfect treasure for an ab
 
 | Field | Current state |
 |---|---|
-| Phase | M2 provisionally complete. M3 · [two-player room](Game/Room/README.md) running on PC. The [M1 Unity game](Game/README.md) is still solo. |
+| Phase | M2 provisionally complete. M3 · [two-player room](Game/Room/README.md) with a Unity seat and a browser seat. Direct launch still offers solo practice. |
 | Target | Friends playing remotely in their own homes. Each player sees the dragon council in mixed reality. |
-| Main uncertainty | The local room has two browser seats. Separate homes, Unity room integration, live browser camera capture and physical PICO colour reproduction are unverified. |
-| Next experiment | Connect one Unity seat to the local room with a second browser seat. Verify the same prompt, private lock, reveal and totals. Test a second device over private transport with samples before any remote photos. |
+| Main uncertainty | The [mixed-client test](#m3-room-test) passed on one PC. Two devices, separate homes, live camera use in a duel and physical PICO colour reproduction remain unverified. |
+| Next experiment | Try a confirmed PS3 Eye square against a browser practice treasure on this PC. For a second device, test samples over private transport before considering remote photos. |
 | First playable | F judges one colour per 30-second hunt. Review or retake the crop, earn match and speed gold, then replay. PC controls work without a tracked grip. |
 | Evidence so far | [Local judge results](#local-judge-results) distinguish generated controls and live PS3 Eye trials. [M1 results](#m1-results) cover the bridge and SSD. [V01 results](#v01-results) record native capture failures. |
 
@@ -78,7 +78,7 @@ The spatial payoff comes from the Elder leaning in to examine a real offering, a
 | Reveal | One offering and verdict at a time, with reactions | All results resolved or timed out |
 | Award | Gold lands in hoards, totals update once | Next brief or final standings |
 
-Judging may run while other players search. Keep submissions hidden until reveal. A missed deadline yields a pass for that round. If a service fails, report that separately from a failed match. Never make the room wait indefinitely.
+**Agreed · M3 timing.** Inspect each offering privately as soon as it arrives. An unclear view invites a retry on the original clock. A clear miss is a valid submission. Wait until everyone has finished or timed out before calculating awards. Keep the accepted receipt time, even if inference finishes later. Keep submissions hidden until reveal. A missed deadline yields a pass for that round. If a service fails, report that separately from a failed match. Never make the room wait indefinitely.
 
 ### Presentation
 
@@ -90,7 +90,7 @@ Judging may run while other players search. Keep submissions hidden until reveal
 
 ## Judging contract
 
-**Agreed direction · D07.** Evaluate a vision-language model (VLM) on one confirmed offering. Prefer inference on the headset. A cloud judge is an option for the hackathon. Model, deployment and permission to transmit images remain open. The installed M1 build still uses colour coverage.
+**Agreed direction · D07.** Evaluate a vision-language model (VLM) on one confirmed offering. Prefer inference on the headset. A cloud judge is an option for the hackathon. Model, deployment and permission to transmit images remain open. The solo mode still uses colour coverage. The two-seat bridge uses Revised Qwen on the PC.
 
 **PC experiment.** [The panel](Game/Vision.md) compares Revised Qwen, Hybrid and the original pixel scorer on one reviewed square. All see identical pixels. None sees the requested colour or the player's expectation. The PC derives strong, partial, absent or retry. In an initial generated test, Gemma called a yellow disc yellow but still gave it a strong grade for blue when asked to assign the grade itself.
 
@@ -169,7 +169,15 @@ Use this starting rubric only for Appraisal. Calibrate on a fixed set of example
 
 **Observed · Windows, 2026-12-26.** The [development host](Game/Room/README.md) serves two private browser seats over loopback and links Unity's Score class. Thirteen clock and ledger checks passed, including T05–T07 cases. Over HTTP a generated square judged by local Revised Qwen and a simulated mug scored 100 and 60. Both clients agreed. A second round of passes preserved totals. A separate two-tab browser match showed identical red prompts, a sealed first submission, an ordered reveal and totals of 97 and 56 for the practice apple and mug. Reloading the second seat restored those totals. No live camera was opened in these checks.
 
-**Open.** These are development clients sharing a PC. No external relay, field deployment, emulator seat or headset capture was tested. The PC receives a confirmed crop for judging only. The peer receives a generic illustration and label. Explicitly resolve remote photo consent before using the camera across homes.
+**Observed · mixed clients, 2026-12-26.** Unity 6000.6.12f1 ARM64 ran on the PICO 6.3.1 emulator alongside a browser on the same Windows PC. Both saw red. Unity rejected a dark square, allowed a blue retake and returned the confirmed generated red square byte for byte to local Qwen. The browser saw only a sealed offering and zero gold before choosing the practice mug. Ember's grade appeared while Juniper's was still sealed. Both clients finished with 97 and 54 gold. In a separate scripted run the emulator and HTTP seat agreed on 97 and 57 and retained both totals after passing the next round. No webcam was used.
+
+**Regression checks.** The room build passed 39 desktop game checks, 14 room checks, six transport and four relay checks. On the emulator, solo play passed stale and dark frame rejection, retake, match, mismatch, pass and replay with 84 synthetic crops. Median round trip was 36 ms excluding camera and display.
+
+**Unity connection.** In room mode the [Unity seat](Game/Assets/RoomSeat.cs) receives room snapshots through the local controller. It freezes the current square for review and returns it only on confirmation. The existing PC model handles confirmed crops in a single queue. The headset does not run Qwen. Server receipt of the complete square, including upload time, sets the speed bonus. Separate client clocks cannot award gold. The server holds each observation privately and commits both awards together once all seats finish. An unclear answer allows another submission while time remains. A technical timeout is distinct from a colour miss.
+
+**Ceremony prototype.** The Elder takes a closer look and reacts to each sealed offering in seat order. Show the grade, match and speed breakdown for 2.4 seconds per seat. Then reveal the two hoards together. The illustrated Elder uses the inspection and celebration poses. Positive local earnings trigger the existing coin animation. Later, test reactions from the waiting dragon and a one-line quip that never changes points. Allow clients to recover the final ledger even if they missed the animation.
+
+**Open.** These are development clients sharing a PC. No external relay, field deployment or physical headset capture was tested. The PC receives a confirmed crop for judging only. The peer receives a generic illustration and label. Explicitly resolve remote photo consent before using the camera across homes.
 
 ## Art direction
 
@@ -208,7 +216,8 @@ The potato, raised eyebrow and magnified eye give each Elder a distinct reaction
 | `D:\SpaceProgram` | User's preferred location for tools, large downloads and Unity projects |
 | `D:\SpaceProgram\Projects\SpaceProgramCupToss` | Separate working sample for comparison |
 | `D:\SpaceProgram\Projects\HoardCameraProbe` and `D:\SpaceProgram\Builds\HoardCameraProbe.apk` | Isolated V01 test |
-| `D:\SpaceProgram\Projects\HoardAndSeek` and `D:\SpaceProgram\Builds\HoardAndSeek.apk` | M1 Unity build copy and installed ARM64 package |
+| `D:\SpaceProgram\Projects\HoardAndSeek` and `D:\SpaceProgram\Builds\HoardAndSeek.apk` | Unity build copy and retained M1 solo APK |
+| `D:\SpaceProgram\Builds\HoardCouncil.apk` and `D:\SpaceProgram\Evidence\council-build.log` | Installed M3 ARM64 build with both modes and its build log |
 | `D:\SpaceProgram\Models\HoardVision` and `D:\SpaceProgram\Tools\HoardVision\b13723` | GGUF models, image encoders and llama.cpp Vulkan binaries outside Git |
 | `D:\SpaceProgram\Evidence\hoard-second-look.json` | First-view counts, times and aggregate Combined grade transitions. Earlier summaries in this folder use `hoard-vision-summary.json`, `hoard-qwen-prompts.json` and `hoard-qwen-layouts.json`. |
 | `%LOCALAPPDATA%\SpaceProgram\PICO-SDK\6.3\emulator` | SSD copy of the 6.3.1 emulator and system images preferred by the game launcher. Original bundle remains under `D:\SpaceProgram\Tools\PICO-SDK`. |
@@ -366,7 +375,7 @@ The original webcam replay missed the red panel credited live. The discrepancy i
 | M0 · Capture feasibility | Met for emulator development via the PC bridge. Native capture remains open. |
 | M1 · F's solo Appraisal | Demonstrated on the emulator. Live framing and frozen review confirmed by the user. Verdict observed. Score arithmetic, single award and replay checked with generated inputs. |
 | M2 · Reliable judging | Provisionally complete by creator decision. [Hybrid results](#hybrid-comparison) support Revised for this PC experiment. Keep pale green and dim metallic colours as known misses. |
-| M3 · Remote reveal | In progress. [Two browser seats on one PC](#remote-sessions) verified. Two clients in separate spaces still need to join, receive the same prompt, reveal different offerings and finish with matching totals. |
+| M3 · Remote reveal | In progress. [Unity plus browser and two browser seats](#m3-room-test) verified on one PC. Two clients in separate spaces still need to join, receive the same prompt, reveal different offerings and finish with matching totals. |
 | M4 · Variety and polish | Add D's Interpretation and animated reactions. Demo the competitive and comic loops in one short match. |
 | Expansion | Riddles, E's Royal Commission and Defence, weighted matches, more builds, voice and co-located play. |
 
@@ -399,5 +408,6 @@ See [M1 results](#m1-results) for automated coverage. T01, real camera errors, d
 | D06 | Open | Select a scoring rubric after repeated examples and player feedback. Decide how to handle appeals. |
 | D07 | Agreed direction | Evaluate a VLM because M1 missed a yellow sponge and counted background pixels. Prefer headset-local inference. Consider a cloud option for the hackathon, subject to a separate data decision. |
 | D08 | Agreed | Continue PC testing with Qwen before integrating into Unity. Keep the submitted square alongside its verdict for a single screenshot. |
+| D09 | Agreed | Inspect each offering privately on submission, allow unclear-image retries, then score all seats together. The animated ceremony is a design direction. |
 
 When a decision changes, revise the affected section and its acceptance cases together. Keep stable IDs for future handoffs. Record the reason and evidence in this table so the next contributor can resume without reconstructing the discussion.

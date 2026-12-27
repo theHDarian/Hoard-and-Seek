@@ -1,6 +1,6 @@
 # Hoard & Seek
 
-**M3 preview** · [Play the two-seat room](Game/Room/README.md) on a Windows PC. The Unity APK remains solo.
+**M3 preview** · [Play the two-seat room](Game/Room/README.md) with the PICO emulator and a browser, or two browser tabs. Direct APK launch keeps solo practice.
 
 A mixed reality scavenger hunt for the PICO Space Program Unity track. You're a young dragon with 30 seconds to find a treasure. Present it to the Treasure Hunter, inspect the frozen offering and earn gold for the match and your speed.
 

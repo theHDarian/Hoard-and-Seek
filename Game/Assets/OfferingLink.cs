@@ -11,6 +11,7 @@ namespace Hoard
     public sealed class OfferingLink : IDisposable
     {
         public readonly bool Demo, Fixture;
+        public readonly RoomSeat Room;
         public bool Connected {get; private set;}
         public string Error {get; private set;}
         readonly string tag;
@@ -29,6 +30,8 @@ namespace Hoard
             {
                 tag=intent.Call<string>("getStringExtra","hoardLink");
                 Fixture=intent.Call<int>("getIntExtra","fixture",0)==1;
+                if(!string.IsNullOrEmpty(tag) && intent.Call<int>("getIntExtra","council",0)==1)
+                    Room=new RoomSeat();
             }
 #endif
             Demo=string.IsNullOrEmpty(tag);
@@ -56,7 +59,7 @@ namespace Hoard
                 peer=await listener.AcceptTcpClientAsync();
                 peer.NoDelay=true;
                 using var stream=peer.GetStream();
-                var hello=System.Text.Encoding.ASCII.GetBytes("HUNT1 "+tag+"\n");
+                var hello=System.Text.Encoding.ASCII.GetBytes((Room!=null?"ROOM1 ":"HUNT1 ")+tag+"\n");
                 await stream.WriteAsync(hello,0,hello.Length);
                 byte[] header=new byte[5], status=new byte[7];
                 while(listener!=null)
@@ -64,6 +67,32 @@ namespace Hoard
                     // The host can send only a fixed-size RGB square plus a small control packet.
                     await Read(stream,header);
                     if(header[2]>1) throw new InvalidDataException();
+                    if(Room!=null)
+                    {
+                        var size=new byte[2];
+                        await Read(stream,size);
+                        int count=size[0]+256*size[1];
+                        if(count<2 || count>4096)throw new InvalidDataException();
+                        var json=new byte[count];
+                        await Read(stream,json);
+                        byte prior=Room.Phase;
+                        if(Room.Post==0)Room.Apply(System.Text.Encoding.UTF8.GetString(json),Time.realtimeSinceStartupAsDouble);
+                        Connected=true;
+                        if(header[2]==1)
+                        {
+                            double began=Time.realtimeSinceStartupAsDouble;
+                            await Read(stream,crop);
+                            if(Room.Phase==RoomSeat.Hunt)
+                                deliver(crop,began-(header[3]+256*header[4])/1000d);
+                            Array.Clear(crop,0,crop.Length);
+                        }
+                        if(header[0]>0 && header[1]==Room.Phase && prior==Room.Phase)act(header[0]);
+                        var reply=Room.Reply();
+                        await stream.WriteAsync(reply,0,reply.Length);
+                        if(reply[1]==3)await stream.WriteAsync(Room.Still,0,Pigment.Bytes);
+                        if(reply[1]!=0)Room.Sent();
+                        continue;
+                    }
                     if(header[2]==1)
                     {
                         double began=Time.realtimeSinceStartupAsDouble;
@@ -96,6 +125,7 @@ namespace Hoard
         }
         public void Dispose()
         {
+            Room?.Clear();
             Connected=false;
             var l=listener;
             listener=null;

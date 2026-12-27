@@ -1,0 +1,249 @@
+"""Private Windows relay for the Unity seat. The browser is a separate room client."""
+import argparse
+import http.client
+import json
+import queue
+import pathlib
+import struct
+import subprocess
+import threading
+import time
+import uuid
+import webbrowser
+from play import BASE, Play, Preview, read_all, SIZE, prepare, HUNT, READY, REVIEW, AWARD
+
+PORT=38496
+PHASES=("Ready","Find","Review","Under the lens","Results","Get ready","Reveal","Sealed","Waiting")
+COLORS=((218,35,43),(34,84,207),(22,156,55),(241,210,28))
+
+
+def gem(index):
+    # A camera-free image still goes through review, upload and local inference.
+    row=bytes((140,140,140))*64+bytes(COLORS[index])*256+bytes((140,140,140))*64
+    edge=bytes((140,140,140))*384*64
+    return edge+row*256+edge
+
+
+class Client:
+    def __init__(self,code=None):
+        self.auth={}
+        self.send("join" if code else "create",code=code)
+
+    def send(self,action="view",frame=None,**fields):
+        payload=json.dumps(dict(action=action,id=str(uuid.uuid4()),**self.auth,**fields))
+        headers={"X-Council":"1","Content-Type":"application/json"}
+        if frame is not None:
+            if len(frame)!=SIZE or action!="photo":
+                raise ValueError("Invalid crop")
+            headers.update({"Content-Type":"application/octet-stream","X-Move":payload})
+        # Retry a lost response with the same round and submission ID.
+        for attempt in range(2):
+            con=http.client.HTTPConnection("127.0.0.1",PORT,timeout=4)
+            try:
+                con.request("POST","/room",frame if frame is not None else payload,headers)
+                res=con.getresponse()
+                if res.status!=200:
+                    raise RuntimeError("Room unavailable. Check code, free seat and Qwen status.")
+                data=json.loads(res.read(16384))
+                break
+            except (OSError,http.client.HTTPException):
+                if attempt or not self.auth:
+                    raise RuntimeError("Start the local room host first.") from None
+            finally:
+                con.close()
+        self.state=data["state"]
+        self.vision=data["vision"]
+        if data["key"]:
+            self.auth=dict(code=self.state["code"],token=data["key"])
+        return self.state
+
+
+class Duel(Play):
+    protocol="ROOM1"
+    extras=("--ei","council","1")
+
+    def __init__(self,code=None):
+        super().__init__()
+        self.client=Client(code)
+        self.code=self.client.state["code"]
+        self.camera=False
+        self.index=0
+        self.gems=[gem(i) for i in range(4)]
+        self.reply=(0,0,0,0,0,0,0)
+        self.picture=None
+        self.last_poll=0
+
+    def step(self,sock,cmd=0,frame=None):
+        c=self.client
+        if time.monotonic()-self.last_poll>=.2:
+            c.send()
+            self.last_poll=time.monotonic()
+        snapshot=dict(c.state,sample=not self.camera)
+        snapshot["players"]=[dict(p,shown=p["offering"] is not None) for p in c.state["players"]]
+        raw=json.dumps(snapshot,ensure_ascii=True).encode()
+        if len(raw)>4096:raise ValueError("Oversized room snapshot")
+        age,rgb=frame or (0,b"")
+        if len(rgb) not in (0,SIZE):raise ValueError("Bad frame")
+        sock.sendall(struct.pack("<BBBHH",cmd,self.reply[0],int(bool(rgb)),age,len(raw))+raw+rgb)
+        self.reply=struct.unpack("<BBBBiii",read_all(sock,16))
+        phase,post,_,_,number,_,_=self.reply
+        if post:
+            square=read_all(sock,SIZE) if post==3 else None
+            if post==3 and self.fixture and square!=self.review_expected:
+                raise AssertionError("Unity did not return the frozen fixture")
+            c.send(("", "ready","pass","photo")[post],square,round=number)
+            self.last_poll=time.monotonic()
+        return self.reply
+
+    def loop(self,sock):
+        start=time.monotonic()
+        while not self.stop.is_set() and time.monotonic()-start<1800:
+            t=time.monotonic()
+            phase=self.reply[0]
+            cmd=0
+            try:
+                expected,key=self.commands.get_nowait()
+                if expected==phase:
+                    if key==5 and phase in (READY,AWARD):
+                        self.camera=not self.camera
+                    elif key==6 and phase==HUNT and not self.camera:
+                        self.index=(self.index+1)%4
+                    else:cmd=key
+            except queue.Empty:pass
+            frame=None
+            if phase==HUNT and self.camera:
+                if self.eye.proc is None and not self.eye.error:self.eye.start()
+                frame=self.eye.get()
+            elif phase==HUNT:
+                frame=(0,self.gems[self.index])
+            if frame:self.picture=(t-frame[0]*.001,frame[1])
+            result=self.step(sock,cmd,frame)
+            if result[0]==AWARD and phase!=AWARD:
+                self.camera=False
+            if result[0]!=HUNT:
+                if self.eye.proc is not None or self.eye.error:self.eye.stop()
+                self.picture=None
+            self.info=(self.client.state,result,self.camera,self.client.vision)
+            self.stop.wait(max(.005,.08-(time.monotonic()-t)))
+
+
+def start_host():
+    def online():
+        con=http.client.HTTPConnection("127.0.0.1",PORT,timeout=2)
+        try:
+            con.request("GET","/")
+            return b"Hoard &amp; Seek" in con.getresponse().read(16384)
+        except OSError:return False
+        finally:con.close()
+    if online():return
+    directory=pathlib.Path(__file__).resolve().parents[1]
+    proc=subprocess.Popen(["cmd.exe","/d","/c","Play Two Dragons.cmd"],cwd=directory,
+                          creationflags=subprocess.CREATE_NEW_CONSOLE)
+    for _ in range(90):
+        if online():return
+        if proc.poll() is not None:break
+        time.sleep(1)
+    raise RuntimeError("Could not start the room. Check the room console.")
+
+
+def panel(code=None,start=False):
+    import tkinter as tk
+    root=tk.Tk()
+    root.title("Hoard & Seek   /   PICO seat")
+    root.configure(bg="#102336",padx=15,pady=14)
+    root.resizable(False,False)
+    root.geometry("+16+45")
+    def words(size,fg):
+        w=tk.Label(root,bg="#102336",fg=fg,font=("Segoe UI",size,"bold"),
+                   anchor="w",justify="left",wraplength=340)
+        w.pack(fill="x",pady=4)
+        return w
+    title=words(16,"#ffce70")
+    title.configure(text="Connecting to PICO…")
+    room=words(11,"#8be7c6")
+    preview=Preview(root,192)
+    note=words(11,"white")
+    note.configure(height=3,text="Sample first. Camera stays off unless selected before you ready up.")
+    game=None
+    stopped=threading.Event()
+    failure=queue.Queue()
+    def send(key):
+        if game and len(game.info)==4:
+            game.commands.put((game.info[1][0],key))
+    def button(title,cmd):
+        w=tk.Button(root,text=title,command=cmd,bg="#244658",fg="white",relief="flat",
+                    font=("Segoe UI",11,"bold"),width=34,pady=5,state="disabled")
+        w.pack(fill="x",pady=3)
+        return w
+    primary=button("Ready up",lambda:send(1))
+    primary.configure(bg="#ffce70",fg="#102336")
+    secondary=button("Pass",lambda:send(2))
+    source=button("Use PS3 Eye next hunt",lambda:send(5))
+    friend=button("Open browser seat",lambda:webbrowser.open_new_tab(f"http://127.0.0.1:{PORT}/#{game.code}"))
+    centre=button("Centre table",lambda:send(4))
+    buttons=(primary,secondary,source,friend,centre)
+    def worker():
+        nonlocal game
+        try:
+            if start:start_host()
+            prepare(BASE/"Builds/HoardCouncil.apk")
+            if stopped.is_set():return
+            game=Duel(code)
+            if stopped.is_set():return
+            game.run()
+            failure.put("Session ended. Relaunch to play.")
+        except Exception as e:
+            failure.put(str(e) if isinstance(e,RuntimeError) else "Connection failed. Check PICO and room host.")
+    def update():
+        if not failure.empty():
+            title.configure(text="Session closed")
+            note.configure(text=failure.get())
+            preview.show(None)
+            for w in buttons:w.configure(state="disabled")
+            return
+        if game and len(game.info)==4:
+            s,reply,camera,vision=game.info
+            phase=reply[0]
+            me=s["players"][s["seat"]]
+            other=s["players"][1-s["seat"]]
+            live=preview.show(game.picture if phase==HUNT else None)
+            preview.canvas.itemconfigure(preview.copy,text="" if live else
+                "Check the still in PICO" if phase==REVIEW else "Camera off")
+            head=PHASES[phase]
+            if phase in (HUNT,REVIEW,5):head+=f"  {s['prompt']}  {(s['left']+999)//1000}s"
+            title.configure(text=head)
+            room.configure(text=f"Room {s['code']}   /   You {me['bank']}   /   Friend {other['bank']}")
+            joined=other["joined"]
+            message="Ready up here and in the browser." if joined else "Open the browser seat and choose Join."
+            if phase==HUNT:message=s["notice"] or (game.eye.error if camera else "") or "Centre the item. Capture, then review in PICO."
+            if phase==REVIEW:message="Only this still goes to the PC judge. The hunt clock keeps running."
+            if phase in (3,6,7,8):message="Watch the council table in PICO."
+            if phase==AWARD:message="Gold awarded. Ready up together to play again."
+            if vision!="ready":message="Local Qwen "+vision+". Wait for the judge before starting."
+            note.configure(text=("PS3 Eye" if camera else "Sample square")+"  /  "+message)
+            primary.configure(text={0:"Ready up",1:"Capture",2:"Offer it",4:"Next round"}.get(phase,"Wait"),
+                state="normal" if vision=="ready" and (phase in (0,2,4) or phase==HUNT and live) else "disabled")
+            secondary.configure(text="Retake" if phase==REVIEW else "Pass",
+                state="normal" if phase in (1,2) else "disabled")
+            swap=phase==HUNT and not camera
+            source.configure(text="Swap sample colour" if swap else "Use samples" if camera else "Use PS3 Eye next hunt",
+                command=lambda:send(6 if swap else 5),state="normal" if swap or phase in (READY,AWARD) else "disabled")
+            friend.configure(state="disabled" if joined else "normal")
+            centre.configure(state="normal")
+        root.after(80,update)
+    def close():
+        stopped.set()
+        if game:game.stop.set()
+        root.destroy()
+    root.protocol("WM_DELETE_WINDOW",close)
+    threading.Thread(target=worker).start()
+    update()
+    root.mainloop()
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--start",action="store_true",help="start the room service if needed")
+    parser.add_argument("--join",help="join the open seat of an existing browser room")
+    args=parser.parse_args()
+    panel(args.join.upper() if args.join else None,args.start)
