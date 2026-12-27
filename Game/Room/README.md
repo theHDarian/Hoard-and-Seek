@@ -11,9 +11,29 @@ The [room service](Council.cs) runs the clock and both banks using the [same C# 
 5. For a real offering select **Use PS3 Eye next hunt** before readying up. Only use one camera client at a time. Live preview is between Windows and the local emulator. A confirmed square goes to the Windows judge. The other seat gets a generic label, colour and points, never the image. **Retake** clears the private review. The original 30-second hunt keeps running throughout review. Review also expires after 15 seconds. At award the PICO seat returns to sample mode.
 6. Close the controller to end the PICO link. It closes the game and removes its temporary forward. The controller has a 30-minute session limit. Press Ctrl+C in the host console to unload the model and end all rooms.
 
+## Guest practice
+
+This optional mode is for a second browser on a trusted device. First close the PICO controller and stop the ordinary room host. Start [Play Guest Practice.cmd](<../Play Guest Practice.cmd>) and wait for both loopback addresses. Start [Play PICO Duel.cmd](<../Play PICO Duel.cmd>) and check that the controller says **Guest practice · Camera off**. The ordinary host and guest practice use the same local host port, so only one can run at a time.
+
+The local controller confirms a generated square. It sends a sample index to the service, which reconstructs the square for local Qwen. Both ports reject photo submissions. The guest port accepts only join, view, ready, sample and pass for the second seat. No launcher creates a tunnel or changes network settings.
+
+1. On the host PC the [guest page](http://127.0.0.1:38497/) works directly. For another device, use an existing private authenticated connection that forwards only the guest port to loopback on that device.
+2. For example, if an approved SSH connection from this PC to the Mac already works and remote forwarding is restricted to loopback, replace `my-mac` with that existing host alias and run the following on the PC. Check [OpenSSH remote forwarding](https://man.openbsd.org/ssh.1#R) and [GatewayPorts](https://man.openbsd.org/sshd_config.5#GatewayPorts). Skip this step if the connection or policy is unknown. Keep port 38496 local.
+
+   ```powershell
+   ssh -N -o ExitOnForwardFailure=yes -o StrictHostKeyChecking=yes -R 127.0.0.1:38497:127.0.0.1:38497 my-mac
+   ```
+
+3. On the guest device open [the guest page](http://127.0.0.1:38497/), enter the controller code, then **Join**. Verify **Sample treasures only · Cameras off**. Ready up together. Confirm the red sample in PICO, wait until the browser shows **Sealed**, and offer the Sapphire mug. Compare both banks. Refresh the guest tab and check totals again. Pass on both seats in the next round. The guest device needs no Unity installation.
+4. Close the guest tab, stop the private connection and close the controller. Press Ctrl+C in the practice host console. Relaunch the ordinary duel to use the PS3 Eye.
+
+For the loopback regression, run `python -B Tests/guest.py` from Game with the practice host active. This does not verify a network between devices.
+
 ## Inspection and ceremony
 
 An accepted image enters the private judge queue immediately. The one PC model processes one request at a time. A failed exposure check or an unclear answer allows a replacement while the original clock runs. An ordinary miss stays sealed. Judge failure is separate from a miss. The service calculates both awards once all seats have resolved, including passes, timeouts and unavailable judgements. Speed uses receipt of the successful submission. The Elder presents one seat every 2.4 seconds, then displays the totals. Unity animates the illustrated Elder and the local gold pile. The browser shows a stylized icon. A backgrounded or slow client may skip a pose and still recover the same bank.
+
+In ordinary camera mode a dim-centre warning suggests more even light. It can also appear for a dark object. It never changes the image or grade. The PC panel shows the colour reading and score after both reveals. A partial match lists the main colour and the requested colour.
 
 The [PC relay](../Host/duel.py) keeps the seat key off the headset and communicates with [Unity](../Assets/OfferingLink.cs) over the dedicated ADB loopback forward. The ROOM1 handshake selects room mode separately from HUNT1. Each update carries a bounded JSON snapshot, an optional RGB frame and a phase-checked button. Unity replies with the local phase, action, revealed flags, round and authoritative balances. Only a confirm action includes the retained RGB square. No image or model text is saved by the relay. Losing the controller ends this Unity seat. The browser's refresh support does not provide Unity seat recovery.
 

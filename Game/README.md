@@ -6,6 +6,14 @@ A short colour hunt with the Treasure Hunter for the PICO OS 6 Unity track. This
 
 For the separate Windows experiment comparing Revised Qwen, Hybrid and this build on the same PS3 Eye offering, see [Local judge comparison](Vision.md).
 
+## Try the Collector
+
+Run [Try the Collector.cmd](<Try the Collector.cmd>) on the Windows machine with [local Qwen](Vision.md). Close other judge hosts first to free GPU memory. No emulator or camera is required for the three samples. Choose **Paddle** and then **Ask the Collector**. Compare the two verdicts and the observations beneath them. Try **Ring** or **Upright Rod** to see how the same two briefs reward different shapes.
+
+For real objects choose **Start PS3 Eye**, hold one safe item against a plain background and **Freeze square**. The camera stops. Confirm with **Ask the Collector** or choose **Clear**. The picture stays with both results until cleared, replaced or closed. The live camera and unconfirmed review each time out after 60 seconds. The study closes after 30 minutes without a button click. It never awards gold or shares a frame with the room.
+
+From this folder use `python -B Tests/interpretation.py` for the rules and simulated panel checks. Add `--vision` to evaluate nine generated controls on the local model. The [design notes](../GAME_DESIGN.md#collector-study) describe the proposed rules and limitations.
+
 ## Play here on Windows
 
 1. Double-click [Play Hoard and Seek.cmd](<Play Hoard and Seek.cmd>). It starts the dedicated PICO emulator if needed, checks the guest identity and opens a small PC controller. Let PICO finish starting. Keep that controller open.

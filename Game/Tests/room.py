@@ -6,9 +6,9 @@ import time
 import uuid
 
 
-def call(action, seat=None, frame=None, status=200, **kw):
-    link=http.client.HTTPConnection("127.0.0.1",38496,timeout=8)
-    body=json.dumps(dict(action=action,id=str(uuid.uuid4()),**(seat or {}),**kw))
+def call(action, seat=None, frame=None, status=200, *, port=38496, **kw):
+    link=http.client.HTTPConnection("127.0.0.1",port,timeout=8)
+    body=json.dumps(dict(action=action,id=kw.pop("id",str(uuid.uuid4())),**(seat or {}),**kw))
     headers={"Content-Type":"application/json","X-Council":"1"}
     if frame:
         headers.update({"X-Move":body,"Content-Type":"application/octet-stream"})

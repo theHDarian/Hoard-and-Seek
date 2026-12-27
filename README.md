@@ -2,6 +2,8 @@
 
 **M3 preview** · [Play the two-seat room](Game/Room/README.md) with the PICO emulator and a browser, or two browser tabs. Direct APK launch keeps solo practice.
 
+**M4 study** · [Try the Collector](Game/README.md#try-the-collector) on Windows. See how one offering fares as a shield and a wand. This experiment runs separately from the multiplayer game.
+
 A mixed reality scavenger hunt for the PICO Space Program Unity track. You're a young dragon with 30 seconds to find a treasure. Present it to the Treasure Hunter, inspect the frozen offering and earn gold for the match and your speed.
 
 ![A synthetic yellow offering in the PICO OS 6 emulator](Game/Preview.png)

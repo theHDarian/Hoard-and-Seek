@@ -8,10 +8,10 @@ You are a young dragon. Somewhere in your home is the perfect treasure for an ab
 
 | Field | Current state |
 |---|---|
-| Phase | M2 provisionally complete. M3 · [two-player room](Game/Room/README.md) with a Unity seat and a browser seat. Direct launch still offers solo practice. |
+| Phase | M3 local duel confirmed by the creator. Remote check open. M4 started with a [standalone Collector study](#collector-study). The playable room still uses F's Appraisal. |
 | Target | Friends playing remotely in their own homes. Each player sees the dragon council in mixed reality. |
-| Main uncertainty | The [mixed-client test](#m3-room-test) passed on one PC. Two devices, separate homes, live camera use in a duel and physical PICO colour reproduction remain unverified. |
-| Next experiment | Try a confirmed PS3 Eye square against a browser practice treasure on this PC. For a second device, test samples over private transport before considering remote photos. |
+| Main uncertainty | [Guest practice](Game/Room/README.md#guest-practice) passed on one PC. Two devices, separate homes, physical PICO colour reproduction and D's live judgement remain unverified. |
+| Next experiment | Try a book, a pen, a ring and a broad object with a handle in the Collector panel. Compare the two readings. Test M3 with a second device using samples over private transport when available. |
 | First playable | F judges one colour per 30-second hunt. Review or retake the crop, earn match and speed gold, then replay. PC controls work without a tracked grip. |
 | Evidence so far | [Local judge results](#local-judge-results) distinguish generated controls and live PS3 Eye trials. [M1 results](#m1-results) cover the bridge and SSD. [V01 results](#v01-results) record native capture failures. |
 
@@ -57,6 +57,21 @@ The spatial payoff comes from the Elder leaning in to examine a real offering, a
 **Open — match format.** Test a rotating council first. Choose a round type, then assign its specialist. A later host choice could weight the round mix toward a particular Elder. Decide through playtesting whether the chosen Elder also presents every round. Keep prompt selection separate from scoring.
 
 **Proposed five-round sequence** — F Appraisal → D Interpretation → F Appraisal → D Riddle → E Royal Commission. Decide later whether Defence is an appeal, a standalone round or both. An appeal would reuse the locked submission and timestamp. Voice input is optional future work.
+
+### Collector study
+
+**Proposed · M4.** The [PC study](<Game/Try the Collector.cmd>) tests whether the same treasure can be a clever choice in one story and a funny miss in another. Its [observer](Game/Host/collector.py) gets one confirmed crop, without the two requests. It reports the visible shape, whether the centre is open, and whether a thin shaft has a free tip. Code selects one authored response per brief. No free-form answer, points or player photo goes to the room.
+
+| Request | Strong | Partial | Absent |
+|---|---|---|---|
+| A tiny knight's shield | Broad face with a covered middle | Broad rim with a large central hole | Slender silhouette |
+| A fairy's wand | Slender with a free tip | Only one of those features | Broad without a free tip |
+
+An unclear shape or unresolved feature required by the brief prompts a retry. The rules describe silhouettes in the image. An object's actual size, strength and safety cannot be determined. Keep the study independent of multiplayer scoring until the creative answers feel fair.
+
+**Observed · Windows, 2026-12-26.** [Nine generated controls](Game/Tests/interpretation.py) with local Qwen3-VL 4B gave 9/9 expected shield grades and 7/9 wand grades. A disc and tile produced an uncertain tip and a wand retry. A ring earned partial shield credit and the paddle was a strong shield and partial wand. The blank control elicited two retries despite an incorrect slender observation. Median inference after the first observation was 0.88 s. This small development set gives no estimate of live accuracy. A hidden UI test used a simulated camera and judge to exercise the two confirmation paths, both verdicts and clearing. Live play, animated reactions and a mixed Unity match are pending.
+
+**Observed · interactive panel.** The Windows panel confirmed a generated paddle against the installed model in 2.39 s on the first call. It displayed both authored lines and retained the reviewed square with camera off. The shield earned Strong and the wand Partial. This separate run is excluded from the nine-control timing.
 
 ### Elder dialogue audit
 
@@ -177,7 +192,11 @@ Use this starting rubric only for Appraisal. Calibrate on a fixed set of example
 
 **Ceremony prototype.** The Elder takes a closer look and reacts to each sealed offering in seat order. Show the grade, match and speed breakdown for 2.4 seconds per seat. Then reveal the two hoards together. The illustrated Elder uses the inspection and celebration poses. Positive local earnings trigger the existing coin animation. Later, test reactions from the waiting dragon and a one-line quip that never changes points. Allow clients to recover the final ledger even if they missed the animation.
 
-**Open.** These are development clients sharing a PC. No external relay, field deployment or physical headset capture was tested. The PC receives a confirmed crop for judging only. The peer receives a generic illustration and label. Explicitly resolve remote photo consent before using the camera across homes.
+**Creator confirmation · Windows, 2026-12-26.** The creator confirmed two-player play with the PS3 Eye and reported stricter judging at night. See the [lighting comparison](#lighting-comparison). No per-offering trace or private image was collected.
+
+**Observed · guest practice on one PC.** In the opt-in sample-only mode the PICO emulator confirmed a generated red square. The guest browser chose the mug. Both reported 97 and 54 and the guest kept those totals on reload. A separate HTTP test rejected photo uploads on both ports, guest room creation and host-seat access. It handled a repeated submission and preserved 100 and 60 through a second round of passes. Normal practice also passed. These were loopback connections.
+
+**Open.** No private tunnel, separate homes or physical headset capture was tested. Only the local camera-enabled session accepts a confirmed crop. The peer receives a generic illustration and label. Explicitly resolve remote photo consent before using the camera across homes.
 
 ## Art direction
 
@@ -366,6 +385,12 @@ The original webcam replay missed the red panel credited live. The discrepancy i
 
 **Decision.** M2 is provisionally complete at the creator's request. Use Revised first for the PC room based on the latency difference. Keep Hybrid experimental. No improvement on physical hardware has been demonstrated.
 
+### Lighting comparison
+
+**Observed · Windows, 2026-12-26.** The room and the panel's Revised path share the Eye capture code, prompt and decoding. The comparison panel bases its Elder reaction on Hybrid and allows an extra view. The duel seals clear misses. [Generated controls](Game/Tests/lighting.py) held shapes fixed across base, dim and cool-dim channel gains. The two Revised calls agreed on grade and dominant hue 24/24. For the proposed colours Revised matched 16/24 and Hybrid 22/24. Revised saw dim navy as black and dim yellow as brown. Both missed sage under the cool cast. These synthetic gains omit webcam noise, auto exposure, the player's hands and the room background. They cannot diagnose the live report.
+
+**Proposed.** Keep Revised for now. The PC controller offers a dim-centre hint when at least three quarters of sampled centre pixels have all channels below 90. Dark objects can trigger it. This hint neither changes grades nor blocks capture. After scoring it shows the perceived colour and match and speed components. Recheck in daylight with the same objects before revisiting Hybrid.
+
 ## Delivery order
 
 **Proposed hackathon plan.** Each row has an observable exit condition. Keep the solo loop demonstrable while adding multiplayer.
@@ -375,8 +400,8 @@ The original webcam replay missed the red panel credited live. The discrepancy i
 | M0 · Capture feasibility | Met for emulator development via the PC bridge. Native capture remains open. |
 | M1 · F's solo Appraisal | Demonstrated on the emulator. Live framing and frozen review confirmed by the user. Verdict observed. Score arithmetic, single award and replay checked with generated inputs. |
 | M2 · Reliable judging | Provisionally complete by creator decision. [Hybrid results](#hybrid-comparison) support Revised for this PC experiment. Keep pale green and dim metallic colours as known misses. |
-| M3 · Remote reveal | In progress. [Unity plus browser and two browser seats](#m3-room-test) verified on one PC. Two clients in separate spaces still need to join, receive the same prompt, reveal different offerings and finish with matching totals. |
-| M4 · Variety and polish | Add D's Interpretation and animated reactions. Demo the competitive and comic loops in one short match. |
+| M3 · Remote reveal | Local duel confirmed. [Guest practice](#m3-room-test) verified on one PC. Two clients in separate spaces still need to join, receive the same prompt, reveal different offerings and finish with matching totals. |
+| M4 · Variety and polish | [Collector study](#collector-study) underway while remote validation is pending. Add D's Interpretation and animated reactions. Demo the competitive and comic loops in one short match. |
 | Expansion | Riddles, E's Royal Commission and Defence, weighted matches, more builds, voice and co-located play. |
 
 If time is tight, preserve a reliable end-to-end round and the remote reveal before adding more characters. Recheck the event's submission requirements before packaging.

@@ -21,14 +21,14 @@ gems.forEach((name,i)=>{
  b.onclick=()=>send("sample",{item:i});
  $("samples").append(b);
 });
-let cameraTimeout,warning='';
+let cameraTimeout,warning='',practice=true,guest=false;
 let auth=JSON.parse(sessionStorage.getItem("seat")||"null"),state,busy=false,inflight=false,media=null,epoch=0;
 const video=$("video"),canvas=$("still"),ctx=canvas.getContext("2d",{willReadFrequently:true});
 function stop(){media?.getTracks().forEach(t=>t.stop());media=null;video.srcObject=null;}
 function discard(){
  clearTimeout(cameraTimeout);epoch++;stop();ctx.clearRect(0,0,384,384);
  show("capture",false);show("samples",true);show("video",true);
- show("still",false);show("freeze",true);show("offer",false);show("camera",true);
+ show("still",false);show("freeze",true);show("offer",false);show("camera",!practice);
 }
 function seat(p,i){
  const o=p.offering,me=i===state.seat;
@@ -38,7 +38,8 @@ function seat(p,i){
  d.innerHTML=icon(o?.label,o?.colour)+'<div><b></b><span></span><span></span></div><strong></strong>';
  d.querySelector("b").textContent=names[i]+(me?" · You":"");
  const [line,sub]=d.querySelectorAll("span");
- line.textContent=o?[o.label,o.status].filter(Boolean).join(" · "):
+ const hue=o?.status==="Partial"?o.colour+" + "+state.prompt.toLowerCase():o?.colour;
+ line.textContent=o?[o.label,hue,o.status].filter(Boolean).join(" · "):
   !p.joined?"Open seat":state.phase==="lobby"?p.ready?"Ready":"Settling in":
   p.pending?"Examining…":p.locked?"Sealed":"Searching";
  sub.textContent=o?.label?"Match "+o.match+" + speed "+o.speed+" = "+o.gold:"";
@@ -54,15 +55,16 @@ function draw(s,vision){
  if(!hunting&&!$("capture").hidden)discard();
  show("entry",false);show("match",true);show("leave",true);
  show("lobby",phase==="lobby"||phase==="award");show("hunt",hunting);
- show("friend",!other.joined);
+ show("friend",!guest&&!other.joined);
  $("friend").href="/#"+s.code;
  $("ready").disabled=me.ready;
  text("ready",me.ready?"Waiting for friend…":phase==="award"?"Next round":"Ready up");
- $("camera").disabled=vision!=="ready";
+ show("camera",!practice&&$("capture").hidden);
+ $("camera").disabled=practice||vision!=="ready";
  text("camera",vision==="ready"?"Use camera":vision==="loading"?"Camera judge loading…":"Practice only");
  document.title=names[s.seat]+" • Hoard & Seek";
  text("room","ROOM  "+s.code);
- text("mode","Practice treasures · "+(vision==="ready"?"Local Qwen ready":vision==="loading"?"Local Qwen warming up":"Camera judge off"));
+ text("mode",practice?"Sample treasures only · Cameras off":"Practice treasures · "+(vision==="ready"?"Local Qwen ready":vision==="loading"?"Local Qwen warming up":"Camera judge off"));
  text("kicker",s.round?"APPRAISAL   /   ROUND "+s.round:"THE TREASURE HUNTER");
  const seats=$("seats");
  const display=JSON.stringify([s.seat,phase,s.players]);
@@ -76,7 +78,7 @@ function draw(s,vision){
  const sec=Math.ceil(s.left/1000);
  let title="Welcome, "+names[s.seat],line=other.joined?"Both dragons are here. Ready up to start.":"Share the room code or open the second seat in a new tab.";
  if(phase==="brief"){title="Get ready · "+sec;line="Find something "+s.prompt.toLowerCase()+". Stay within reach and use safe objects.";}
- if(hunting){title=s.prompt+" · "+sec+"s";line=warning||s.notice||"Offer a practice treasure below or show one real item. Stay within reach.";}
+ if(hunting){title=s.prompt+" · "+sec+"s";line=warning||s.notice||(practice?"Pick a treasure. Look for the colour on the whole item or a large part of it.":"Offer a practice treasure below or show one real item. Stay within reach.");}
  if((phase==="hunt"&&me.locked)||phase==="judging"){
    title=me.pending?"A closer look…":"Treasure sealed";
    line=phase==="judging"?"Time’s up. Finishing the appraisal.":me.pending?
@@ -128,6 +130,7 @@ $("ready").onclick=()=>send("ready");
 $("pass").onclick=()=>{discard();send("pass");};
 $("leave").onclick=()=>{discard();sessionStorage.removeItem("seat");location.replace("/");};
 $("camera").onclick=async()=>{
+ if(practice)return;
  const id=++epoch;
  warning='';cameraTimeout=setTimeout(discard,30000);
  show("camera",false);show("samples",false);show("capture",true);
@@ -151,5 +154,20 @@ $("offer").onclick=()=>{
 $("cancel").onclick=discard;
 window.addEventListener("pagehide",discard);
 if(location.hash){$("code").value=location.hash.slice(1);history.replaceState(null,"","/");}
-if(auth){show("entry",false);send("view");}
-setInterval(()=>{if(auth)send("view");},350);
+async function start(){
+ try{
+  const res=await fetch("/mode",{signal:AbortSignal.timeout(5000)});
+  if(!res.ok)throw Error();
+  ({practice,guest}=await res.json());
+  if(guest){
+   show("create",false);
+   text("title","Join the duel");
+   text("line","Enter the code on the PICO controller. Choose a practice treasure each round.");
+  }
+  if(practice)text("mode","Sample treasures only · Cameras off");
+  show("entry",!auth);
+  if(auth)send("view");
+  setInterval(()=>{if(auth)send("view");},350);
+ }catch{text("error","Room host unavailable. Restart the host and refresh this page.");}
+}
+start();

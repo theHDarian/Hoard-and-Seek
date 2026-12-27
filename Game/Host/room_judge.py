@@ -2,6 +2,17 @@
 import json
 import sys
 from judges import Judge, SIZE, png
+from play import COLOURS
+
+
+def inspect(judge,frame,index):
+    r=judge.evaluate(png(frame),COLOURS[index],revised=True)
+    # Never share the model's free-form text. Map to basic illustrations.
+    noun=r.detail.split(" · ")[0].lower()
+    allowed="cup mug glass book bottle jar box bag package sponge ball cable can controller device toy pen lid".split()
+    label=next((w for w in noun.split() if w in allowed),"treasure")
+    return label,r.grade,r.tone
+
 
 if __name__=="__main__":
     judge=Judge("Qwen")
@@ -14,13 +25,7 @@ if __name__=="__main__":
             if len(frame)!=SIZE:
                 break
             try:
-                target=("RED","BLUE","GREEN","YELLOW")[tag[0]]
-                r=judge.evaluate(png(frame),target,revised=True)
-                # Never share the model's free-form text. Map to basic illustrations.
-                noun=r.detail.split(" · ")[0].lower()
-                allowed="cup mug glass book bottle jar box bag package sponge ball cable can controller device toy pen lid".split()
-                label=next((w for w in noun.split() if w in allowed),"treasure")
-                print(json.dumps([label,r.grade,r.tone]),flush=True)
+                print(json.dumps(inspect(judge,frame,tag[0])),flush=True)
             except Exception:
                 print("[]",flush=True)
             finally:

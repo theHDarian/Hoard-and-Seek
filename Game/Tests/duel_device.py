@@ -11,7 +11,8 @@ from play import SIZE
 def run(game,peer):
     friend=None if args.browser else Client(game.code)
     if args.browser:
-        print("Browser invitation http://127.0.0.1:38496/#"+game.code,flush=True)
+        port=38497 if game.client.practice else 38496
+        print(f"Browser invitation http://127.0.0.1:{port}/#"+game.code,flush=True)
     me=game.client
     assert me.vision=="ready"
     last=None

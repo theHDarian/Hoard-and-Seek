@@ -24,6 +24,25 @@ def gem(index):
     return edge+row*256+edge
 
 
+def light_hint(rgb):
+    # Sample the middle half. This advice never vetoes or edits an offering.
+    dim=0
+    for y in range(100,288,8):
+        for x in range(100,288,8):
+            i=3*(y*384+x)
+            dim+=max(rgb[i:i+3])<90
+    return "Dim centre. Try even light before capture." if dim>=432 else ""
+
+
+def feedback(item,prompt):
+    if not item:return "Watch the council table in PICO."
+    colour=item["colour"]
+    status=item["status"]
+    if not colour:return status
+    if status=="Partial":colour+=" with "+prompt.lower()
+    return f"Judge saw {colour} · {status}\nMatch {item['match']} + speed {item['speed']} = {item['gold']} gold"
+
+
 class Client:
     def __init__(self,code=None):
         self.auth={}
@@ -53,6 +72,7 @@ class Client:
                 con.close()
         self.state=data["state"]
         self.vision=data["vision"]
+        self.practice=data.get("practice",False)
         if data["key"]:
             self.auth=dict(code=self.state["code"],token=data["key"])
         return self.state
@@ -91,7 +111,12 @@ class Duel(Play):
             square=read_all(sock,SIZE) if post==3 else None
             if post==3 and self.fixture and square!=self.review_expected:
                 raise AssertionError("Unity did not return the frozen fixture")
-            c.send(("", "ready","pass","photo")[post],square,round=number)
+            if post==3 and c.practice:
+                # Use the frozen square, even if a different sample is now selected.
+                if square not in self.gems:raise ValueError("Practice requires a generated square")
+                c.send("swatch",item=self.gems.index(square),round=number)
+            else:
+                c.send(("", "ready","pass","photo")[post],square,round=number)
             self.last_poll=time.monotonic()
         return self.reply
 
@@ -105,7 +130,7 @@ class Duel(Play):
                 expected,key=self.commands.get_nowait()
                 if expected==phase:
                     if key==5 and phase in (READY,AWARD):
-                        self.camera=not self.camera
+                        self.camera=not self.client.practice and not self.camera
                     elif key==6 and phase==HUNT and not self.camera:
                         self.index=(self.index+1)%4
                     else:cmd=key
@@ -163,7 +188,7 @@ def panel(code=None,start=False):
     room=words(11,"#8be7c6")
     preview=Preview(root,192)
     note=words(11,"white")
-    note.configure(height=3,text="Sample first. Camera stays off unless selected before you ready up.")
+    note.configure(height=4,text="Sample first. Camera stays off unless selected before you ready up.")
     game=None
     stopped=threading.Event()
     failure=queue.Queue()
@@ -179,7 +204,8 @@ def panel(code=None,start=False):
     primary.configure(bg="#ffce70",fg="#102336")
     secondary=button("Pass",lambda:send(2))
     source=button("Use PS3 Eye next hunt",lambda:send(5))
-    friend=button("Open browser seat",lambda:webbrowser.open_new_tab(f"http://127.0.0.1:{PORT}/#{game.code}"))
+    friend=button("Open browser seat",lambda:webbrowser.open_new_tab(
+        f"http://127.0.0.1:{38497 if game.client.practice else PORT}/#{game.code}"))
     centre=button("Centre table",lambda:send(4))
     buttons=(primary,secondary,source,friend,centre)
     def worker():
@@ -206,7 +232,9 @@ def panel(code=None,start=False):
             phase=reply[0]
             me=s["players"][s["seat"]]
             other=s["players"][1-s["seat"]]
-            live=preview.show(game.picture if phase==HUNT else None)
+            practice=game.client.practice
+            picture=game.picture if phase==HUNT else None
+            live=preview.show(picture)
             preview.canvas.itemconfigure(preview.copy,text="" if live else
                 "Check the still in PICO" if phase==REVIEW else "Camera off")
             head=PHASES[phase]
@@ -215,19 +243,23 @@ def panel(code=None,start=False):
             room.configure(text=f"Room {s['code']}   /   You {me['bank']}   /   Friend {other['bank']}")
             joined=other["joined"]
             message="Ready up here and in the browser." if joined else "Open the browser seat and choose Join."
-            if phase==HUNT:message=s["notice"] or (game.eye.error if camera else "") or "Centre the item. Capture, then review in PICO."
+            if practice and not joined:message="Enter this room code on the guest device."
+            if phase==HUNT:
+                hint=light_hint(picture[1]) if live and camera else ""
+                message=s["notice"] or (game.eye.error if camera else "") or hint or "Centre the item. Capture, then review in PICO."
             if phase==REVIEW:message="Only this still goes to the PC judge. The hunt clock keeps running."
+            if phase==REVIEW and practice:message="Confirm the sample colour. No photo is sent."
             if phase in (3,6,7,8):message="Watch the council table in PICO."
-            if phase==AWARD:message="Gold awarded. Ready up together to play again."
+            if phase==AWARD:message=feedback(me["offering"],s["prompt"])
             if vision!="ready":message="Local Qwen "+vision+". Wait for the judge before starting."
-            note.configure(text=("PS3 Eye" if camera else "Sample square")+"  /  "+message)
+            note.configure(text=message if phase==AWARD else ("PS3 Eye" if camera else "Sample square")+"  /  "+message)
             primary.configure(text={0:"Ready up",1:"Capture",2:"Offer it",4:"Next round"}.get(phase,"Wait"),
                 state="normal" if vision=="ready" and (phase in (0,2,4) or phase==HUNT and live) else "disabled")
             secondary.configure(text="Retake" if phase==REVIEW else "Pass",
                 state="normal" if phase in (1,2) else "disabled")
             swap=phase==HUNT and not camera
-            source.configure(text="Swap sample colour" if swap else "Use samples" if camera else "Use PS3 Eye next hunt",
-                command=lambda:send(6 if swap else 5),state="normal" if swap or phase in (READY,AWARD) else "disabled")
+            source.configure(text="Swap sample colour" if swap else "Guest practice · Camera off" if practice else "Use samples" if camera else "Use PS3 Eye next hunt",
+                command=lambda:send(6 if swap else 5),state="normal" if swap or (not practice and phase in (READY,AWARD)) else "disabled")
             friend.configure(state="disabled" if joined else "normal")
             centre.configure(state="normal")
         root.after(80,update)
