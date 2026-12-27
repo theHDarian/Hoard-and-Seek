@@ -1,10 +1,20 @@
-# Hoard & Seek · Solo Appraisal
+# Hoard & Seek · The Hoard Festival
 
-**M3 preview** · [Play the two-seat room](Room/README.md) with the PICO emulator and a browser, or two browser tabs. Direct APK launch keeps solo practice.
+In the PICO OS 6 Unity game, Ember and Juniper hunt for something red, a tiny knight's shield, something blue and a fairy's wand. F, the Treasure Hunter, judges colour. D, the Collector, cares about shape. The two Elders share a table, a clock and a sense of humour.
 
-A short colour hunt with the Treasure Hunter for the PICO OS 6 Unity track. This project is independent of Cup Toss and the V01 probe. See the [design document](../GAME_DESIGN.md) for the council and planned game modes.
+![An inventory apple earns a leap of delight in standalone practice in Unity](Art/Proof/sample-reveal.png)
 
-For the separate Windows experiment comparing Revised Qwen, Hybrid and this build on the same PS3 Eye offering, see [Local judge comparison](Vision.md).
+## Four rounds in PICO
+
+**Play without a server.** Launch the installed app directly. Choose **Play festival** and face a scripted Juniper. During a hunt, **Swap** cycles four modelled treasures. **Choose** freezes your choice. **Change** goes back, **Offer it** seals it and **Pass** skips the hunt. The Elder reveals each dragon in turn. Select **Next round** three times, then **Rematch**. **Solo gems** switches to the earlier colour practice from the lobby or results screen. No live camera judging or PC connection is used in this mode.
+
+**Play with a friend on this PC.** Start [Play PICO Duel.cmd](<Play PICO Duel.cmd>) for the [PICO and browser match](Room/README.md#pico-emulator-and-browser). For two browser tabs see the [browser instructions](Room/README.md#two-browser-tabs). For the previous colour-only duel use [Play Colour Duel.cmd](<Play Colour Duel.cmd>). Camera-assisted play requires [local Qwen](Vision.md).
+
+**Present a real item.** The headset view leaves the middle of the hunt open. The preview on the left comes from the PC camera or a generated sample. The card on the right gives the request and time. Pick **Use PS3 Eye next hunt** before readying up. Use **Capture** to freeze the square, **Retake** to try again, **Offer it** to submit once. The local judge sees only the confirmed image. Your friend sees a label and a colour or shape charm at reveal. The modelled practice treasures are authored props. No live object is scanned into a mesh.
+
+**Controls.** Aim at a table button and make a fresh pinch. The room also has a Windows control panel for when your hands are occupied. On a keyboard delivered to the Unity player, Space or Enter activates the primary action, X or Backspace the secondary, C the third and R recentres the table. In the room, sample selection is on the PC panel. The emulator can intercept keys. Use the visible buttons if needed.
+
+The [M4 verification record](M4_VERIFY.md) separates tests with generated input, the creator's earlier live trials and outstanding hardware checks. [Design](../GAME_DESIGN.md) records the decisions. The [comparison panel](Vision.md) tests colour judgements separately.
 
 ## Try the Collector
 
@@ -14,7 +24,7 @@ For real objects choose **Start PS3 Eye**, hold one safe item against a plain ba
 
 From this folder use `python -B Tests/interpretation.py` for the rules and simulated panel checks. Add `--vision` to evaluate nine generated controls on the local model. The [design notes](../GAME_DESIGN.md#collector-study) describe the proposed rules and limitations.
 
-## Play here on Windows
+## Earlier solo Appraisal on Windows
 
 1. Double-click [Play Hoard and Seek.cmd](<Play Hoard and Seek.cmd>). It starts the dedicated PICO emulator if needed, checks the guest identity and opens a small PC controller. Let PICO finish starting. Keep that controller open.
 2. Have something red within reach. **Start hunt** gives you 30 seconds. Stay in a safe spot. No running or sharp, hot or fragile props.
@@ -30,13 +40,13 @@ From this folder use `python -B Tests/interpretation.py` for the rules and simul
 
 Use shortcuts while the PC control window has focus. The floating buttons also accept a hand ray and a fresh pinch. If an object hides your fingers, use the PC controls. A 30-minute timeout limits the controller session. The game is local. No account or model key is needed.
 
-**Practice without a camera.** Launch the installed app directly inside PICO. It labels the synthetic gem and allows swapping its colour during the hunt. The same scoring and clock apply. This mode never starts the Windows camera bridge.
+**Solo practice without a camera.** Launch the installed app directly inside PICO and choose **Solo gems**. It labels the synthetic gem and allows swapping its colour during the hunt. The same scoring and clock apply. This mode never starts the Windows camera bridge.
 
 **If you cannot see the camera**, check the label below the square in PICO. **TEST / SYNTHETIC** is the [automated test](Preview.png). **PRACTICE / SAMPLE GEM** is the built-in practice mode. For either, use the PC launcher above. In live mode the camera stays off until **Start hunt**. If the PC panel reports a camera error, close other apps using the PS3 Eye and pass, then play again. The panel stops showing stale frames after 450 ms. The PC and emulator can display slightly different moments during motion. Only the frozen PICO image is judged.
 
-## What F actually judges
+## Earlier solo colour rules
 
-The app uses a small three-nearest-neighbours classifier on brightness-normalized RGB swatches. The fixed labels include red, green, yellow, blue and other. Neutral and very dark pixels cannot earn colour credit. The game samples every fourth pixel in both directions and weights the middle half of the frame three times as much as the edges. The percentage shown is weighted colour coverage, not model confidence.
+Only the original solo mode uses a small three-nearest-neighbours classifier on brightness-normalized RGB swatches. The fixed labels include red, green, yellow, blue and other. Neutral and very dark pixels cannot earn colour credit. The game samples every fourth pixel in both directions and weights the middle half of the frame three times as much as the edges. The percentage shown is weighted colour coverage, not model confidence.
 
 - At least 42% awards 80 match points. From 12% up to 42% awards 40. Below 12% awards zero.
 - Any positive match earns up to 20 additional points for remaining time. The game rounds once and awards only once.
@@ -50,22 +60,34 @@ The controller stops its capture process outside Hunt, including during Review. 
 
 ## Development
 
-The Unity project root is this folder. Open the **Appraisal** scene in Unity 6000.6.12f1 for Android. The packaged version uses PICO XR 6.3.2, ARM64 and video see-through. The illustrated Elder uses three poses on a spatial stand. No rigged 3D character is included.
+The Unity project root is this folder. Open the **Appraisal** scene in Unity 6000.6.12f1 for Android. The packaged version uses PICO XR 6.3.2, ARM64 and video see-through. The [Festival stage](Assets/Stage.cs) uses four original skinned characters, authored animation clips and 3D props. [Rebuild the shared cast](Art/forge.py) from this directory with `python -B Art/forge.py` and refresh Unity after changing the generator. The room serves that same binary to WebGL. Legacy solo mode retains its illustrated Elder.
 
 ### Local environment
 
-The [machine paths](../GAME_DESIGN.md#local-environment) identify the working build copy, SDKs and saved device. Keep this repository in sync with that build copy. The launcher uses the existing tools, the SpaceProgramCupToss_631 AVD on emulator-5554 and the PSCam4Win device name. It prefers the verified SSD copy of PICO 6.3.1 for cold starts and reuses a running instance. To revert, close the emulator and run `$env:HOARD_USE_ORIGINAL_SDK='1'` in PowerShell before launching from that shell. Both copies share the same device data. Only start one at a time. The launcher installs the local APK only if `com.hoardseek.appraisal` is absent. For the duel, install the new HoardCouncil.apk explicitly. Replace the old build when testing a new build.
+The [machine paths](../GAME_DESIGN.md#local-environment) identify the working build copy, SDKs and saved device. Keep this repository in sync with that build copy. The launcher uses the existing tools, the SpaceProgramCupToss_631 AVD on emulator-5554 and the PSCam4Win device name. It prefers the verified SSD copy of PICO 6.3.1 for cold starts and reuses a running instance. To revert, close the emulator and run `$env:HOARD_USE_ORIGINAL_SDK='1'` in PowerShell before launching from that shell. Both copies share the same device data. Only start one at a time. The Festival launcher installs HoardFestival.apk if `com.hoardseek.appraisal` is absent or older than version code 4. The solo launcher installs its own fallback only when the package is missing. Replace manually to test a new build with the same code.
 
 Build in PowerShell from the game project with the editor closed. The build regenerates the Appraisal scene from the sample XR rig and [HoardBuild.cs](Assets/Editor/HoardBuild.cs). Make permanent changes in source.
 
 ```powershell
+$game = (Get-Location).Path
+if (!(Test-Path "$game/Assets/Editor/HoardBuild.cs")) { throw 'Open the Hoard & Seek project folder first' }
 . D:\SpaceProgram\Enter-SpaceProgram.ps1
-$apk = 'D:\SpaceProgram\Builds\HoardCouncil.apk'
-unity build "$PWD" --target Android --execute-method HoardBuild.Build --output $apk --android-export-type apk --log-file D:\SpaceProgram\Evidence\hoard-rebuild.log --timeout 4200
-if ($LASTEXITCODE -eq 0) { & $p app install $apk --device emulator-5554 --replace }
+$project = $game
+Set-Location -LiteralPath $project
+$apk = 'D:\SpaceProgram\Builds\HoardFestival.apk'
+$editor = 'D:\SpaceProgram\Editor\6000.6.12f1\Editor\Unity.exe'
+$log = "D:\SpaceProgram\Evidence\festival-$(Get-Date -Format yyyyMMdd-HHmmss).log"
+$start = [DateTime]::UtcNow
+unity build $project --editor-path $editor --target Android --execute-method HoardBuild.Build --output $apk --android-export-type apk --no-tail --log-file $log --timeout 4200
+if ($LASTEXITCODE -or (Get-Item -LiteralPath $apk).LastWriteTimeUtc -lt $start) { throw 'Check the new build log' }
+& "$env:ANDROID_HOME\build-tools\36.0.0\apksigner.bat" verify --verbose $apk
+if ($LASTEXITCODE) { throw 'Signature check failed' }
+Get-FileHash -LiteralPath $apk
 ```
 
-The first build reached Gradle but exhausted its 4 GB Java heap during `:launcher:packageRelease`. Unity CLI recorded that failure. The tested APK came from rerunning the generated project with the commands below. Use this only after the current build has reached packaging and dependencies are cached. Run from the same Unity project in the same shell.
+Use the Festival launcher for the first install. For a same-version rebuild verify the running AVD and the APK first, then run `& $p app install $apk --device emulator-5554 --replace` against that dedicated emulator.
+
+The first solo build reached Gradle but exhausted its 4 GB Java heap during `:launcher:packageRelease`. Unity CLI recorded that failure. The tested APK came from rerunning the generated project with the commands below. Use this only after the current build has reached packaging and dependencies are cached. Run from the same Unity project in the same shell.
 
 ```powershell
 $gradle = Join-Path $PWD 'Library\Bee\Android\Prj\IL2CPP\Gradle'
@@ -77,10 +99,11 @@ $result = "$gradle\launcher\build\outputs\apk\release\launcher-release.apk"
 & "$env:ANDROID_HOME\build-tools\36.0.0\apksigner.bat" verify --verbose $result
 if ($LASTEXITCODE) { throw 'Signature check failed' }
 Copy-Item -LiteralPath $result -Destination $apk -ErrorAction Stop
-& $p app install $apk --device emulator-5554 --replace
 ```
 
 ### Tests
+
+See [M4 verification](M4_VERIFY.md) for current Festival coverage. The following commands exercise the original solo loop.
 
 From this directory, run the first two commands offline. The third needs the installed APK and running dedicated emulator. It replaces any current Hoard & Seek session with generated test colours and requires no webcam.
 

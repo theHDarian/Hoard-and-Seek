@@ -8,9 +8,32 @@ from unittest.mock import Mock,patch
 
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]/"Host"))
 import duel
+import play
 
 
 class TestRelay(unittest.TestCase):
+    def test_update_only_older_client(self):
+        apk=pathlib.Path(__file__)
+        with patch.object(play,"installed",return_value=True), \
+             patch.object(play,"adb",return_value="versionCode=4 minSdk=29") as adb, \
+             patch.object(play,"pico",return_value={"tool_status":"SUCCESS"}) as cli:
+            play.ensure_version(apk,4)
+            adb.return_value="versionCode=5"
+            play.ensure_version(apk,4)
+            cli.assert_not_called()
+            adb.return_value="versionCode=1"
+            play.ensure_version(apk,4)
+            cli.assert_called_once_with("app","install",str(apk),"--replace","--device","emulator-5554")
+            adb.return_value=""
+            with self.assertRaises(RuntimeError):play.ensure_version(apk,4)
+            self.assertEqual(cli.call_count,1)
+
+    def test_install_if_absent(self):
+        with patch.object(play,"installed",return_value=False), \
+             patch.object(play,"pico",return_value={"tool_status":"SUCCESS"}) as cli:
+            play.ensure_version(pathlib.Path(__file__),4)
+            cli.assert_called_once_with("app","install",str(pathlib.Path(__file__)),"--device","emulator-5554")
+
     def setUp(self):
         self.state={"code":"TEST","round":3,"players":[{"offering":None},{"offering":None}]}
         with patch.object(duel,"Client") as client:
@@ -64,6 +87,18 @@ class TestRelay(unittest.TestCase):
         self.assertIn("blue with red",duel.feedback(result,"Red"))
         self.assertIn("57 gold",duel.feedback(result,"Red"))
         self.assertIn("PICO",duel.feedback(None,"Red"))
+
+    def test_shape_only(self):
+        self.state["interpret"]=True
+        self.game.client.practice=True
+        offer=struct.pack("<BBBBiii",3,3,0,0,3,0,0)
+        self.peer.recv.side_effect=[offer,self.game.shapes[2],offer,self.game.gems[2]]
+        self.game.step(self.peer)
+        self.game.client.send.assert_called_once_with("swatch",item=2,round=3)
+        with self.assertRaises(ValueError):self.game.step(self.peer)
+        self.assertEqual(self.game.client.send.call_count,1)
+        self.assertIn("Broad",duel.feedback(dict(status="Strong",label="Broad, filled face",
+                                                colour="",match=80,speed=4,gold=84),"Shield"))
 
 
 if __name__=="__main__":unittest.main()

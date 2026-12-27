@@ -8,10 +8,10 @@ You are a young dragon. Somewhere in your home is the perfect treasure for an ab
 
 | Field | Current state |
 |---|---|
-| Phase | M3 local duel confirmed by the creator. Remote check open. M4 started with a [standalone Collector study](#collector-study). The playable room still uses F's Appraisal. |
+| Phase | **Design review requested.** M4 has a playable [Festival prototype](Game/M4_VERIFY.md). The creator likes the models and animation and feels the game has drifted. The cause remains open. Pause feature work. |
 | Target | Friends playing remotely in their own homes. Each player sees the dragon council in mixed reality. |
-| Main uncertainty | [Guest practice](Game/Room/README.md#guest-practice) passed on one PC. Two devices, separate homes, physical PICO colour reproduction and D's live judgement remain unverified. |
-| Next experiment | Try a book, a pen, a ring and a broad object with a handle in the Collector panel. Compare the two readings. Test M3 with a second device using samples over private transport when available. |
+| Main uncertainty | What should it feel like to hunt, present a real find and show it off to friends in MR? Technical gaps include native capture, headset colour reproduction and play across homes. |
+| Next conversation | Walk through a single ideal round in the creator's words. Identify what diverged, revise this document together, then agree on a small playtest before changing the game. |
 | First playable | F judges one colour per 30-second hunt. Review or retake the crop, earn match and speed gold, then replay. PC controls work without a tracked grip. |
 | Evidence so far | [Local judge results](#local-judge-results) distinguish generated controls and live PS3 Eye trials. [M1 results](#m1-results) cover the bridge and SSD. [V01 results](#v01-results) record native capture failures. |
 
@@ -56,22 +56,24 @@ The spatial payoff comes from the Elder leaning in to examine a real offering, a
 
 **Open — match format.** Test a rotating council first. Choose a round type, then assign its specialist. A later host choice could weight the round mix toward a particular Elder. Decide through playtesting whether the chosen Elder also presents every round. Keep prompt selection separate from scoring.
 
-**Proposed five-round sequence** — F Appraisal → D Interpretation → F Appraisal → D Riddle → E Royal Commission. Decide later whether Defence is an appeal, a standalone round or both. An appeal would reuse the locked submission and timestamp. Voice input is optional future work.
+**Earlier five-round proposal, untested** — F Appraisal → D Interpretation → F Appraisal → D Riddle → E Royal Commission. Decide later whether Defence is an appeal, a standalone round or both. An appeal would reuse the locked submission and timestamp. Voice input is optional future work.
 
 ### Collector study
 
-**Proposed · M4.** The [PC study](<Game/Try the Collector.cmd>) tests whether the same treasure can be a clever choice in one story and a funny miss in another. Its [observer](Game/Host/collector.py) gets one confirmed crop, without the two requests. It reports the visible shape, whether the centre is open, and whether a thin shaft has a free tip. Code selects one authored response per brief. No free-form answer, points or player photo goes to the room.
+**Proposed · M4.** The [PC study](<Game/Try the Collector.cmd>) tests whether the same treasure can be a clever choice in one story and a funny miss in another. Its [observer](Game/Host/collector.py) gets one confirmed crop, without the two requests. It reports the visible shape, whether the centre is open, and whether a thin shaft has a free tip. Code selects one authored response per brief. The separate study shares nothing with the room. M4 room play applies the rubric for one requested use at a time.
 
 | Request | Strong | Partial | Absent |
 |---|---|---|---|
 | A tiny knight's shield | Broad face with a covered middle | Broad rim with a large central hole | Slender silhouette |
 | A fairy's wand | Slender with a free tip | Only one of those features | Broad without a free tip |
 
-An unclear shape or unresolved feature required by the brief prompts a retry. The rules describe silhouettes in the image. An object's actual size, strength and safety cannot be determined. Keep the study independent of multiplayer scoring until the creative answers feel fair.
+An unclear shape or unresolved feature required by the brief prompts a retry. The rules describe silhouettes in the image. An object's actual size, strength and safety cannot be determined. Whether these fixed rules capture the intended creative experience is open.
 
-**Observed · Windows, 2026-12-26.** [Nine generated controls](Game/Tests/interpretation.py) with local Qwen3-VL 4B gave 9/9 expected shield grades and 7/9 wand grades. A disc and tile produced an uncertain tip and a wand retry. A ring earned partial shield credit and the paddle was a strong shield and partial wand. The blank control elicited two retries despite an incorrect slender observation. Median inference after the first observation was 0.88 s. This small development set gives no estimate of live accuracy. A hidden UI test used a simulated camera and judge to exercise the two confirmation paths, both verdicts and clearing. Live play, animated reactions and a mixed Unity match are pending.
+**Observed · Windows, 2026-12-26.** [Nine generated controls](Game/Tests/interpretation.py) with local Qwen3-VL 4B gave 9/9 expected shield grades and 7/9 wand grades. A disc and tile produced an uncertain tip and a wand retry. A ring earned partial shield credit and the paddle was a strong shield and partial wand. The blank control elicited two retries despite an incorrect slender observation. Median inference after the first observation was 0.88 s. This small development set gives no estimate of live accuracy. A hidden UI test used a simulated camera and judge to exercise the two confirmation paths, both verdicts and clearing. Later evidence appears in the creator trials below and the [Festival verification](Game/M4_VERIFY.md).
 
 **Observed · interactive panel.** The Windows panel confirmed a generated paddle against the installed model in 2.39 s on the first call. It displayed both authored lines and retained the reviewed square with camera off. The shield earned Strong and the wand Partial. This separate run is excluded from the nine-control timing.
+
+**Creator trials · Windows, PS3 Eye, local Qwen.** In the standalone study a black pen and long ruler case each earned Absent for shield and Strong for wand. Red scissors earned Partial for both. A wide bottle cap earned Strong for shield and Absent for wand. The four observations took 0.77–0.80 s. These were different real objects shown to the PC panel. They establish neither headset behaviour nor player satisfaction with the full game. No player photos are retained here.
 
 ### Elder dialogue audit
 
@@ -190,13 +192,23 @@ Use this starting rubric only for Appraisal. Calibrate on a fixed set of example
 
 **Unity connection.** In room mode the [Unity seat](Game/Assets/RoomSeat.cs) receives room snapshots through the local controller. It freezes the current square for review and returns it only on confirmation. The existing PC model handles confirmed crops in a single queue. The headset does not run Qwen. Server receipt of the complete square, including upload time, sets the speed bonus. Separate client clocks cannot award gold. The server holds each observation privately and commits both awards together once all seats finish. An unclear answer allows another submission while time remains. A technical timeout is distinct from a colour miss.
 
-**Ceremony prototype.** The Elder takes a closer look and reacts to each sealed offering in seat order. Show the grade, match and speed breakdown for 2.4 seconds per seat. Then reveal the two hoards together. The illustrated Elder uses the inspection and celebration poses. Positive local earnings trigger the existing coin animation. Later, test reactions from the waiting dragon and a one-line quip that never changes points. Allow clients to recover the final ledger even if they missed the animation.
+**M3 ceremony prototype, historical.** The Elder takes a closer look and reacts to each sealed offering in seat order. Show the grade, match and speed breakdown for 2.4 seconds per seat. Then reveal the two hoards together. The illustrated Elder uses the inspection and celebration poses. Positive local earnings trigger the existing coin animation. Later, test reactions from the waiting dragon and a one-line quip that never changes points. Allow clients to recover the final ledger even if they missed the animation.
 
 **Creator confirmation · Windows, 2026-12-26.** The creator confirmed two-player play with the PS3 Eye and reported stricter judging at night. See the [lighting comparison](#lighting-comparison). No per-offering trace or private image was collected.
 
 **Observed · guest practice on one PC.** In the opt-in sample-only mode the PICO emulator confirmed a generated red square. The guest browser chose the mug. Both reported 97 and 54 and the guest kept those totals on reload. A separate HTTP test rejected photo uploads on both ports, guest room creation and host-seat access. It handled a repeated submission and preserved 100 and 60 through a second round of passes. Normal practice also passed. These were loopback connections.
 
 **Open.** No private tunnel, separate homes or physical headset capture was tested. Only the local camera-enabled session accepts a confirmed crop. The peer receives a generic illustration and label. Explicitly resolve remote photo consent before using the camera across homes.
+
+### M4 Festival prototype
+
+**Implemented for testing · 2026-12-27.** The [prototype](Game/M4_VERIFY.md) alternates F and D across red, shield, blue and wand. Both seats get 30 seconds per hunt. A rematch changes the colours. The Elder reveals each sealed offering in turn for 3.8 seconds. The room calculates both awards together and displays updated balances after the ceremony. The earlier colour duel retains 2.4-second reveals.
+
+**Observed · Windows, PICO 6.3.1 emulator, Edge and local Qwen.** The installed M4 APK and browser completed four rounds twice, once through normal submission with generated squares and once in guest practice. Both seats reported 391 and 168 gold in each run and reset to zero on rematch. Reloading during the shield reveal preserved the ledger. No real camera was used. This checks the implementation. It leaves the intended experience and real-world behaviour open.
+
+**Three routes with different inputs.** Direct APK launch offers modelled items against a scripted dragon. The PC-assisted Unity seat can use generated squares or the PS3 Eye. The browser seat offers inventory choices and an optional local camera in ordinary mode. Only the confirmed square reaches the PC judge. Another player sees a restricted label and a colour or shape charm for that square. The charm is a symbolic prop. There is no automatic 3D reconstruction. The simulated living room is the emulator's passthrough environment.
+
+**Open design choices.** Two seats, the practice inventory, a scripted opponent, the table layout, symbolic charms, the match sequence and exact timings are prototype decisions. The creator approved the visual direction and raised a broader concern about drift. Ask what felt different before deciding which of these choices to retain. Keep photo sharing opt-in and preserve the agreed private evaluation and joint scoring.
 
 ## Art direction
 
@@ -236,7 +248,9 @@ The potato, raised eyebrow and magnified eye give each Elder a distinct reaction
 | `D:\SpaceProgram\Projects\SpaceProgramCupToss` | Separate working sample for comparison |
 | `D:\SpaceProgram\Projects\HoardCameraProbe` and `D:\SpaceProgram\Builds\HoardCameraProbe.apk` | Isolated V01 test |
 | `D:\SpaceProgram\Projects\HoardAndSeek` and `D:\SpaceProgram\Builds\HoardAndSeek.apk` | Unity build copy and retained M1 solo APK |
-| `D:\SpaceProgram\Builds\HoardCouncil.apk` and `D:\SpaceProgram\Evidence\council-build.log` | Installed M3 ARM64 build with both modes and its build log |
+| `D:\SpaceProgram\Builds\HoardCouncil.apk` and `D:\SpaceProgram\Evidence\council-build.log` | Retained M3 ARM64 build and log |
+| `D:\SpaceProgram\Builds\HoardFestival.apk` and `D:\SpaceProgram\Evidence\festival-build.log` | M4 ARM64 0.4.0 (4), installed and launched on emulator-5554. [Verification](Game/M4_VERIFY.md) |
+| `D:\SpaceProgram\Evidence\festival-android-*.png` | Synthetic standalone PICO views including entry, review and shield reveal. No camera captures. |
 | `D:\SpaceProgram\Models\HoardVision` and `D:\SpaceProgram\Tools\HoardVision\b13723` | GGUF models, image encoders and llama.cpp Vulkan binaries outside Git |
 | `D:\SpaceProgram\Evidence\hoard-second-look.json` | First-view counts, times and aggregate Combined grade transitions. Earlier summaries in this folder use `hoard-vision-summary.json`, `hoard-qwen-prompts.json` and `hoard-qwen-layouts.json`. |
 | `%LOCALAPPDATA%\SpaceProgram\PICO-SDK\6.3\emulator` | SSD copy of the 6.3.1 emulator and system images preferred by the game launcher. Original bundle remains under `D:\SpaceProgram\Tools\PICO-SDK`. |
@@ -401,7 +415,7 @@ The original webcam replay missed the red panel credited live. The discrepancy i
 | M1 · F's solo Appraisal | Demonstrated on the emulator. Live framing and frozen review confirmed by the user. Verdict observed. Score arithmetic, single award and replay checked with generated inputs. |
 | M2 · Reliable judging | Provisionally complete by creator decision. [Hybrid results](#hybrid-comparison) support Revised for this PC experiment. Keep pale green and dim metallic colours as known misses. |
 | M3 · Remote reveal | Local duel confirmed. [Guest practice](#m3-room-test) verified on one PC. Two clients in separate spaces still need to join, receive the same prompt, reveal different offerings and finish with matching totals. |
-| M4 · Variety and polish | [Collector study](#collector-study) underway while remote validation is pending. Add D's Interpretation and animated reactions. Demo the competitive and comic loops in one short match. |
+| M4 · Variety and polish | [Playable mixed match](#m4-festival-prototype) with animated reactions. Design acceptance pending. Revisit the first-person and social experience before expanding. |
 | Expansion | Riddles, E's Royal Commission and Defence, weighted matches, more builds, voice and co-located play. |
 
 If time is tight, preserve a reliable end-to-end round and the remote reveal before adding more characters. Recheck the event's submission requirements before packaging.
@@ -434,5 +448,6 @@ See [M1 results](#m1-results) for automated coverage. T01, real camera errors, d
 | D07 | Agreed direction | Evaluate a VLM because M1 missed a yellow sponge and counted background pixels. Prefer headset-local inference. Consider a cloud option for the hackathon, subject to a separate data decision. |
 | D08 | Agreed | Continue PC testing with Qwen before integrating into Unity. Keep the submitted square alongside its verdict for a single screenshot. |
 | D09 | Agreed | Inspect each offering privately on submission, allow unclear-image retries, then score all seats together. The animated ceremony is a design direction. |
+| D10 | Open | Creator likes the models and animation but reports design drift. Review the experience before treating the M4 presentation or practice mechanics as intended play. |
 
 When a decision changes, revise the affected section and its acceptance cases together. Keep stable IDs for future handoffs. Record the reason and evidence in this table so the next contributor can resume without reconstructing the discussion.

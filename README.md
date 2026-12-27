@@ -1,24 +1,24 @@
 # Hoard & Seek
 
-**M3 preview** · [Play the two-seat room](Game/Room/README.md) with the PICO emulator and a browser, or two browser tabs. Direct APK launch keeps solo practice.
+Two young dragons have 30 seconds to impress an Elder. Find something red, show the Collector a shield for a tiny knight, then see if your rival's choice earns more gold. The four-round **Hoard Festival** alternates colour hunts and playful interpretations of everyday objects.
 
-**M4 study** · [Try the Collector](Game/README.md#try-the-collector) on Windows. See how one offering fares as a shield and a wand. This experiment runs separately from the multiplayer game.
+![Ember and Juniper greet the Treasure Hunter in the desktop room](Game/Art/Proof/entry.png)
 
-A mixed reality scavenger hunt for the PICO Space Program Unity track. You're a young dragon with 30 seconds to find a treasure. Present it to the Treasure Hunter, inspect the frozen offering and earn gold for the match and your speed.
+## Play
 
-![A synthetic yellow offering in the PICO OS 6 emulator](Game/Preview.png)
+| Mode | Start here | What you need |
+|---|---|---|
+| Standalone practice | Launch the Android app directly and choose **Play festival**. Juniper takes the other seat. | PICO XR build. No camera input to the judge, model or server. |
+| PICO and a browser | Run [Play PICO Duel](<Game/Play PICO Duel.cmd>), **Open browser seat**, **Join**, then **Ready up** on both sides. | [Configured Windows development PC](Game/Room/README.md#pico-emulator-and-browser), PICO OS 6 emulator and local Qwen. Generated samples are the default. |
+| Two browser tabs | [Run the room](Game/Room/README.md#two-browser-tabs) and select **Start a festival**, **Open second seat**, **Join**. | .NET 10 and a browser. Sample treasures work without the model. |
 
-## Play the prototype
+In the PC-assisted game, hold a safe item within reach and check the private square. Only **Offer it** submits the crop for local judgement. The other dragon sees a small 3D charm, an approved label and the ruling. Practice players can choose modelled treasures directly. The game does not reconstruct a 3D copy of your object.
 
-Open [Game](Game/) in Unity 6000.6.12f1 with Android build support. The XR scene is [Appraisal](Game/Assets/Scenes/Appraisal.unity). Follow the [build, play and test guide](Game/README.md) for the local setup.
+## Build and verify
 
-- Opening the installed APK directly starts camera-free practice with a simulated gem.
-- The real-object experiment uses a separate Windows controller, a PS3 Eye and a local ADB connection. The launcher currently assumes the developer's tool locations and virtual device name.
-- The first playable judges colour coverage locally. Remote multiplayer and physical headset capture are unverified.
-- The [local comparison panel](Game/Vision.md) runs Revised Qwen3-VL 4B, Hybrid and the original colour judge against a single reviewed PS3 Eye image on a Windows PC.
+- [Unity project and Android build](Game/README.md) · Unity 6000.6.12f1, PICO XR 6.3.2, Android ARM64. The [Appraisal scene](Game/Assets/Scenes/Appraisal.unity) hosts both modes.
+- [Festival verification](Game/M4_VERIFY.md) · test environments, evidence and remaining limitations. Physical headset capture and play across separate homes are open.
+- [Design and playtest record](GAME_DESIGN.md) · the council, scoring, [character references](<Concept Art/>), and development decisions.
+- [Judge comparison](Game/Vision.md) and [camera probe](CameraProbe/) · earlier experiments, separate from the game.
 
-## Development
-
-The [design and test record](GAME_DESIGN.md) covers the dragon council, scoring, camera experiments and playtest results. [CameraProbe](CameraProbe/) is the earlier standalone diagnostic. The [concept art](<Concept Art/>) and [illustrated Elder](Game/Art-prompt.md) document character development.
-
-Keep private camera frames, local credentials, model files and build outputs outside the repository. Third-party tools and packages retain their own terms.
+Keep camera frames, credentials, model weights and local build outputs outside source control. The cast and props are generated from [project artwork](Game/Art/). [Bree Serif](Game/Assets/Resources/BreeSerif-OFL.txt) is included under the SIL Open Font License. Third-party packages retain their own terms.

@@ -6,5 +6,8 @@
   <ItemGroup>
     <Compile Include="../Assets/Appraisal.cs" Link="Appraisal.cs" />
     <Compile Include="../Assets/RoomSeat.cs" Link="RoomSeat.cs" />
+    <Compile Include="../Assets/Festival.cs" Link="Festival.cs" />
+    <Compile Include="../Assets/Match.cs" Link="Match.cs" />
+    <Compile Include="../Assets/Rival.cs" Link="Rival.cs" />
   </ItemGroup>
 </Project>

@@ -19,7 +19,7 @@ namespace Hoard
         Stage shown;
         bool paused;
         int demoIndex;
-        int paidRound;
+        Rival practice;
         readonly HandAimState[] hands=new HandAimState[2];
         readonly bool[] armed=new bool[2];
         static double Now => Time.realtimeSinceStartupAsDouble;
@@ -32,6 +32,7 @@ namespace Hoard
             feed.wrapMode=TextureWrapMode.Clamp;
             table=new Table(Camera.main, font, hunter, coin, feed);
             link=new OfferingLink(round,Act,Frame);
+            if(link.Demo)practice=new Rival();
             table.Place();
         }
 
@@ -75,9 +76,21 @@ namespace Hoard
         {
             double now=Now;
             if(paused || link==null || !link.Connected || key==0) return;
-            if(key==4 || (key==3 && (!link.Demo || round.Phase!=Stage.Hunt))){table.Place();return;}
+            if(key==4 || (key==3 && (practice!=null?practice.Seat.Phase!=RoomSeat.Hunt:!link.Demo || round.Phase!=Stage.Hunt))){table.Place();return;}
             if(now-lastAction<.32) return;
             lastAction=now;
+            var seat=practice?.Seat??link.Room;
+            if(seat!=null && seat.State!=null && table.Sound!=null)
+            {
+                if(key==2 && Table.SoundButton(seat)){table.Sound.Toggle();return;}
+                table.Sound.Press();
+            }
+            if(practice!=null)
+            {
+                if(key==2 && practice.Seat.Open){practice=null;Forget();}
+                else practice.Act(key,now);
+                return;
+            }
             if(link.Room!=null)
             {
                 link.Room.Act(key,now,live,frameAt);
@@ -89,6 +102,7 @@ namespace Hoard
             {
                 case Stage.Ready:
                 case Stage.Award:
+                    if(link.Demo && key==2){practice=new Rival();return;}
                     if(key==1)
                     {
                         Forget(); round.Start(now);
@@ -129,7 +143,12 @@ namespace Hoard
         {
             if(paused || link==null) return;
             double now=Now;
-            if(link.Room!=null)
+            if(practice!=null)
+            {
+                practice.Tick(now);
+                table.DrawRoom(practice.Seat,true,now,100);
+            }
+            else if(link.Room!=null)
             {
                 var room=link.Room;
                 if(room.State==null){table.Draw(round,link,now,100,-1);return;}
@@ -137,11 +156,6 @@ namespace Hoard
                 if(!connected){room.Cancel();Forget();}
                 else if(frameAt>0 && room.Phase!=RoomSeat.Review &&
                     (room.Phase!=RoomSeat.Hunt || now-frameAt>Round.Fresh))Forget();
-                if(room.Phase==RoomSeat.Award && room.State.round>paidRound)
-                {
-                    paidRound=room.State.round;
-                    table.Pay(room.Me.offering?.gold??0,room.Me.bank);
-                }
                 table.DrawRoom(room,connected,now,now-frameAt);
             }
             else

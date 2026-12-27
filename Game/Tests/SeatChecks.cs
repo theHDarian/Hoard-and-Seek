@@ -16,6 +16,22 @@ static class SeatChecks
 {
     public static void Run(Action<bool,string> check)
     {
+        var training=new Rival();
+        training.Tick(0);
+        training.Act(1,0);
+        training.Tick(3);
+        training.Act(3,3.1);
+        training.Act(1,3.5);
+        check(training.Seat.Phase==RoomSeat.Review && training.Seat.State.choice==1 &&
+              training.Seat.Still==null,"Offline choice needs no frame");
+        check(training.Seat.ReviewLeft(4)==14.5,"Review expires before a long hunt ends");
+        training.Act(2,4);
+        training.Act(1,4.5);training.Act(1,5);
+        check(training.Seat.Phase==RoomSeat.Sealed && !training.Seat.Me.shown,"Computer waits its turn");
+        training.Tick(13);
+        check(training.Seat.Phase==RoomSeat.Reveal && training.Seat.Me.offering.match==40,"Practice uses shared rules");
+        training.Tick(24);
+        check(training.Seat.Phase==RoomSeat.Award && training.Seat.Me.bank>40,"Offline practice pays once");
         var seat=new RoomSeat();
         string Snapshot(string phase="hunt",bool locked=false,bool pending=false,int left=15000,
                         int bank=0,bool shown=false,string notice=null) =>
@@ -47,6 +63,7 @@ static class SeatChecks
         seat.Apply(Snapshot(left:2000,notice:"Try again"),4);
         check(seat.Phase==RoomSeat.Hunt && seat.Left(5)==1 && seat.State.notice=="Try again","Retry with original deadline");
         seat.Act(1,4.5,frame,4.4);
+        check(seat.ReviewLeft(5)==1 && seat.ReviewLeft(6.1)==0,"Brief review respects original hunt deadline");
         seat.Apply(Snapshot("judging",left:0),6);
         check(seat.Still==null && seat.Post==0,"Discard review at deadline");
         seat.Apply(Snapshot("reveal",shown:true),7);

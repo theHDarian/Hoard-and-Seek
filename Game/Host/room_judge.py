@@ -3,9 +3,14 @@ import json
 import sys
 from judges import Judge, SIZE, png
 from play import COLOURS
+from collector import observe
 
 
 def inspect(judge,frame,index):
+    if index==4:
+        # The observer never receives the story, player, clock or target.
+        seen,_=observe(judge,frame)
+        return seen.shape,seen.body,seen.tip
     r=judge.evaluate(png(frame),COLOURS[index],revised=True)
     # Never share the model's free-form text. Map to basic illustrations.
     noun=r.detail.split(" · ")[0].lower()

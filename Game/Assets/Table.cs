@@ -5,10 +5,11 @@ using UnityEngine.UI;
 namespace Hoard
 {
     // A spatial appraisal stand. All layout measurements are in canvas units.
-    public sealed class Table : IDisposable
+    public sealed partial class Table : IDisposable
     {
         public Transform Head {get;}
-        readonly RectTransform board;
+        readonly RectTransform board, solo;
+        RectTransform content;
         readonly Font font;
         readonly Sprite panel;
         readonly Texture2D paper;
@@ -46,7 +47,7 @@ namespace Hoard
         }
         Image Box(string name,float x,float y,float w,float h,Color color,bool rounded=true)
         {
-            var img=Rect(name,board,x,y,w,h).gameObject.AddComponent<Image>();
+            var img=Rect(name,content,x,y,w,h).gameObject.AddComponent<Image>();
             if(rounded){img.sprite=panel;img.type=Image.Type.Sliced;}
             img.raycastTarget=false;
             img.color=color;
@@ -61,7 +62,7 @@ namespace Hoard
         Text Words(string name,float x,float y,float w,float h,int size,Color color,
                    string value="",bool bold=false,TextAnchor anchor=TextAnchor.MiddleCenter)
         {
-            var t=Rect(name,board,x,y,w,h).gameObject.AddComponent<Text>();
+            var t=Rect(name,content,x,y,w,h).gameObject.AddComponent<Text>();
             t.font=font;
             t.fontSize=size; t.fontStyle=bold?FontStyle.Bold:FontStyle.Normal;
             t.alignment=anchor;
@@ -74,7 +75,7 @@ namespace Hoard
         }
         RawImage Picture(string name,float x,float y,float size,Texture tex)
         {
-            var img=Rect(name,board,x,y,size,size).gameObject.AddComponent<RawImage>();
+            var img=Rect(name,content,x,y,size,size).gameObject.AddComponent<RawImage>();
             img.texture=tex; img.raycastTarget=false;
             return img;
         }
@@ -102,6 +103,7 @@ namespace Hoard
             paper.Apply();
             panel=Sprite.Create(paper,new Rect(0,0,64,64),new Vector2(.5f,.5f),100,0,
                 SpriteMeshType.FullRect,new Vector4(24,24,24,24));
+            solo=content=Rect("Appraisal",board,0,0,1460,900);
             Box("Shadow",0,-14,1444,875,C("341C27"));
             Box("Brass",0,0,1444,870,C("D39549"));
             Box("Inset",0,0,1430,856,ink);
@@ -145,8 +147,9 @@ namespace Hoard
             timer=Words("Timer",466,-68,384,92,55,cream,"",true);
             hint=Words("Instructions",466,-189,376,133,31,Color.white);
             footer=Words("Input",-466,-358,428,103,26,mint);
+            content=board;
             Button(2,-88,260); Button(1,191,267); Button(0,515,342);
-            for(int i=0;i<2;i++){dots[i]=Jewel(0,0,24,Color.white);dots[i].enabled=false;}
+            for(int i=0;i<2;i++){dots[i]=Jewel(0,0,24,i==0?mint:cream);dots[i].enabled=false;}
             for(int i=0;i<3;i++)
             {
                 metals[i]=new Material(coin);
@@ -155,7 +158,7 @@ namespace Hoard
             for(int i=0;i<coins.Length;i++)
             {
                 var token=new GameObject("Gold ducat").transform;
-                token.SetParent(board,false);
+                token.SetParent(solo,false);
                 for(int j=0;j<3;j++)
                 {
                     var g=GameObject.CreatePrimitive(j==2?PrimitiveType.Cube:PrimitiveType.Cylinder);
@@ -221,6 +224,7 @@ namespace Hoard
         public void Draw(Round r,OfferingLink link,double now,double age,double hold)
         {
             if(!placed || Time.timeSinceLevelLoad<1.25f) Place();
+            SetFestival(false);
             bool hunt=r.Phase==Stage.Hunt,review=r.Phase==Stage.Review, result=r.Phase==Stage.Award;
             bool examining=r.Phase==Stage.Inspect, ready=r.Phase==Stage.Ready;
             bool pass=r.PassReason!=null;
@@ -262,83 +266,18 @@ namespace Hoard
                 r.Points.Match==80?"Magnificent! A prize\nfor the royal vault!":good?"A glimmer of "+tone.ToLowerInvariant()+"!\nWorth a few coins.":"My lens found too little\n"+tone.ToLowerInvariant()+". Try another!";
             footer.text=link.Demo?"Practice gem only\nAim and pinch a button":link.Connected?"Aim and pinch or use PC\nNothing is uploaded":link.Error==null?"Connecting to PC...":"PC link closed\nRelaunch from the PC";
             buttons[0].text=ready?"Start hunt":hunt?(armed?"Hold still...":"Capture"):review?"Offer it":examining?"Judging...":"Play again";
-            buttons[1].text=review?"Retake":hunt?(armed?"Cancel":"Pass"):"-";
+            buttons[1].text=review?"Retake":hunt?(armed?"Cancel":"Pass"):link.Demo?"Festival":"-";
             buttons[2].text=hunt && link.Demo?"Swap gem":"Centre";
             available[0]=link.Connected && !examining && (!hunt || live && !armed);
-            available[1]=hunt||review;
+            available[1]=hunt||review||link.Demo&&(ready||result);
             available[2]=true;
             for(int i=0;i<3;i++)buttons[i].color=available[i]?(i==0?ink:cream):C("ABBAC5");
             Pile();
         }
-        int ceremony=-1;
-        float poseAt;
-        public void DrawRoom(RoomSeat r,bool connected,double now,double age)
-        {
-            if(!placed || Time.timeSinceLevelLoad<1.25f)Place();
-            var s=r.State;
-            bool hunt=r.Phase==RoomSeat.Hunt, review=r.Phase==RoomSeat.Review;
-            bool reveal=r.Phase==RoomSeat.Reveal, award=r.Phase==RoomSeat.Award;
-            bool brief=r.Phase==RoomSeat.Brief, waiting=r.Phase==RoomSeat.Waiting;
-            bool checking=r.Phase==RoomSeat.Checking, locked=r.Phase==RoomSeat.Sealed;
-            bool live=hunt && age<=Round.Fresh;
-            int focus=reveal?r.Revealing:-1;
-            if(focus!=ceremony){ceremony=focus;poseAt=Time.unscaledTime;}
-            var item=reveal?s.players[focus].offering:award?r.Me.offering:null;
-            float t=Time.unscaledTime-poseAt;
-            bool inspect=review||checking||(reveal&&t<.55f);
-            bool good=item!=null&&item.gold>0;
-            float bounce=reveal?Mathf.Sin(Mathf.Clamp01(t/.85f)*Mathf.PI):0;
-            int pose=inspect?1:good?2:0;
-            elder.uvRect=new Rect(pose/3f,0,1f/3f,1);
-            elder.rectTransform.anchoredPosition=new Vector2(-462+12*bounce,82+4*Mathf.Sin(Time.unscaledTime*2.8f)-9*bounce);
-            elder.rectTransform.localRotation=Quaternion.Euler(0,0,-4*bounce);
-            phase.text="DUEL   /   "+(s.seat==0?"EMBER":"JUNIPER")+"   /   "+s.round;
-            balance.text=r.Me.bank+" GOLD";
-            preview.enabled=connected&&(live||review);
-            medallion.enabled=!preview.enabled;
-            medallion.color=good?C("A35A21"):C("28575C");
-            string seconds=Math.Ceiling(r.Left(now))+"s";
-            score.text=preview.enabled?"":!connected?"!":item!=null?"+"+item.gold:
-                brief?seconds:hunt?"...":locked?"?":checking?"...":"30s";
-            caption.text=preview.enabled?"":!connected?"LINK CLOSED":item!=null?item.status:
-                brief?"GET READY":hunt?"WAITING FOR IMAGE":locked?"SEALED":checking?"APPRAISING":"PER HUNT";
-            label.text=item!=null?(item.label??"").ToUpperInvariant():hunt||review?
-                (s.sample?"SAMPLE  /  LOCAL QWEN":review?"PC  /  FROZEN CROP":"PS3 EYE  /  LOCAL"):
-                "ROOM   "+s.code;
-            badge.text=award?"THE HOARDS":reveal?"THE REVEAL":brief||hunt||review?"BRING ME":"DRAGON COUNCIL";
-            prompt.text=!connected?"Link lost":award?r.Me.bank==r.Friend.bank?"A tie!":r.Me.bank>r.Friend.bank?"You lead!":"They lead!":
-                reveal?focus==0?"Ember":"Juniper":hunt||review||brief?s.prompt.ToUpperInvariant():
-                checking?"One look...":locked?"Sealed":waiting?"Ready!":"Two dragons";
-            for(int i=0;i<4;i++){
-                gems[i].enabled=s.round==0 || ((Tone)i).ToString()==s.prompt;
-                gems[i].rectTransform.anchoredPosition=new Vector2(s.round==0?401+i*44:466,42);
-            }
-            progress.rectTransform.sizeDelta=new Vector2((float)(hunt||review||locked?344*r.Left(now)/30:344),12);
-            progress.color=(hunt||review)&&r.Left(now)<6?C("FF9979"):gold;
-            timer.text=award?"You "+r.Me.bank:reveal?"+"+(item?.gold??0):hunt||review||brief||locked?seconds:
-                checking?"...":r.Friend.ready?"Both here":r.Friend.joined?"Joined":"1 of 2";
-            hint.text=!connected?"Reconnect from the PC.":award?"Friend  "+r.Friend.bank+" gold\nReady for another?":
-                reveal && item!=null?"Match  "+item.match+"\nSpeed  "+item.speed:
-                review?"Send this square to the\nPC judge? The timer runs.":
-                hunt?r.Warning??(string.IsNullOrEmpty(s.notice)?"Centre a safe object.\nStay within reach.":s.notice):
-                checking?"Checking your offering.":locked?"Waiting for the reveal.":
-                brief?"Stay within easy reach.":"Ready up in both seats.";
-            quote.text=inspect?"Let me see that treasure.":reveal?good?"A prize for the hoard!":"A valiant offering.":
-                award?"Count your coins!":locked?"My lips are sealed.":hunt?"Bring me a flash of "+s.prompt.ToLowerInvariant()+"!":"Two hoards, one hunt!";
-            footer.text="Private PC judge\nOnly labels are shared";
-            buttons[0].text=r.Open?award?"Next round":"Ready up":hunt?"Capture":review?"Offer it":"Wait";
-            buttons[1].text=review?"Retake":hunt?"Pass":"-";
-            buttons[2].text="Centre";
-            available[0]=connected&&(r.Open||review||live);
-            available[1]=connected&&(hunt||review);
-            available[2]=true;
-            for(int i=0;i<3;i++)buttons[i].color=available[i]?(i==0?ink:cream):C("ABBAC5");
-            Pile();
-        }
-
         public void Dispose()
         {
-            UnityEngine.Object.Destroy(board.gameObject);
+            cast?.Dispose();
+            if(board)UnityEngine.Object.Destroy(board.gameObject);
             UnityEngine.Object.Destroy(panel);
             UnityEngine.Object.Destroy(paper);
             foreach(var m in metals)UnityEngine.Object.Destroy(m);

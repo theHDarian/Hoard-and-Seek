@@ -33,6 +33,8 @@ public static class HoardBuild
         game.coin=AssetDatabase.LoadAssetAtPath<Material>("Assets/CupPaint.mat");
         if(!game.font || !game.hunter || !game.coin)throw new IOException("Missing appraisal art or font");
         PlayerSettings.productName="Hoard & Seek";
+        PlayerSettings.bundleVersion="0.4.0";
+        PlayerSettings.Android.bundleVersionCode=4;
         PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android,"com.hoardseek.appraisal");
         PlayerSettings.Android.targetArchitectures=AndroidArchitecture.ARM64;
         PlayerSettings.Android.targetSdkVersion=(AndroidSdkVersions)36;

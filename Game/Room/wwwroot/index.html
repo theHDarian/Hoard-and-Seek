@@ -1,25 +1,47 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hoard &amp; Seek • Two dragons</title>
+<title>Hoard &amp; Seek · The Hoard Festival</title>
 <link rel="stylesheet" href="/style.css">
-<header><b>Hoard <i>&amp;</i> Seek</b><small id="room">TWO DRAGONS</small></header>
+<link rel="icon" href="/seal.svg">
+</head>
+<body>
+<div id="sky" aria-hidden="true"></div>
+<header>
+  <h1><img src="/seal.svg" width="48" height="48" alt="">Hoard <i>&amp;</i> Seek</h1>
+  <div id="room">Two dragons</div>
+</header>
 <main>
- <section id="hero">
-  <div id="elder" aria-label="The Treasure Hunter" role="img"></div>
-  <div id="speech">
-    <small id="kicker">THE TREASURE HUNTER</small>
-    <h1 id="title">A duel of hoards</h1>
-    <p id="line">Two dragons. One colour. Bring me a treasure in 30 seconds.</p>
-    <div id="entry" hidden>
-     <button id="create">Create a room</button>
-     <form id="join"><input id="code" aria-label="Room code" placeholder="Room code" required maxlength="10" autocomplete="off"><button class="quiet">Join</button></form>
-    </div>
+ <section id="arena" aria-label="Dragon council">
+  <div id="crest"><i></i><span id="ribbon">The Hoard Festival</span><i></i></div>
+  <div id="scene">
+   <div id="halo" aria-hidden="true"></div>
+   <canvas id="cast" width="1325" height="499" role="img" aria-label="Ember and Juniper at the Treasure Hunter's table"></canvas>
+   <div id="portraits" aria-hidden="true"></div>
+  </div>
+  <div id="seats" hidden></div>
+ </section>
+ <section id="speech">
+  <div id="timer" hidden><b id="seconds"></b><small>SECONDS</small></div>
+  <div id="copy">
+   <small id="kicker">APPRAISAL &amp; INTERPRETATION</small>
+   <h2 id="title">Two Elders. Four hunts.</h2>
+   <p id="line" aria-live="polite">Find treasures within reach. Match a colour or turn an everyday object into a magical one.</p>
   </div>
  </section>
+ <section id="entry" hidden>
+  <div id="host">
+   <button id="create">Start a festival</button>
+   <button id="classic" class="quiet">Colour duel</button>
+  </div>
+  <form id="join">
+   <input id="code" aria-label="Room code" placeholder="Room code" required minlength="10" maxlength="10" autocomplete="off" spellcheck="false">
+   <button class="quiet" id="joinButton">Join</button>
+  </form>
+ </section>
  <section id="match" hidden>
-  <div id="seats"></div>
   <div id="lobby" hidden>
    <a id="friend" rel="noopener noreferrer" target="_blank">Open second seat ↗</a>
    <button id="ready">Ready up</button>
@@ -29,15 +51,25 @@
    <div id="capture" hidden>
     <video id="video" autoplay muted playsinline></video>
     <canvas id="still" width="384" height="384" hidden></canvas>
-    <div><p id="consent">Only the square you confirm goes to this PC’s judge. Your friend sees a label.</p>
-    <button id="freeze">Freeze square</button><button id="offer" hidden>Send square to judge</button>
-    <button class="quiet" id="cancel">Discard</button></div>
+    <div>
+     <p id="consent">Only the square you confirm goes to this PC’s judge. Your friend sees a label, a charm and the verdict.</p>
+     <p id="expiry" hidden></p>
+     <button id="freeze">Freeze square</button><button id="offer" hidden>Offer it</button>
+     <button class="quiet" id="cancel">Discard</button>
+    </div>
    </div>
    <div id="actions"><button class="quiet" id="camera">Use camera</button><button id="pass" class="quiet">Pass</button></div>
   </div>
  </section>
  <p id="error" role="alert"></p>
 </main>
-<footer><span id="mode">Private room · Local preview</span><button id="leave" hidden>Leave room</button></footer>
+<footer><span id="mode">Private room · Camera optional</span>
+ <button id="sound" aria-pressed="false">Sound off</button>
+ <button id="leave" hidden>Leave room</button>
+</footer>
+<script src="/stage.js"></script>
+<script src="/effects.js"></script>
+<script src="/gala.js"></script>
 <script src="/room.js"></script>
+</body>
 </html>

@@ -4,6 +4,7 @@ import json
 import os
 import pathlib
 import queue
+import re
 import secrets
 import socket
 import subprocess as sp
@@ -70,7 +71,25 @@ def pico(*parts, timeout=280):
     return json.loads(result.stdout.decode("utf-8-sig"))
 
 
-def prepare(apk=APK):
+def ensure_version(apk, minimum):
+    present = installed()
+    if present:
+        if not minimum:
+            return
+        current = re.search(r"\bversionCode=(\d+)\b", adb("shell", "dumpsys", "package", PKG))
+        if not current:
+            raise RuntimeError("Cannot verify the installed Hoard & Seek version.")
+        if int(current[1]) >= minimum:
+            return
+    if not apk.is_file():
+        raise RuntimeError(f"Build or install {apk.name} first.")
+    replace = ("--replace",) if present else ()
+    result = pico("app", "install", str(apk), *replace, "--device", "emulator-5554")
+    if result["tool_status"] != "SUCCESS":
+        raise RuntimeError(result["summary"])
+
+
+def prepare(apk=APK, minimum=0):
     status = pico("emulator", "status", "--adb-device", "emulator-5554")
     device = get_avd() if status.get("data", {}).get("adbOnline") else None
     if device and device != AVD:
@@ -95,12 +114,7 @@ def prepare(apk=APK):
         time.sleep(2)
     else:
         raise RuntimeError("PICO did not become ready on emulator-5554.")
-    if not installed():
-        if not apk.exists():
-            raise FileNotFoundError(apk)
-        result = pico("app", "install", str(apk), "--device", "emulator-5554")
-        if result["tool_status"] != "SUCCESS":
-            raise RuntimeError(result["summary"])
+    ensure_version(apk, minimum)
 
 
 class Eye:
@@ -182,7 +196,7 @@ class Play:
                     return sock
                 if self.protocol=="ROOM1" and greeting.startswith(b"HUNT1 "):
                     sock.close()
-                    raise RuntimeError("Solo build installed. Install HoardCouncil.apk for duels.")
+                    raise RuntimeError("Solo build installed. Install HoardFestival.apk for duels.")
             except OSError:
                 pass
             if sock:

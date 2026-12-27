@@ -1,70 +1,126 @@
-:root{color-scheme:dark;--gold:#ffcd73;--mint:#95dfcf;--ink:#102431}
+@font-face{font-family:Bree;src:url(/bree.ttf) format("truetype");font-display:swap}
+:root{color-scheme:dark;--gold:#ffd788;--cream:#fff3d8;--ink:#122138;--mint:#91e2c6;--display:Bree,Georgia,serif;--scene:min(96vw,108vh,1090px)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:auto;width:min(94%,910px);font:16px/1.45 "Segoe UI",sans-serif;color:#fff3d6;background:radial-gradient(ellipse at 22% 20%,#21535a,transparent 56%),linear-gradient(130deg,#132e3d,#0c1827);min-height:100vh}
-header,footer,#hero,#lobby,#actions,#capture,form,.player{display:flex;align-items:center;gap:14px}
-header,footer{justify-content:space-between;padding:18px 0;border-bottom:1px solid #f5ca743d}
-header b{font: bold 28px Georgia;color:var(--gold)}
-header i{color:#ffeaca}
-small{font-weight:700;color:var(--mint);letter-spacing:2px;font-size:12px}
-#hero{padding:12px 0;justify-content:center;gap:4%}
-#elder{width:40%;aspect-ratio:1;background:url(/hunter.png) left center/300% 100% no-repeat;filter:drop-shadow(0 12px 14px #090c1555)}
-#elder.inspect{background-position:center}
-#elder.cheer{background-position:right}
-#speech{width:54%}
-h1{font: bold clamp(32px,4.6vw,54px)/1.04 Georgia;margin:9px 0;letter-spacing:-1.5px}
-p{margin:14px 0;color:#d5e7e3}
-button,a,input{font:inherit;font-weight:650;border-radius:12px;padding:11px 19px}
-button,a{cursor:pointer;color:var(--ink);background:var(--gold);border:1px solid #ffda91;box-shadow:0 3px #bc803c;text-decoration:none;display:inline-block}
-button:hover,a:hover{filter:brightness(1.13);transform:translateY(-1px)}
-button:disabled{opacity:.65;cursor:default;transform:none}
-.quiet,a,input{background:#234354;border:1px solid #497080;color:#fff3d6;box-shadow:none}
-input{min-width:0;width:185px;background:#0c2230;text-transform:uppercase;letter-spacing:1px}
-form{margin:16px auto}
-#seats,#samples{display:grid;gap:12px;grid-template-columns:1fr 1fr}
-.player{background:#091e2dbd;border:1px solid #35505c;border-radius:16px;padding:17px;min-height:106px}
-.player.me{border-color:#74cabb}
-.player b{color:var(--gold)}
-.player span{color:#c6dad7;font-size:14px;display:block}
-.player strong{font: bold 24px Georgia;color:var(--gold);margin-left:auto;text-align:center}
-.player strong span{font:12px "Segoe UI";letter-spacing:1px}
-#lobby,#actions{justify-content:center;margin:22px 0;flex-wrap:wrap}
-#samples{grid-template-columns:repeat(4,1fr);margin-top:16px}
-#samples button{background:#203d50;border-color:#395866;color:white;box-shadow:0 3px #091924;font-size:15px}
-svg{width:64px;display:block;margin:0 auto 4px;flex-shrink:0;filter:drop-shadow(0 4px 4px #0004)}
-#capture{justify-content:center;margin-top:14px;flex-wrap:wrap}
-#capture div{max-width:360px}
-canvas,video{width:min(270px,90vw);aspect-ratio:1;object-fit:cover;border:2px solid var(--gold);border-radius:16px}
-#error{color:#ffd49f;text-align:center}
-footer{border:0;border-top:1px solid #f5ca743d;font-size:13px;color:#96b8c2}
-#leave{color:inherit;background:none;border:0;box-shadow:none;padding:4px}
-@media(max-width:690px){
- header b{font-size:21px}small{letter-spacing:1px;font-size:10px}
- #hero{gap:1%}#elder{width:32%}#speech{width:67%}h1{font-size:29px}p{font-size:14px}
- button,a,input{padding:9px 10px;font-size:14px}
- .player{padding:10px;gap:6px;flex-wrap:wrap}.player span{font-size:12px}.player strong{font-size:19px}
- #samples{grid-template-columns:1fr 1fr}svg{width:42px}
- #capture div{text-align:center}
+body{margin:0 auto;min-height:100svh;display:flex;flex-direction:column;isolation:isolate;color:var(--cream);font:17px/1.45 "Segoe UI",sans-serif;background:#102039}
+#sky{position:fixed;inset:0;background:url(/vale.svg) center / cover,radial-gradient(ellipse at 50% 58%,#d39b70 0,#69778d 25%,#344b68 46%,#191d39 85%);z-index:-2}
+#sky:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 37%,transparent 30%,#0d132a66 100%),linear-gradient(transparent 42%,#0c192d87 77%,#0c192de6)}
+h1,h2,p{margin:0}
+header,footer,#entry,#host,#lobby,#actions,#capture,form,.player,#crest,#speech,#seats,#samples{display:flex;align-items:center;gap:14px}
+header,footer{width:min(94%,1180px);align-self:center;justify-content:space-between}
+header{height:78px;border-bottom:1px solid #ffdc912d}
+h1{display:flex;align-items:center;font:clamp(26px,3.25vw,38px)/1 var(--display);letter-spacing:-.8px;text-shadow:0 4px #13233c}
+h1 img{margin-right:10px;filter:drop-shadow(0 5px 2px #0004)}
+h1 i{margin:0 .14em;color:var(--gold);font-style:normal}
+#room,#crest,small{font-size:13px;font-weight:750;letter-spacing:.155em;text-transform:uppercase;color:var(--mint)}
+#room{padding:8px 15px;color:var(--cream);background:#111b30aa;border:1px solid #ffcc7b4a;border-radius:8px;letter-spacing:.1em;font-variant-numeric:tabular-nums}
+main{width:min(96%,1140px);margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:15px 0;gap:17px}
+#arena{width:100%;position:relative}
+#crest{justify-content:center;color:var(--gold);font-size:14px;letter-spacing:.18em;
+     text-shadow:0 2px 3px var(--ink)}
+#crest i{position:relative;width:clamp(32px,12vw,151px);height:1px;background:linear-gradient(90deg,transparent,#ebb869)}
+#crest i:after{content:"";position:absolute;right:0;top:-3px;width:7px;height:7px;background:var(--gold);transform:rotate(45deg)}
+#crest i:last-child{transform:scaleX(-1)}
+#scene{position:relative;margin:auto;isolation:isolate;width:var(--scene);max-width:100%;aspect-ratio:1325 / 499}
+#halo{position:absolute;left:50%;top:47%;translate:-50% -50%;width:36%;aspect-ratio:1;border-radius:50%;border:1px solid #ffd47770;box-shadow:0 0 0 9px #fdd27b0f,0 0 0 10px #f7c77059,0 0 60px #ffc47345,inset 0 0 40px #ffb94239;background:radial-gradient(circle,#ffbf7844,#ef9c5909),repeating-conic-gradient(#ffc3700c 0 8deg,#f4c97200 8deg 16deg);mask-image:linear-gradient(#000 54%,transparent 92%);z-index:-1}
+#cast{width:100%;height:100%;display:block;filter:drop-shadow(0 12px 9px #0c122b66)}
+#portraits{display:none}
+.flat #cast{visibility:hidden}
+.flat #portraits{display:block;position:absolute;inset:0;background:url(/council.webp) center/contain no-repeat}
+.flat.collector #portraits{background-image:url(/collector.webp)}
+#speech{min-height:101px;justify-content:center;text-align:center;position:relative;max-width:100%}
+#copy{min-width:0}
+#expiry{font-weight:bold;color:var(--gold);margin:.5em 0;font-variant-numeric:tabular-nums}
+h2{font:clamp(28px,4.2vw,54px)/1.09 var(--display);color:var(--cream);letter-spacing:-.025em;text-shadow:0 4px 0 #1518329c;padding:.06em 0 .13em}
+#line{font-weight:500;color:#e7eef2;max-width:825px;text-wrap:balance}
+#entry,#lobby,#samples,#actions,#capture{justify-content:center}
+#entry{margin-top:4px;gap:28px}
+#entry form{padding-left:28px;border-left:1px solid #ffe5ac3f;gap:8px}
+#entry:has(#host[hidden]) form{padding-left:0;border:0}
+input,button,a{appearance:none;border-radius:12px;min-height:53px;padding:11px 24px;line-height:1.1}
+input{width:188px;border:1px solid #93b5ca6a;font:650 16px/1 "Segoe UI",sans-serif;text-align:center;letter-spacing:.08em;background:#0e182bce;color:var(--cream);text-transform:uppercase}
+input::placeholder{font-weight:500;letter-spacing:0;text-transform:none;color:#bbcede}
+button,a{font:20px/1.1 var(--display);letter-spacing:.003em;color:#432836;background:linear-gradient(#ffe59c,#ffbc52);border:1px solid #ffe297;box-shadow:0 5px 0 #b66531,0 9px 13px #07122b4f;cursor:pointer;transition:transform .16s,filter .16s}
+button.quiet,a{color:#fff0d4;background:linear-gradient(#28465a,#19304c);border-color:#8cafbe87;box-shadow:0 4px 0 #0a192b;text-decoration:none}
+button:hover:not(:disabled),a:hover{transform:translateY(-3px);filter:brightness(1.12)}
+button:active:not(:disabled),a:active{transform:translateY(2px)}
+button:disabled{cursor:default;filter:saturate(.44);opacity:.72}
+:focus-visible{outline:3px solid var(--mint);outline-offset:5px}
+.invited #joinButton{background:var(--gold);color:var(--ink)}
+.invited #host{display:none}
+.invited #entry form{padding:0;border:0}
+footer{padding:12px 0 17px;border-top:1px solid #fff2d62a;color:#b0c6d6;font-size:14px}
+#mode{margin-right:auto}
+footer button{background:none;box-shadow:none;color:#f4dfb1;border:0;min-height:0;white-space:nowrap;padding:7px 2px;font:600 15px "Segoe UI",sans-serif}
+#sound[aria-pressed="true"]{color:var(--mint)}
+#error{color:#ffd0a7;text-align:center}
+#error:empty{display:none}
+.in-room{--scene:min(95vw,clamp(570px,calc(223vh - 1030px),1050px))}
+.in-room main{justify-content:flex-start;margin:0 auto auto;padding-top:clamp(12px,2.8vh,42px)}
+#seats{position:relative;width:calc(var(--scene) + 9%);max-width:100%;margin:4px auto 0;justify-content:space-between;align-items:stretch;height:90px}
+#seats:after{content:"";position:absolute;inset:10px 40%;opacity:.7;background:url(/seal.svg) center/contain no-repeat}
+.player{position:relative;width:min(384px,40%);padding:10px 12px;background:linear-gradient(110deg,#311f36fc,#552c41ed);border:2px solid #cd786b;border-radius:20px;box-shadow:0 6px 0 #181934cc;gap:8px}
+.player:nth-child(2){background:linear-gradient(110deg,#113244fa,#205155fc);border-color:#66b299}
+.player.unwrapped,.player.winner{border-color:var(--gold);box-shadow:0 4px 16px #ffbf4480}
+.player svg{width:43px;flex:none}
+.player div{min-width:0}
+.player b{font:21px/1.12 var(--display)}
+.player span{display:block;font-size:13px;color:#f2dfd9;line-height:1.32}
+.player strong{margin-left:auto;font:30px/1 var(--display);text-align:center;color:var(--gold)}
+.player strong span{color:var(--gold);font:bold 10px/1.55 "Segoe UI",sans-serif;letter-spacing:.14em}
+.player.me b{color:#fff1bb}
+.in-room #speech{margin-top:0;min-width:min(790px,100%);border-radius:23px;padding:12px 29px;background:linear-gradient(98deg,#101e35f5,#213552f7 52%,#101e35f5);border:1px solid #d09955;box-shadow:inset 0 0 0 4px #131f35,0 7px 16px #0811244d}
+.in-room h2{font-size:clamp(26px,3.25vw,42px)}
+.in-room #line{font-size:17px}
+#timer{flex:none;width:82px;padding:6px 12px 6px 0;border-right:1px solid #e5bb7861}
+#timer b{font:42px/1 var(--display);color:var(--gold);display:block}
+#timer small{font-size:11px;letter-spacing:.06em;color:var(--gold)}
+#timer.urgent b{color:#ff8b72}
+#match{width:100%}
+#match:has(#lobby[hidden]):has(#hunt[hidden]){display:none}
+#samples{gap:12px}
+#samples button{display:flex;min-width:164px;align-items:center;justify-content:center;gap:8px;padding:8px 13px;background:linear-gradient(#2b455e,#1b3349);color:var(--cream);border:1px solid #719da3;box-shadow:0 4px 0 #0c162a;font-size:18px}
+#samples button:hover{border-color:#ffe7a7}
+#samples svg{width:51px;height:51px}
+#actions{gap:8px;margin-top:12px}
+#actions button{font:600 15px "Segoe UI",sans-serif;background:none;box-shadow:none;border:0;color:var(--mint);min-height:34px;padding:6px 17px}
+#actions #pass{color:#ffdbad}
+#capture{margin:0 auto;gap:28px;width:min(725px,100%);padding:0 10px}
+#capture video,#still{width:min(384px,50vw,47vh);aspect-ratio:1;object-fit:cover;border-radius:21px;border:3px solid var(--gold);background:#0e1d31}
+#capture p{max-width:301px;margin-bottom:15px}
+#capture button{padding:12px 14px;margin:0 5px 9px 0}
+.framing #scene,.framing #seats{display:none}
+@media(min-width:761px) and (max-height:850px){
+ header{height:60px}main{gap:12px;padding:9px 0}footer{padding:7px 0}
+ .in-room{--scene:min(95vw,clamp(494px,calc(233vh - 1042px),910px))}
+ .in-room #speech{padding:9px 21px;min-height:83px}
+ .in-room h2{font-size:30px}.player{padding:7px 9px;gap:7px;border-radius:15px}
+ .player b{font-size:18px}.player svg{width:33px}.player strong{font-size:25px}
+ #seats{width:min(92vw,790px);height:78px}.player{width:40%}
+ #samples svg{width:40px;height:40px}#actions{margin-top:7px}
+ #samples button{padding:6px 10px;min-width:158px}
 }
-#elder{border-radius:48% 48% 27% 27% / 48% 48% 22% 22%;box-shadow:0 0 0 3px #e9be71,0 0 0 9px #102b36,0 0 0 10px #caa46288,0 16px 40px #06131f80}
-#hero{padding:32px 0;gap:7%}
-#speech{width:52%}
-#elder{width:37%}
-#seats .player{border-top:2px solid #d1a865}
-#seats .me{border-top-color:var(--mint)}
-@media(max-width:690px){
- #hero{gap:6%}#elder{width:30%}#speech{width:62%}#entry form{gap:5px}
- header b{font-size:19px}header small{letter-spacing:.5px}
+@media(max-width:850px){
+ #entry{flex-wrap:wrap;gap:15px}#entry form{border:0;padding:0}
+ #seats{width:100%;gap:8px;margin-top:3px;height:auto;min-height:81px}#seats:after{display:none}
+ .player{width:50%;gap:6px;padding:8px}.player strong{font-size:24px}
+ .player b{font-size:18px}.player svg{width:32px}
+ .in-room #speech{margin-top:0}.in-room main{margin:auto;justify-content:center}
+ #samples{display:grid;grid-template-columns:repeat(2,minmax(0,250px));gap:12px}
+ #samples button{min-width:0}#samples svg{width:39px;height:39px}
 }
-@media(max-height:800px) and (min-width:691px){
- #elder{width:28%}#hero{padding:22px 0}
- #speech{width:58%}#capture canvas,#capture video{width:190px}
- #capture div{max-width:390px}
+@media(max-width:600px){
+ footer{font-size:12px;gap:10px}footer button{font-size:13px}
+ header{height:63px}h1{font-size:25px}h1 img{width:31px;margin-right:6px}#room{font-size:10px;padding:8px}
+ main{gap:14px;padding:16px 5px}
+ #crest,small{font-size:11px;letter-spacing:.13em}
+ #scene{width:100%}.in-room main{margin:0 auto auto;padding-top:6vh}.in-room.framing main{padding-top:5px}.player{border-radius:13px}.player b{font-size:16px}.player svg{display:none}.player span{font-size:12px}
+ .in-room #speech{padding:14px;gap:8px}#line,.in-room #line{font-size:15px}h2{padding:4px 0 7px}
+ #timer{width:58px;padding-right:7px}#timer b{font-size:34px}#timer small{font-size:9px}
+ input,button,a{font-size:17px;padding:11px 15px;min-height:46px}
+ #host{gap:10px}#samples button{padding:8px 5px;font-size:16px;gap:5px}
+ footer,#leave{font-size:12px}#capture{flex-direction:column;gap:13px;text-align:center}
+ #capture video,#still{width:min(72vw,37vh)}
+ #capture p{font-size:15px}
 }
-@media(prefers-reduced-motion:no-preference){
- .unwrapped svg{animation:unseal .68s ease-out both}
- .unwrapped{box-shadow:inset 0 0 24px #ffcd7324}
- .paid strong{animation:reward .6s ease-out both}
- @keyframes unseal{from{opacity:0;transform:translateY(14px) scale(.6)}65%{transform:translateY(-6px) scale(1.09)}to{opacity:1;transform:none}}
- @keyframes reward{from{opacity:0;transform:translateY(-18px)}70%{transform:translateY(3px)}to{opacity:1;transform:none}}
-}
+@media(prefers-reduced-motion:reduce){button,a{transition:none}}

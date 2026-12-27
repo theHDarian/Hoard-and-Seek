@@ -6,6 +6,7 @@ using System.Text.Json.Serialization;
 if(args.Contains("--check")){RoomChecks.Run();return;}
 var builder=WebApplication.CreateBuilder(Array.Empty<string>());
 builder.Logging.ClearProviders();
+builder.Services.ConfigureHttpJsonOptions(o=>o.SerializerOptions.IncludeFields=true);
 var port=args.Contains("--test") ? 0 : 38496;
 var practice=args.Contains("--practice");
 const int guestPort=38497;
@@ -31,6 +32,14 @@ app.Use(async(ctx,next)=>{
 app.UseDefaultFiles();
 app.UseStaticFiles();
 app.MapGet("/hunter.png",()=>Results.File(Path.GetFullPath("../Assets/Art/Hunter.png"),"image/png"));
+app.MapGet("/cast",()=>Results.File(Path.GetFullPath("../Assets/Resources/Menagerie.bytes"),"application/octet-stream"));
+app.MapGet("/bree.ttf",()=>Results.File(Path.GetFullPath("../Assets/Resources/BreeSerif-Regular.ttf"),"font/ttf"));
+app.MapGet("/type-license",()=>Results.File(Path.GetFullPath("../Assets/Resources/BreeSerif-OFL.txt"),"text/plain"));
+foreach(var cue in new[]{"Parcel","Treasure","Wings","Breeze"})
+{
+    var wav=Path.GetFullPath($"../Assets/Resources/{cue}.wav");
+    app.MapGet($"/effects/{cue}",()=>Results.File(wav,"audio/wav"));
+}
 app.MapGet("/mode",(HttpContext ctx)=>Results.Json(new {practice,guest=practice && ctx.Connection.LocalPort==guestPort}));
 app.MapPost("/room",async (HttpRequest req)=>{
     // Require a custom header. Cross-origin browser requests have no CORS permission.
@@ -61,7 +70,8 @@ app.MapPost("/room",async (HttpRequest req)=>{
         foreach(var k in rooms.Where(p=>stamp-p.Value.seen>1800000).Select(p=>p.Key).ToArray()) rooms.Remove(k);
         if(move.Action=="create"){
             if(rooms.Count>=16)return Results.StatusCode(429);
-            room=new Council();
+            if(move.Format is not (null or "festival" or "classic"))return Results.BadRequest();
+            room=new Council(move.Format=="festival");
         }else if(move.Code==null || !rooms.TryGetValue(move.Code,out var found))return Results.NotFound();
         else room=found.room;
         rooms[room.Code]=(room,stamp);
@@ -84,20 +94,16 @@ app.MapPost("/room",async (HttpRequest req)=>{
             case "swatch":
                 if(!practice || move.Item is <0 or >=4 || vision?.State!="ready")return Results.BadRequest();
                 if(room.Lock(seat,move.Round,move.Id,now))
-                    _=vision.Evaluate(room,seat,move.Round,move.Id,room.Target,Samples.Swatch(move.Item));
+                    _=vision.Evaluate(room,seat,move.Round,move.Id,room.Request,Samples.Swatch(move.Item,room.Request>=Brief.Shield));
                 break;
             case "photo":
                 if(room.Lock(seat,move.Round,move.Id,now))
-                    _=vision!.Evaluate(room,seat,move.Round,move.Id,room.Target,frame!);
+                    _=vision!.Evaluate(room,seat,move.Round,move.Id,room.Request,frame!);
                 else Array.Clear(frame!);
                 break;
             case "sample":
                 if(move.Item is <0 or >=4)return Results.BadRequest();
-                var item=Samples.Get(move.Item);
-                if(room.Lock(seat,move.Round,move.Id,now))
-                    room.Finish(seat,move.Round,move.Id,now,item.label,
-                        item.tone==room.Target ? Grade.Strong :
-                        item.extra==room.Target ? Grade.Partial : Grade.Absent,item.tone.ToString().ToLowerInvariant());
+                room.Offer(seat,move.Round,move.Id,now,move.Item);
                 break;
             default:return Results.BadRequest();
         }
@@ -106,26 +112,45 @@ app.MapPost("/room",async (HttpRequest req)=>{
 });
 await app.StartAsync();
 foreach(var url in app.Urls)Console.WriteLine(url);
+if(args.Contains("--test") && Console.IsInputRedirected)
+{
+    // Test runners own their host and send a stop line after the last check.
+    _=Task.Run(()=>{if(Console.ReadLine()=="stop")app.Lifetime.StopApplication();});
+}
 await app.WaitForShutdownAsync();
 
-record Move(string Action,string? Code=null,string? Token=null,int Round=0,Guid Id=default,int Item=-1);
+record Move(string Action,string? Code=null,string? Token=null,int Round=0,Guid Id=default,int Item=-1,string? Format=null);
 static class Samples
 {
     // Practice accepts only an index. Reconstruct the controller's centred sample locally.
-    public static byte[] Swatch(int item)
+    public static byte[] Swatch(int item,bool shape)
     {
         byte[][] tones=[[218,35,43],[34,84,207],[22,156,55],[241,210,28]];
         var rgb=new byte[Pigment.Bytes];
+        if(shape)return Silhouette(item,rgb);
         Array.Fill(rgb,(byte)140);
         for(int y=64;y<320;y++)for(int x=64;x<320;x++)
             tones[item].CopyTo(rgb,(384*y+x)*3);
         return rgb;
     }
-    public static (string label,Tone tone,Tone extra) Get(int item)=>item switch{
-        0=>("Ruby apple",Tone.Red,Tone.Other),
-        1=>("Sapphire mug",Tone.Blue,Tone.Red),
-        2=>("Jade book",Tone.Green,Tone.Blue),
-        3=>("Golden crown",Tone.Yellow,Tone.Green),
-        _=>throw new ArgumentException()
-    };
+    // The same four control silhouettes as the PC relay. Only the integer
+    // crosses the camera-disabled practice port.
+    static byte[] Silhouette(int item,byte[] rgb)
+    {
+        int k=0;
+        for(int y=-192;y<192;y++)for(int x=-192;x<192;x++)
+        {
+            int d=x*x+y*y;
+            bool inside=item switch{
+                0=>Math.Abs(x)<14 && Math.Abs(y)<134,
+                1=>d>84*84 && d<115*115,
+                2=>x*x+(y+52)*(y+52)<88*88 || Math.Abs(x)<12 && y>0 && y<158,
+                _=>d<112*112
+            };
+            rgb[k++]=inside?(byte)51:(byte)188;
+            rgb[k++]=inside?(byte)86:(byte)188;
+            rgb[k++]=inside?(byte)165:(byte)188;
+        }
+        return rgb;
+    }
 }

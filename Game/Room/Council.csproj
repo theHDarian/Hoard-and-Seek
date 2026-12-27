@@ -8,5 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Assets/Appraisal.cs" Link="Appraisal.cs" />
+    <Compile Include="../Assets/Festival.cs" Link="Festival.cs" />
+    <Compile Include="../Assets/Match.cs" Link="Match.cs" />
   </ItemGroup>
 </Project>

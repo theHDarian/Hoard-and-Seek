@@ -23,11 +23,13 @@ SCHEMA={"type":"object","additionalProperties":False,"required":list(FIELDS),
         "properties":{k:{"type":"string","enum":v} for k,v in FIELDS.items()}}
 
 
-def samples():
-    for name,fn in [
+def samples(include_disc=False):
+    choices=[
         ("upright rod",lambda x,y: abs(x)<14 and abs(y)<134),
         ("ring",lambda x,y: 84**2<x*x+y*y<115**2),
-        ("paddle",lambda x,y: x*x+(y+52)**2<88**2 or (abs(x)<12 and 0<y<158))]:
+        ("paddle",lambda x,y: x*x+(y+52)**2<88**2 or (abs(x)<12 and 0<y<158))]
+    if include_disc:choices.append(("disc",lambda x,y: x*x+y*y<112**2))
+    for name,fn in choices:
         rgb=b"".join(b"\x33\x56\xa5" if fn(x,y) else b"\xbc\xbc\xbc"
                      for y in range(-192,192) for x in range(-192,192))
         yield name,rgb

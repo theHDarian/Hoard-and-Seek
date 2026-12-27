@@ -8,6 +8,8 @@ Tests/obj/
 /UserSettings/
 /Build/
 /Builds/
+/Assets/Captures/
+/Assets/Captures.meta
 /obj/
 /*.csproj
 /*.sln*
