@@ -116,6 +116,7 @@ namespace Hoard
                 body.gameObject.SetActive(false);
             }
             public void Hide(){if(body && body.gameObject.activeSelf)body.gameObject.SetActive(false);}
+            public Transform Joint(string name)=>Array.Find(joints,j=>j.name==name);
             public void Show(Vector3 position,float size,float yaw,string act,float at,bool once)
             {
                 if(!body.gameObject.activeSelf){body.gameObject.SetActive(true);last=null;}
@@ -150,7 +151,13 @@ namespace Hoard
         {
             Stage=Node(parent,"Festival");
             material=new Material(Resources.Load<Shader>("Lantern")){name="Lantern paint",enableInstancing=true};
-            var asset=Resources.Load<TextAsset>("Menagerie");
+            Load("Menagerie");
+        }
+        public Transform Joint(string name,string joint)=>actors[name].Joint(joint);
+        public void Hide(string name)=>actors[name].Hide();
+        public void Load(string resource)
+        {
+            var asset=Resources.Load<TextAsset>(resource);
             using var r=new BinaryReader(new MemoryStream(asset.bytes,false));
             if(r.ReadUInt32()!=0x31445348)throw new InvalidDataException("Unknown cast");
             int models=r.ReadByte();

@@ -50,8 +50,8 @@ def get_avd():
         return None
 
 
-def installed():
-    return ("package:" + PKG) in adb("shell", "pm", "list", "packages", PKG).splitlines()
+def installed(package=PKG):
+    return ("package:" + package) in adb("shell", "pm", "list", "packages", package).splitlines()
 
 
 def pico(*parts, timeout=280):
@@ -71,12 +71,12 @@ def pico(*parts, timeout=280):
     return json.loads(result.stdout.decode("utf-8-sig"))
 
 
-def ensure_version(apk, minimum):
-    present = installed()
+def ensure_version(apk, minimum, package=PKG):
+    present = installed(package)
     if present:
         if not minimum:
             return
-        current = re.search(r"\bversionCode=(\d+)\b", adb("shell", "dumpsys", "package", PKG))
+        current = re.search(r"\bversionCode=(\d+)\b", adb("shell", "dumpsys", "package", package))
         if not current:
             raise RuntimeError("Cannot verify the installed Hoard & Seek version.")
         if int(current[1]) >= minimum:
@@ -89,7 +89,7 @@ def ensure_version(apk, minimum):
         raise RuntimeError(result["summary"])
 
 
-def prepare(apk=APK, minimum=0):
+def prepare(apk=APK, minimum=0, package=PKG):
     status = pico("emulator", "status", "--adb-device", "emulator-5554")
     device = get_avd() if status.get("data", {}).get("adbOnline") else None
     if device and device != AVD:
@@ -114,7 +114,7 @@ def prepare(apk=APK, minimum=0):
         time.sleep(2)
     else:
         raise RuntimeError("PICO did not become ready on emulator-5554.")
-    ensure_version(apk, minimum)
+    ensure_version(apk, minimum, package)
 
 
 class Eye:
@@ -172,6 +172,8 @@ class Eye:
 
 
 class Play:
+    package = PKG
+    guest_port = 38492
     protocol = "HUNT1"
     extras = ()
     def __init__(self, fixture=False):
@@ -245,13 +247,13 @@ class Play:
     def run(self, handler=None):
         if get_avd() != AVD:
             raise RuntimeError("Open the SpaceProgramCupToss_631 emulator first.")
-        if not installed():
-            raise RuntimeError("Install HoardAndSeek.apk first.")
+        if not installed(self.package):
+            raise RuntimeError("Install the matching Hoard & Seek APK first.")
         tag = secrets.token_hex(12)
-        port = int(adb("forward", "tcp:0", "tcp:38492"))
+        port = int(adb("forward", "tcp:0", f"tcp:{self.guest_port}"))
         try:
-            adb("shell", "am", "force-stop", PKG)
-            adb("shell", "am", "start", "-n", PKG + "/com.unity3d.player.UnityPlayerActivity",
+            adb("shell", "am", "force-stop", self.package)
+            adb("shell", "am", "start", "-n", self.package + "/com.unity3d.player.UnityPlayerActivity",
                 "--es", "hoardLink", tag, "--ei", "fixture", "1" if self.fixture else "0", *self.extras)
             with self.connect(port, tag) as peer:
                 if handler:
@@ -264,7 +266,7 @@ class Play:
                 adb("forward", "--remove", f"tcp:{port}")
             finally:
                 if get_avd() == AVD:
-                    adb("shell", "am", "force-stop", PKG)
+                    adb("shell", "am", "force-stop", self.package)
 
 
 class Preview:

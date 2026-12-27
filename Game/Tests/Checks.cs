@@ -73,6 +73,7 @@ class Checks
         game.Start(140);game.Tick(171);
         Expect(game.Phase==Stage.Award && game.Bank==172,"timeout and replay");
         SeatChecks.Run(Expect);
+        ColourChecks.Run(Expect,red:Solid(197,32,47));
         Console.WriteLine("Passed "+count+" checks.");
     }
 }

@@ -8,10 +8,10 @@ You are a young dragon. Somewhere in your home is the perfect treasure for an ab
 
 | Field | Current state |
 |---|---|
-| Phase | **Design review requested.** M4 has a playable [Festival prototype](Game/M4_VERIFY.md). The creator likes the models and animation and feels the game has drifted. The cause remains open. Pause feature work. |
+| Phase | **Appraisal refinement.** The creator played the [complete colour round](<Game/Play Appraisal.cmd>) with test objects and found it worked well. Preserve the gathering, floating hunt reminder, inspection, reunion and podium flow. |
 | Target | Friends playing remotely in their own homes. Each player sees the dragon council in mixed reality. |
-| Main uncertainty | What should it feel like to hunt, present a real find and show it off to friends in MR? Technical gaps include native capture, headset colour reproduction and play across homes. |
-| Next conversation | Walk through a single ideal round in the creator's words. Identify what diverged, revise this document together, then agree on a small playtest before changing the game. |
+| Main uncertainty | Does it feel like presenting a real find to the Elder and seeing a friend show off theirs before scoring? [PS3 Eye trials](#ps3-eye-cutout-study) exposed edge and transparency problems. Cutout improvements are deferred. Native capture and play across homes remain unverified. |
+| Next experiment | Show the player's own find beside Ember using the [tested cutout model](#ps3-eye-cutout-study). Fix F's loupe intersecting the moustache, including at rest. |
 | First playable | F judges one colour per 30-second hunt. Review or retake the crop, earn match and speed gold, then replay. PC controls work without a tracked grip. |
 | Evidence so far | [Local judge results](#local-judge-results) distinguish generated controls and live PS3 Eye trials. [M1 results](#m1-results) cover the bridge and SSD. [V01 results](#v01-results) record native capture failures. |
 
@@ -19,6 +19,7 @@ You are a young dragon. Somewhere in your home is the perfect treasure for an ab
 
 | If working on | Read | Verify with |
 |---|---|---|
+| Creative direction | [Player experience](#player-experience), [Treasure reveal](#treasure-reveal) | [Appraisal playtest](#appraisal-playtest), T09–T13 |
 | Camera or input | [V01](#v01-camera-probe), [Presentation](#presentation) | V01, T01, T02 |
 | Rounds or dialogue | [Council](#council), [Round flow](#round-flow) | T03, T04 |
 | Vision or scoring | [Judging contract](#judging-contract) | T02–T06 |
@@ -30,11 +31,14 @@ You are a young dragon. Somewhere in your home is the perfect treasure for an ab
 
 ## Player experience
 
-**Agreed.** Players are dragons. First person is the default during the hunt and presentation. The player may also see their own avatar during a ceremony or in a mirror. Friends should recognize each other by silhouette and expression, even across a small table. Competitive accuracy and speed share the stage with creative interpretation and comedy.
+**Agreed direction.** Each player is a young dragon. The Elder and friends appear in the player's own room. Hunt, offer a real object and watch friends return in first person. Only then see your own dragon beside theirs at the awards. Keep the expressive models, distinct silhouettes and animated reactions. Speed and accuracy matter alongside ingenuity and comedy.
 
-**Example round.** D asks for a boat suitable for a mouse. One player presents a walnut shell, another a slipper. Their dragons wait with wrapped offerings. At reveal, the Elder peers into the slipper and declares, “A fine passenger vessel. I do worry about the smell.” Each player sees what earned gold. The slipper's owner bows with complete sincerity.
+**One round in two homes.** The Collector holds two claws a whisker apart. “A shield for a knight this tall, please.” In each home the other dragon scampers off. The request stays in sight.
 
-The spatial payoff comes from the Elder leaning in to examine a real offering, a friend's dragon reacting across the table, and coins landing in each player's growing hoard. Keep these moments legible before adding menus or progression.
+- **Ember** finds a dented bottle cap and holds it out. The Collector peers over his spectacles and makes a note. Ember puts the cap down and sees that Juniper is still hunting. At the reunion Juniper staggers into view with a saucepan lid. Ember has time to laugh at the size of it.
+- **Juniper** has been turning the lid to show its handle to the Collector. Back together, Juniper sees Ember proudly displaying a cap with a dent right across its painted crest. “Already battle tested!” Both players then see their own dragons on the podium, hear the verdicts and watch gold land in their hoards.
+
+**Design hypothesis.** M4 puts much of the action on a stage and pairs each reveal with a verdict. Giving friends a moment together at room scale before judging may make the find more memorable. Keep the podium for the ceremony. The practice inventory, scripted rival and PC camera bridge remain development aids.
 
 ## Council
 
@@ -87,23 +91,35 @@ An unclear shape or unresolved feature required by the brief prompts a retry. Th
 
 | State | Player sees | Transition |
 |---|---|---|
-| Ready | Local council table, other dragons, clear play area reminder | Players ready |
-| Brief | Elder, prompt, criteria and time allowance | Shared start time arrives |
-| Hunt | Passthrough, unobtrusive prompt and remaining time | Player presents an object or time expires |
-| Present | Framing ring and short visible countdown | Cancel back to Hunt, retry an unclear shot, or lock a valid capture |
-| Locked | Wrapped offering and waiting animation | All players locked or deadline passed |
-| Reveal | One offering and verdict at a time, with reactions | All results resolved or timed out |
-| Award | Gold lands in hoards, totals update once | Next brief or final standings |
+| Gather | The Elder and friends appear in a clear part of the room | Players ready |
+| Brief | The Elder acts out the request. A spatial prompt shows the criteria and time allowance | Friends scamper or poof away at the shared start |
+| Hunt | First-person passthrough, persistent request and unobtrusive clock | Offer, pass or time out |
+| Offer | Hold out a real find. The Elder leans towards it for private inspection | Confirm the view, cancel or retry an unclear view while time remains |
+| Wait | The Elder acknowledges receipt. Put the object down. Friends' progress is visible, finds and grades stay sealed | Everyone finishes or time expires, with a bounded wait for pending checks |
+| Reunion | Still in first person, see friends reappear beside you and proudly show their finds to the Elder | Let players take in the choices before any verdict |
+| Judgement | See your own dragon join the others on the podium. The Elder explains each award | Gold lands in hoards and totals update once, then next brief or standings |
 
 **Agreed · M3 timing.** Inspect each offering privately as soon as it arrives. An unclear view invites a retry on the original clock. A clear miss is a valid submission. Wait until everyone has finished or timed out before calculating awards. Keep the accepted receipt time, even if inference finishes later. Keep submissions hidden until reveal. A missed deadline yields a pass for that round. If a service fails, report that separately from a failed match. Never make the room wait indefinitely.
 
 ### Presentation
 
+**Open.** Compare returning to the Elder with calling them using a following **Offer** control. Try calling first. The Elder takes a few steps into view or appears in a puff if the route is obstructed. Allow confirmation without using the hand holding the find. Avoid making players race back across a room. Keep the submission control available during the entrance so animation time cannot cost gold.
+
 - Keep prompts achievable with common objects within comfortable reach. Invite players to clear a play area and stay within it. Avoid challenges involving running, sharp tools, hot items or fragile valuables. Offer a pass.
 - Prefer framing and a short stable hold over precise pinch gestures. Show a preview of the actual crop and let the player cancel. A held object may hide fingers. Test a fallback trigger that requires no tracked grip.
 - Fade virtual paws near a physical object if they obscure the grasp. Keep the object, the real hand and the timer readable.
 - Start with visible colours, outlines and patterns. Say “looks wooden” or “looks bumpy” when appearance is what counts. A photograph cannot establish weight, feel or material composition.
-- Explain capture before use. Process only a deliberately submitted crop externally, with consent. Default remote reveals to a label and illustration. Photo sharing requires a separate opt-in. Discard temporary images when judging finishes.
+- Explain capture before use. Process only a deliberately submitted crop externally, with consent. Discard temporary judging images when judging finishes. Keep private frames out of logs, fixtures and source control.
+
+### Treasure reveal
+
+**Creator preference.** Show what the friend actually found, down to a distinctive dent or pattern. A magical cutout is acceptable if a faithful 3D replica is impractical. Full reconstruction is optional.
+
+**Preferred staging.** Try a small set of carry poses and simple props matched by shape and colour. A cap fits between two claws, a lid takes both paws. Use a wrapped parcel for an uncertain match. At the proud lift, the prop gives way to a gold-edged cutout above the paws. Keep the real detail visible. At judgement, use a lens or parchment only when it helps the Elder point out something new. Let the podium appear in the room while the player's view stays head-tracked.
+
+**If the cutout fails.** Fingers can hide real details. Invite an edge grip, open palm or resting the object on a surface. Avoid inventing hidden pixels. A framed crop is a separate option if the player approves that exact view. A poor cutout alone never changes a clear submission's time or grade.
+
+**Privacy.** Sharing imagery remains undecided. Default to a label and illustration. Judging consent never authorizes sharing. Any future image reveal requires separate opt-in and preview of the exact outgoing image, including a framed fallback. Remove hidden background pixels from cutouts before transmission. If declined, unavailable or late, keep the private default and continue on time.
 
 ## Judging contract
 
@@ -173,9 +189,9 @@ Use this starting rubric only for Appraisal. Calibrate on a fixed set of example
 
 ## Remote sessions
 
-**Agreed.** The primary multiplayer setting is friends in separate homes. Same-room and single-headset party modes are possible extensions.
+**Agreed direction.** Friends play from separate homes. The eventual game should accommodate more than two players. Same-room tracking remains a separate open question.
 
-**Proposed.** Start with two clients joining a private room by code. Each places a table in local coordinates. Synchronize seat IDs, round state, shared deadlines, submission status, reveal order and awards. Each client animates its own copy of the council. No shared physical coordinate system is needed.
+**Proposed.** Start with two clients joining a private room by code. Each places the cast in local coordinates. Synchronize seat IDs, round state, shared deadlines, submission status, reunion, reveal order and awards. Each client animates its own copy of the council. No shared physical coordinate system is needed. Test four players for sightlines and pacing before choosing a limit. M4 assumes two seats in the room service and clients.
 
 - An authoritative session service owns the clock and ledger. Lock at most one clear submission per player per round. Make retries idempotent using submission IDs and a unique round/player award key.
 - Reconnecting clients fetch the current phase and totals. A disconnected player cannot block the timer. Use a bounded judging wait and a neutral technical-failure message.
@@ -208,7 +224,7 @@ Use this starting rubric only for Appraisal. Calibrate on a fixed set of example
 
 **Three routes with different inputs.** Direct APK launch offers modelled items against a scripted dragon. The PC-assisted Unity seat can use generated squares or the PS3 Eye. The browser seat offers inventory choices and an optional local camera in ordinary mode. Only the confirmed square reaches the PC judge. Another player sees a restricted label and a colour or shape charm for that square. The charm is a symbolic prop. There is no automatic 3D reconstruction. The simulated living room is the emulator's passthrough environment.
 
-**Open design choices.** Two seats, the practice inventory, a scripted opponent, the table layout, symbolic charms, the match sequence and exact timings are prototype decisions. The creator approved the visual direction and raised a broader concern about drift. Ask what felt different before deciding which of these choices to retain. Keep photo sharing opt-in and preserve the agreed private evaluation and joint scoring.
+**Design review.** The creator wants physical presentation to the Elder and a first-person reunion before the podium ceremony. The [revised round](#round-flow) and [provisional reveal](#treasure-reveal) have not been tested in M4.
 
 ## Art direction
 
@@ -234,6 +250,8 @@ Preserve B's curled orange horns, teal crest, cheek freckles, broad muzzle and c
 
 The potato, raised eyebrow and magnified eye give each Elder a distinct reaction. Preserve those readable silhouettes during simplification. [Lineup prompt](<Concept Art/Dragon lineup 01 prompt.txt>) · [Sheet prompts](<Concept Art/Dragon sheets 01 prompts.txt>)
 
+**Polish backlog · Tiny Knight emulator close-up.** The creator saw clipping at the Collector's lower lip and beard during the opening. The [speaking motion](Game/Assets/ShieldBriefing.cs) offsets the jaw separately from the [laughing mouth and beard](Game/Art/dragons.py). Check their alignment through the approval pose from the front and below, including on F before reusing the motion. The two cream shapes under D's paws are blank pages. Try a visible centre fold, darker parchment and ink marks so the book reads as open. Neither issue blocks Appraisal.
+
 ## V01 Camera probe
 
 **Question.** Can the application acquire usable live physical-object pixels through the native camera API in the emulator? A hand skeleton, visible passthrough or an advertised extension alone cannot answer this.
@@ -244,12 +262,15 @@ The potato, raised eyebrow and magnified eye give each Elder a distinct reaction
 
 | Local reference | Purpose |
 |---|---|
+| `D:\SpaceProgram\Tools\ShieldLab` | Separate uv Python 3.12 environment with Pillow, NumPy, ONNX Runtime CPU and the two full precision ONNX files from [SlimSAM](https://huggingface.co/Xenova/slimsam-77-uniform/tree/5850ab45f587c112167512ffef949107115e26a0/onnx). |
 | `D:\SpaceProgram` | User's preferred location for tools, large downloads and Unity projects |
 | `D:\SpaceProgram\Projects\SpaceProgramCupToss` | Separate working sample for comparison |
 | `D:\SpaceProgram\Projects\HoardCameraProbe` and `D:\SpaceProgram\Builds\HoardCameraProbe.apk` | Isolated V01 test |
 | `D:\SpaceProgram\Projects\HoardAndSeek` and `D:\SpaceProgram\Builds\HoardAndSeek.apk` | Unity build copy and retained M1 solo APK |
 | `D:\SpaceProgram\Builds\HoardCouncil.apk` and `D:\SpaceProgram\Evidence\council-build.log` | Retained M3 ARM64 build and log |
 | `D:\SpaceProgram\Builds\HoardFestival.apk` and `D:\SpaceProgram\Evidence\festival-build.log` | M4 ARM64 0.4.0 (4), installed and launched on emulator-5554. [Verification](Game/M4_VERIFY.md) |
+| `D:\SpaceProgram\Builds\HoardBriefing.apk` and `D:\SpaceProgram\Evidence\briefing-1.log` | Tiny Knight ARM64 0.5.0 (5), separate package `com.hoardseek.briefing`. Emulator captures in the same evidence folder use the `knight-` prefix. |
+| `D:\SpaceProgram\Builds\HoardColours.apk` and `D:\SpaceProgram\Evidence\colours-2.log` | Appraisal ARM64 0.6.0 (6), separate package `com.hoardseek.colours`. The `visit-` images in the evidence folder cover startup and synthetic play only. |
 | `D:\SpaceProgram\Evidence\festival-android-*.png` | Synthetic standalone PICO views including entry, review and shield reveal. No camera captures. |
 | `D:\SpaceProgram\Models\HoardVision` and `D:\SpaceProgram\Tools\HoardVision\b13723` | GGUF models, image encoders and llama.cpp Vulkan binaries outside Git |
 | `D:\SpaceProgram\Evidence\hoard-second-look.json` | First-view counts, times and aggregate Combined grade transitions. Earlier summaries in this folder use `hoard-vision-summary.json`, `hoard-qwen-prompts.json` and `hoard-qwen-layouts.json`. |
@@ -415,10 +436,46 @@ The original webcam replay missed the red panel credited live. The discrepancy i
 | M1 · F's solo Appraisal | Demonstrated on the emulator. Live framing and frozen review confirmed by the user. Verdict observed. Score arithmetic, single award and replay checked with generated inputs. |
 | M2 · Reliable judging | Provisionally complete by creator decision. [Hybrid results](#hybrid-comparison) support Revised for this PC experiment. Keep pale green and dim metallic colours as known misses. |
 | M3 · Remote reveal | Local duel confirmed. [Guest practice](#m3-room-test) verified on one PC. Two clients in separate spaces still need to join, receive the same prompt, reveal different offerings and finish with matching totals. |
-| M4 · Variety and polish | [Playable mixed match](#m4-festival-prototype) with animated reactions. Design acceptance pending. Revisit the first-person and social experience before expanding. |
-| Expansion | Riddles, E's Royal Commission and Defence, weighted matches, more builds, voice and co-located play. |
+| M4 · Variety and polish | [Playable mixed match](#m4-festival-prototype) with animated reactions. Separate [Tiny Knight rehearsal](#shield-playtest) established the gathering concept. The revised reunion and ceremony have yet to be played. |
+| Current priority · Appraisal | [Complete a colour round](#appraisal-playtest) with F, then repeat with a different colour. Verify private inspection, reunion before judgement, one payout and clean replay. Check a real second seat separately before claiming multiplayer works. |
+| Expansion | After Appraisal, revisit Interpretation and then consider Riddles, E's Royal Commission and Defence, weighted matches, more builds, voice and co-located play. |
 
 If time is tight, preserve a reliable end-to-end round and the remote reveal before adding more characters. Recheck the event's submission requirements before packaging.
+
+### Shield playtest
+
+**Creator feedback · animated comparison.** With the existing cast and synthetic cap and lid, the creator preferred carrying a prop before revealing the cutout. The comparison did not test segmentation, two independent viewers or headset performance.
+
+**Completed rehearsal · [Tiny Knight](<Game/Play Tiny Knight.cmd>).** Enter the simulated room in first person. The Collector and scripted Juniper wait for the player to begin. During the voiced request, a tiny knight rises out of the book. Juniper heads off in a puff of magic. A spatial reminder and a 30-second timer follow the search. Marking a find or timing out ends the rehearsal. No object capture, judgement, remote play or awards.
+
+**PICO 6.3.1 emulator playtest.** Verified the gathering, knight reveal, Juniper's departure, countdown, timeout, replay, early finish and reset with keys sent to the Unity display through the Windows helper. The creator liked the animation and reported difficulty getting input to register. Hand tracking permission was granted when checked. Pinch detection and direct emulator keyboard input are unconfirmed. Use the Windows panel for this test. Unity logged a missing Play Core AssetPackManager class at startup and the rehearsal ran through both endings. Physical headset input and placement remain untested.
+
+**Creator verdict · emulator.** Gathering concept fulfilled. The animation, floating menu and timer worked for the creator. Hand tracking appeared unresponsive and is deferred. Use the Windows panel for now. [Collector polish](#elder-reference) remains open. This rehearsal supplied no feedback on the scoring scene.
+
+### Appraisal playtest
+
+**Implemented for playtesting · emulator and PC.** [Windows launcher and controls](Game/README.md#appraisal--a-complete-colour-hunt). F, the Treasure Hunter, starts with “Bring me something red.” One visible criterion lets the player assess the verdict and the timing separately. Use the Revised local Qwen judge, [score rules](#appraisal-scoring-v0) and animated podium. Juniper is scripted. Keep the Eye preview in memory on the PC and its emulator.
+
+1. F raises the loupe and shows a colour seal. Juniper scampers away. The familiar spatial reminder shows the request, 30-second clock and **Offer** action. A pass is available.
+2. **Offer** calls F into view and starts the PS3 Eye. Capture stops the camera. Review and confirm before the deadline. Only the confirmed square reaches the local judge. The capture time sets speed gold. Choose **Retry Eye** after an unclear view on the original clock. F seals a clear offering, even a miss, tells the player when to put it down and shows who is still looking.
+3. After both finish, Juniper returns in first person carrying a model, then lifts it to reveal a gold-edged [synthetic cutout](Game/Assets/Resources/Finds.png). The player gets a moment to recognize the find before any grades or gold. The friend's matching item and search time are scripted for each colour.
+4. Both dragons appear on the podium. Ember represents the player. F explains the visible colours. Show match and speed separately, pay once and cycle red, blue, green and yellow. A pass earns zero. A failed check gets a distinct explanation. The player's token represents the judged colour. No real player photo is shared or displayed at the podium.
+
+**Observed · Windows, Unity 6000.6.12f1, PICO 6.3.1 emulator, local Qwen, 2026-12-27.** The [installed test](Game/Tests/colour_device.py) rejected a dark frame, retook blue during the red hunt and sent byte-identical reviewed squares to the judge for red and blue. The first payout was 96 to 94, the next 99 to 93. Both cumulative totals stayed at 195 and 187 after the second payout. Emulator images showed the camera preview and frozen review with generated squares, a carried apple, the starry mug cutout, both verdicts and totals. Unity reported a missing Play Core AssetPackManager at startup and completed both rounds. The creator granted the emulator hand permission manually. The session uses the Windows panel. No pinch operation was established.
+
+**Separate checks.** 62 game and seat checks, 6 existing transport tests, 5 Appraisal transport tests and 9 duel relay tests passed. Windows listed the PS3 Eye. The automated playtest never opened it.
+
+**Creator playtest · Appraisal 0.6.0, PICO emulator and PS3 Eye.** The creator tried several objects and reported that the round works well. They want the actual offering on Ember's podium in place of the colour token. The Hunter's loupe visibly intersects his moustache even at rest. No object-level grades or timings were reported. Real friend imagery and physical headset input remain unverified.
+
+**Decision after play.** If the player instinctively returns to the briefing spot or misses Offer, compare a stationary Elder. Ask what Juniper brought and why each dragon earned its gold. Repeat with a missing cutout to check the illustrated fallback. Confirm the loop with a second colour before adding shape or pattern criteria. The external Eye cannot establish where the Elder appears relative to a real hand in a headset or how friends react across homes.
+
+### PS3 Eye cutout study
+
+**Observed · Windows PC.** The [standalone panel](<Experiments/Try Shield Lab.cmd>) prompts SlimSAM at the centre of a 384 px square. On a synthetic disc partly covered by a rounded rectangle the first mask included the disc centre and excluded the tested rectangle and background pixels. A separate PS3 Eye check delivered a fresh frame and completed inference in 1.42 s after model loading. No visual quality assessment was made on that live frame. No game, headset or remote sharing involved.
+
+**Creator trials · Windows PC, PS3 Eye, standalone Shield Lab.** Five centre-only first masks took 0.99–1.15 s each. The creator found the speed acceptable. Both red cap views were recognizable. One had a notch where fingers covered the rim. The blue packet also lost part of its gripped edge. The clear glass lost a large section and the jar produced only a fragment. Selecting the second jar mask recovered more of the label but included background outside the jar. These are observations from five views of four objects. No screenshots were added to the project.
+
+**Deferred by creator.** Revisit finger occlusion and transparent objects after the round playtest. Compare the same item resting on a surface and held by its edge. Check for lost detail and visible surroundings, including through transparent surfaces. A mask cannot recover hidden pixels or guarantee privacy. Keep judging independent of cutout quality and default to the illustrated fallback for an unsuitable reveal.
 
 ## Acceptance cases
 
@@ -434,6 +491,13 @@ See [M1 results](#m1-results) for automated coverage. T01, real camera errors, d
 | T06 | Duplicate submission, retry or reconnect | One award per player per round. Both clients see the same ledger. |
 | T07 | One player passes or disconnects | Remaining players finish. No early reveal of locked offerings. |
 | T08 | View dragons across the table | Players can distinguish hopeful, proud, offended and delighted reactions without captions. |
+| T09 | Hear a brief in MR | Without coaching, players search their surroundings, can still find the prompt and hold a real object towards the Elder. |
+| T09a | Rehearse only the opening | Both dragons stay in the room as the viewer turns. The knight appears during the request. The timer starts after Juniper departs. The request follows larger turns. Finding something or timing out permits replay without taking a picture. |
+| T09b | Offer a colour find from away from F | Offer works without pinch. F's entrance never delays capture. The player can retake, confirm or pass. An unclear view keeps the original deadline. A clear miss stays sealed until judgement. |
+| T10 | Finish first | The player knows when to put the object down. Nobody sees another find or grade before the hunt closes. |
+| T11 | Reunite before scoring | With approved imagery, each viewer can name the friend's find and a distinctive detail before the verdict. At the podium each recognizes their own dragon and what earned gold. |
+| T12 | Decline imagery or reject a missing, clipped or background-revealing cutout | No unapproved image reaches a peer. The illustrated reveal proceeds with the same accepted time and grade. Use synthetic failures for repeatable tests. |
+| T13 | Play two Appraisal colours in sequence | The player can explain the visible match and speed awards. Each award lands once. The second hunt starts with the new request, a fresh clock and no lingering offering or verdict. |
 
 ## Decision log
 
@@ -448,6 +512,12 @@ See [M1 results](#m1-results) for automated coverage. T01, real camera errors, d
 | D07 | Agreed direction | Evaluate a VLM because M1 missed a yellow sponge and counted background pixels. Prefer headset-local inference. Consider a cloud option for the hackathon, subject to a separate data decision. |
 | D08 | Agreed | Continue PC testing with Qwen before integrating into Unity. Keep the submitted square alongside its verdict for a single screenshot. |
 | D09 | Agreed | Inspect each offering privately on submission, allow unclear-image retries, then score all seats together. The animated ceremony is a design direction. |
-| D10 | Open | Creator likes the models and animation but reports design drift. Review the experience before treating the M4 presentation or practice mechanics as intended play. |
+| D10 | Agreed direction | Keep the cast and animation. Bring the Elder and friends into the room, hunt and present in first person, reunite before judging, then see your own dragon at awards. Plan for more than two players. |
+| D11 | Preferred direction | The creator chose a carried prop followed by a magical cutout. Elder positioning, imagery consent, headset feasibility and player limit remain open. |
+| D12 | Agreed | The creator found [PC cutout speed](#ps3-eye-cutout-study) acceptable. Defer finger and transparency improvements and focus on the playable round. |
+| D13 | Agreed | Let the creator play the gathering, animated request and first-person hunt in the emulator before adding an offering. The voice, timing and spatial placements are playtest choices. |
+| D14 | Agreed direction | The creator accepted the gathering concept and floating timer in the emulator. Defer hand tracking. Finish Appraisal first because its visible criteria are simple to test and extend. The new scoring scene still needs a first playtest. |
+| D15 | Agreed | Build the complete Appraisal round through payout and leave it ready for the creator to test with the PS3 Eye. [Synthetic results](#appraisal-playtest) cover the revised flow. Await creator feedback before expanding the modes. |
+| D16 | Agreed direction | The creator accepted the Appraisal loop. Refine the local podium with their own offering and correct the loupe pose. Sharing camera imagery with other players remains undecided. |
 
 When a decision changes, revise the affected section and its acceptance cases together. Keep stable IDs for future handoffs. Record the reason and evidence in this table so the next contributor can resume without reconstructing the discussion.

@@ -47,12 +47,64 @@ public static class HoardBuild
     public static void Build()
     {
         Prepare();
+        Package("Assets/Scenes/Appraisal.unity","HoardAndSeek");
+    }
+
+    // An independently installable rehearsal. Leave the Festival scene list,
+    // package and version intact in the working project.
+    public static void Briefing()=>Standalone(false);
+    public static void Colours()=>Standalone(true);
+    static void Standalone(bool colours)
+    {
+        string path=colours?"Assets/Scenes/Colours.unity":"Assets/Scenes/Briefing.unity";
+        var scene=EditorSceneManager.OpenScene("Assets/Scenes/SampleScene.unity");
+        var camera=Camera.main;
+        camera.clearFlags=CameraClearFlags.SolidColor;
+        camera.backgroundColor=Color.clear;
+        camera.nearClipPlane=.025f;
+        if(colours)
+        {
+            var image=(TextureImporter)AssetImporter.GetAtPath("Assets/Resources/Finds.png");
+            image.npotScale=TextureImporterNPOTScale.None;
+            image.isReadable=true;
+            image.alphaIsTransparency=true;
+            image.mipmapEnabled=false;
+            image.textureCompression=TextureImporterCompression.Uncompressed;
+            image.SaveAndReimport();
+            new GameObject("Treasure Hunter").AddComponent<Hoard.ColourVisit>();
+        }
+        else new GameObject("The tiny knight").AddComponent<Hoard.ShieldBriefing>();
+        if(!EditorSceneManager.SaveScene(scene,path))throw new IOException("Cannot save briefing");
+        var target=UnityEditor.Build.NamedBuildTarget.Android;
+        var name=PlayerSettings.productName;
+        var package=PlayerSettings.GetApplicationIdentifier(target);
+        var version=PlayerSettings.bundleVersion;
+        int code=PlayerSettings.Android.bundleVersionCode;
+        try
+        {
+            PlayerSettings.productName=colours?"Hoard & Seek - Appraisal":"Hoard & Seek - Tiny Knight";
+            PlayerSettings.SetApplicationIdentifier(target,colours?"com.hoardseek.colours":"com.hoardseek.briefing");
+            PlayerSettings.bundleVersion=colours?"0.6.0":"0.5.0";
+            PlayerSettings.Android.bundleVersionCode=colours?6:5;
+            Package(path,colours?"HoardColours":"HoardBriefing");
+        }
+        finally
+        {
+            PlayerSettings.productName=name;
+            PlayerSettings.SetApplicationIdentifier(target,package);
+            PlayerSettings.bundleVersion=version;
+            PlayerSettings.Android.bundleVersionCode=code;
+            AssetDatabase.SaveAssets();
+        }
+    }
+    static void Package(string scene,string fallback)
+    {
         var args=System.Environment.GetCommandLineArgs();
         int i=System.Array.IndexOf(args,"-buildOutput");
-        string output=i>=0 ? args[i+1] : "D:/SpaceProgram/Builds/HoardAndSeek.apk";
-        var result=BuildPipeline.BuildPlayer(new[]{"Assets/Scenes/Appraisal.unity"},output,
+        string output=i>=0 ? args[i+1] : $"D:/SpaceProgram/Builds/{fallback}.apk";
+        var result=BuildPipeline.BuildPlayer(new[]{scene},output,
             BuildTarget.Android, BuildOptions.None);
         if(result.summary.result!=UnityEditor.Build.Reporting.BuildResult.Succeeded)
-            throw new System.Exception("Appraisal build failed");
+            throw new System.Exception(scene+" build failed");
     }
 }

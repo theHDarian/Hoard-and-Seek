@@ -1,4 +1,29 @@
-# Hoard & Seek · The Hoard Festival
+# Hoard & Seek
+
+## Appraisal · a complete colour hunt
+
+Run [Play Appraisal.cmd](<Play Appraisal.cmd>) on the development PC. Leave its small Windows panel open. It starts the PICO emulator if necessary, checks for the separate Appraisal APK and warms up [local Qwen](Vision.md). Opening the APK directly leaves it waiting for the launcher. Use the panel buttons or give the panel keyboard focus. No tracked hand is required.
+
+1. **Begin** the gathering with Space. The Treasure Hunter names a colour. The 30 seconds start after Juniper leaves. Find something within comfortable reach.
+2. **Offer** with Space to open the PS3 Eye. Centre one object in the square under even light. Press Space to **Capture**. The Eye stops and the frozen square appears in PICO. Press **X** to retake or **Space** to confirm before time runs out. The speed bonus uses capture time. The original clock continues during review.
+3. **Confirm** sends that exact square to the local judge. If the view is unclear, choose **Retry Eye** to reopen the camera while time remains. Watch for the Hunter's acknowledgement before setting the item down. **P** passes during the hunt, framing or review. **R** places the cast in front of you.
+4. Watch Juniper return with a model that gives way to a prepared cutout. The podium follows the reunion. Ember is you. The Hunter explains each find and shows match and speed gold. **Next hunt** cycles red, blue, green and yellow. Your totals last until you close the panel.
+
+The external Eye supplies a central 384 × 384 preview on this PC and its emulator. No photo files are written. The scripted rival receives no imagery. Its four cutouts are synthetic. The voice lines are original AI-generated performances. This playtest covers one local player and one scripted dragon. Physical headset capture, live friend imagery and hand tracking remain open.
+
+If the Eye is busy, close the other camera application, choose **Back** and then **Offer**. Closing the Windows panel ends this game session and its local judge. Reopen the launcher to restart from red.
+
+## Tiny Knight · briefing and hunt
+
+For reliable emulator input, click **Begin / Found it / Replay** in the small Windows panel or press **Space** with that panel focused. Pinch input is still unverified.
+
+Open **Hoard & Seek - Tiny Knight** in the emulator or use [Play Tiny Knight.cmd](<Play Tiny Knight.cmd>) for the Windows controls. This is a separate rehearsal. The Collector and a scripted Juniper are in the simulated living room. Wait for both dragons, then pinch or press Space. Watch the book when the Collector describes the knight.
+
+When Juniper disappears, look around for something within reach that could protect the knight. You have 30 seconds. Pinch or press Space when you spot something. This ends the rehearsal without capturing anything. Do it again to replay. **R** places the dragons in front of you and **X** returns to the gathering. The Windows controls send the same actions if the emulator intercepts keys.
+
+This build uses the emulator's room view. It does not start the PC camera bridge, judge a find, connect to friends or award gold. See the [Appraisal playtest](../GAME_DESIGN.md#appraisal-playtest) for the later steps.
+
+## The Hoard Festival
 
 In the PICO OS 6 Unity game, Ember and Juniper hunt for something red, a tiny knight's shield, something blue and a fairy's wand. F, the Treasure Hunter, judges colour. D, the Collector, cares about shape. The two Elders share a table, a clock and a sense of humour.
 
@@ -67,6 +92,10 @@ The Unity project root is this folder. Open the **Appraisal** scene in Unity 600
 The [machine paths](../GAME_DESIGN.md#local-environment) identify the working build copy, SDKs and saved device. Keep this repository in sync with that build copy. The launcher uses the existing tools, the SpaceProgramCupToss_631 AVD on emulator-5554 and the PSCam4Win device name. It prefers the verified SSD copy of PICO 6.3.1 for cold starts and reuses a running instance. To revert, close the emulator and run `$env:HOARD_USE_ORIGINAL_SDK='1'` in PowerShell before launching from that shell. Both copies share the same device data. Only start one at a time. The Festival launcher installs HoardFestival.apk if `com.hoardseek.appraisal` is absent or older than version code 4. The solo launcher installs its own fallback only when the package is missing. Replace manually to test a new build with the same code.
 
 Build in PowerShell from the game project with the editor closed. The build regenerates the Appraisal scene from the sample XR rig and [HoardBuild.cs](Assets/Editor/HoardBuild.cs). Make permanent changes in source.
+
+For Tiny Knight use the same commands below with `HoardBuild.Briefing` as the entry point, `HoardBriefing.apk` as the output name and a distinct log. That method generates the Briefing scene from the same rig, builds only that scene as `com.hoardseek.briefing` and restores the Festival identity. [ShieldBriefing.cs](Assets/ShieldBriefing.cs) controls the performance and [ErrandCard.cs](Assets/ErrandCard.cs) handles the spatial prompt. Regenerate the extra props separately with `python -B Art/knight.py`.
+
+For the complete visit, use `HoardBuild.Colours`, `HoardColours.apk` and a distinct log. It builds [Colours.unity](Assets/Scenes/Colours.unity) as `com.hoardseek.colours` and restores Festival settings. [ColourRound](Assets/ColourRound.cs) owns the clock and payout. [ColourVisit](Assets/ColourVisit.cs) stages the gathering, inspection, reunion and podium. [ColourLink](Assets/ColourLink.cs) exchanges fixed-size messages with [the local controller](Host/colours.py) on guest loopback port 38493. Run `python -B Tests/colour_transport.py` for offline tests. With the Appraisal panel closed and this APK installed, `python -B Tests/colour_device.py` runs two synthetic rounds on the emulator using the local judge.
 
 ```powershell
 $game = (Get-Location).Path
