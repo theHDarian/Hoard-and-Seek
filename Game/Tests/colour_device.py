@@ -17,6 +17,7 @@ class TestVisit(c.Colours):
     def __init__(self, folder=None):
         super().__init__()
         self.folder = folder
+        self.run_id = time.time_ns()
         self.pictures = []
         self.expected = None
         self.verified = False
@@ -33,7 +34,8 @@ class TestVisit(c.Colours):
             if get_avd() != AVD or self.package + "/" not in adb("shell", "dumpsys", "input").partition(
                     "FocusedWindows:")[2].partition("FocusRequests:")[0]:
                 return
-            path = self.folder / ("podium-" + name + ".png")
+            # The PICO CLI declines to overwrite earlier captures.
+            path = self.folder / f"podium-{self.run_id}-{name}.png"
             result = pico("capture", "screenshot", "--device", "emulator-5554", "--out", str(path))
             if result["tool_status"] != "SUCCESS":
                 print("No screenshot for", name, flush=True)
