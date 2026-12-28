@@ -1,19 +1,25 @@
 # Hoard & Seek
 
-## Appraisal · a complete colour hunt
+## Appraisal · colour and shape hunts
 
 Run [Play Appraisal.cmd](<Play Appraisal.cmd>) on the development PC. Leave its small Windows panel open. It starts the PICO emulator if necessary, checks for the separate Appraisal APK and warms up [local Qwen](Vision.md). Opening the APK directly leaves it waiting for the launcher. Use the panel buttons or give the panel keyboard focus. No tracked hand is required.
 
-1. **Begin** the gathering with Space. The Treasure Hunter names a colour. The 30 seconds start after Juniper leaves. Find something within comfortable reach.
+1. **Red and round** is selected when the panel opens. Press **Space** to begin, or pick any of the 14 requests under **Next hunt**. The Treasure Hunter names a colour, a shape or both. The 30 seconds start after Juniper leaves. Find something within comfortable reach.
 2. **Offer** with Space to open the PS3 Eye. Centre one object in the square under even light. Press Space to **Capture**. The Eye stops and the frozen square appears in PICO. Press **X** to retake or **Space** to confirm before time runs out. The speed bonus uses capture time. The original clock continues during review.
 3. Leave **Show my cutout on the podium** checked to display the actual find beside Ember. Keep the object centred with a little space around its edges. **Confirm** sends the reviewed square to the local judge and, if enabled, the cutout model. If the judge needs another view, choose **Retry Eye** while time remains. Watch for the Hunter's acknowledgement before setting the item down. **P** passes during the hunt, framing or review. **R** places the cast in front of you.
-4. Watch Juniper return with a model that gives way to a prepared cutout. The podium follows the reunion. Ember is you. The Hunter explains each find and shows match and speed gold. **Next hunt** cycles red, blue, green and yellow. Your totals last until you close the panel.
+4. Watch Juniper return with a model that gives way to a prepared cutout. The podium follows the reunion. Ember is you. The Hunter explains each find and shows match and speed gold. **Auto** cycles red, blue, green, yellow, round, rectangular, then each colour paired with round and rectangular. A manual choice lasts one hunt. Auto continues from that choice and your totals last until you close the panel.
+
+**Combined hunts.** The Elder scores colour and shape independently for each dragon. A strong match earns 40, a partial match earns 20 and a miss earns 0 for each attribute. The single speed bonus is worth up to 20 when either earns credit. The panel keeps your two marks visible at totals. Single requests still pay up to 80 for one attribute.
+
+Try the same red bottle cap on **Red and round**, then **Red and rectangular**, then **Blue and round**. Check whether the points follow the attribute that matched. Both checks use the same reviewed square. If either needs a clearer view, retry the whole offering on the original clock.
+
+For shapes, show the whole outer edge against a contrasting background. Try a cap face-on, then a book or square coaster. A ring can count as round. Squares count as rectangles. An oval or a box with very rounded corners can earn partial credit. A circle printed on a card still leaves a rectangular outline. See the [proposed shape rules](../GAME_DESIGN.md#outline-boundaries).
 
 The external Eye supplies a central 384 × 384 preview on this PC and its emulator. No photo files are written. SlimSAM runs locally in parallel with the judge. Ember's gold-edged cutout lasts through the totals and clears on the next hunt. A disabled, missing, rejected or late mask leaves the colour token and scoring intact. Fingers, background and clear surfaces can still confuse the mask. A cutout is not a privacy filter.
 
 The scripted rival receives no imagery. Its four cutouts are synthetic. The voice lines are original AI-generated performances. This playtest covers one local player and one scripted dragon. Physical headset capture, live friend imagery and hand tracking remain open.
 
-If the Eye is busy, close the other camera application, choose **Back** and then **Offer**. Closing the Windows panel ends this game session and its local judge. Reopen the launcher to restart from red.
+If the Eye is busy, close the other camera application, choose **Back** and then **Offer**. Closing the Windows panel ends this game session and its local judge. Reopen the launcher for a fresh session.
 
 ## Tiny Knight · briefing and hunt
 
@@ -97,9 +103,9 @@ Build in PowerShell from the game project with the editor closed. The build rege
 
 For Tiny Knight use the same commands below with `HoardBuild.Briefing` as the entry point, `HoardBriefing.apk` as the output name and a distinct log. That method generates the Briefing scene from the same rig, builds only that scene as `com.hoardseek.briefing` and restores the Festival identity. [ShieldBriefing.cs](Assets/ShieldBriefing.cs) controls the performance and [ErrandCard.cs](Assets/ErrandCard.cs) handles the spatial prompt. Regenerate the extra props separately with `python -B Art/knight.py`.
 
-For the complete visit, use `HoardBuild.Colours`, `HoardColours7.apk` and a distinct log. It builds [Colours.unity](Assets/Scenes/Colours.unity) as `com.hoardseek.colours` and restores Festival settings. [ColourRound](Assets/ColourRound.cs) owns the clock and payout. [ColourVisit](Assets/ColourVisit.cs) stages the gathering, inspection, reunion and podium. [ColourLink](Assets/ColourLink.cs) exchanges fixed-size GOLD2 messages with [the local controller](Host/colours.py) on guest loopback port 38493. The 0.6.1 launcher requires version code 7 and uses the [Shield Lab environment](../GAME_DESIGN.md#local-environment) if installed.
+For the complete visit, use `HoardBuild.Colours`, `HoardColours9.apk` and a distinct log. It builds [Colours.unity](Assets/Scenes/Colours.unity) as `com.hoardseek.colours` and restores Festival settings. [ColourRound](Assets/ColourRound.cs) owns the clock and payout. [ColourVisit](Assets/ColourVisit.cs) stages the gathering, inspection, reunion and podium. [ColourLink](Assets/ColourLink.cs) exchanges GOLD4 messages with [the local controller](Host/colours.py) on guest loopback port 38493. The 0.8.0 launcher requires version code 9 and uses the [Shield Lab environment](../GAME_DESIGN.md#local-environment) if installed.
 
-Run `python -B Tests/colour_transport.py` for offline transport checks. Use the Shield Lab Python for `Tests/colour_cutouts.py`, `Tests/loupe.py` and `Tests/colour_device.py`. The last test requires the Appraisal panel closed and the updated APK installed. It runs two synthetic rounds on the emulator using the local judge, testing both an actual mask and explicit opt-out.
+Run `python -B Tests/colour_transport.py` for offline transport and outline scoring checks. Use the Shield Lab Python for `Tests/colour_cutouts.py`, `Tests/loupe.py` and `Tests/shape_trials.py`. With the panel closed and the updated APK installed, run `Tests/colour_device.py` for red and blue, then `Tests/colour_device.py --shapes` for round and rectangular. Run `Tests/colour_device.py --pairs` for all eight generated combinations followed by four emulator hunts covering both matches, either one alone and neither. These tests use generated inputs, local inference and both cutout settings.
 
 ```powershell
 $game = (Get-Location).Path

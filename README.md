@@ -8,11 +8,12 @@ Two young dragons have 30 seconds to impress an Elder. Find something red, show 
 
 | Mode | Start here | What you need |
 |---|---|---|
+| Appraisal playtest | [Play Appraisal](<Game/Play Appraisal.cmd>) and choose a colour, shape or pair. [Controls](Game/README.md#appraisal--colour-and-shape-hunts) | Configured Windows PC, PICO emulator, PS3 Eye and local Qwen. Juniper is scripted. |
 | Standalone practice | Launch the Android app directly and choose **Play festival**. Juniper takes the other seat. | PICO XR build. No camera input to the judge, model or server. |
 | PICO and a browser | Run [Play PICO Duel](<Game/Play PICO Duel.cmd>), **Open browser seat**, **Join**, then **Ready up** on both sides. | [Configured Windows development PC](Game/Room/README.md#pico-emulator-and-browser), PICO OS 6 emulator and local Qwen. Generated samples are the default. |
 | Two browser tabs | [Run the room](Game/Room/README.md#two-browser-tabs) and select **Start a festival**, **Open second seat**, **Join**. | .NET 10 and a browser. Sample treasures work without the model. |
 
-In the PC-assisted game, hold a safe item within reach and check the private square. Only **Offer it** submits the crop for local judgement. The other dragon sees a small 3D charm, an approved label and the ruling. Practice players can choose modelled treasures directly. The game does not reconstruct a 3D copy of your object.
+In Appraisal, **Offer** opens the Eye and **Confirm** submits the reviewed square for local judgement. Your cutout can appear on Ember's podium. In PICO Duel, **Offer it** submits the crop and the other dragon sees a small 3D charm, an approved label and the ruling. Practice players can choose modelled treasures directly. The game does not reconstruct a 3D copy of your object.
 
 ## Build and verify
 
