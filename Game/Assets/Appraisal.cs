@@ -10,6 +10,7 @@ namespace Hoard
     {
         public readonly int Match, Speed;
         public int Gold => Match + Speed;
+        public static byte Attribute(Grade grade) => (byte)(20 * (int)grade);
         public Score(double seconds, params Grade[] grades)
         {
             if (seconds < 0 || seconds > Round.Limit || double.IsNaN(seconds) || grades.Length == 0)

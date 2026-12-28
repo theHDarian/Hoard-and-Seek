@@ -57,7 +57,7 @@ def perform(d,act,t,phase):
     for name,on in (("smile",not(laugh or cross)),("laugh",laugh),("pout",cross)):
         if not on:joint(name,scale=HIDE)
     if laugh:
-        joint("jaw",(0,-.18,.125),(6+2*sin(3*u),0,0),(1,.685,1))
+        joint("jaw",scale=HIDE)
         joint("snout",scale=(1,.65,1))
     for s in SIDES:
         suffix=str(s)
@@ -90,11 +90,14 @@ def perform(d,act,t,phase):
                 # viewer's side of the snout, rotating about the grip.
                 angle=0 if gaze else 32
                 x,y,z=(-.514,2.29,1.81) if gaze else (-1.04,1.255,1.40)
-                paw=(x,y+.033*wake,z)
-                grip=sub((-1.014,1.79,.79),d.pivots["lens"])
-                move("lens",sub(paw,rotate(grip,(0,0,angle))),(0,0,angle))
+                grip=(-1.014,1.79,.79)
+                target=(x,y+.033*wake,z)
+                def on_loupe(point):
+                    return sub(target,rotate(sub(grip,point),(0,0,angle)))
+                move("lens",on_loupe(d.pivots["lens"]),(0,0,angle))
+                paw=on_loupe((-1.062,1.687,.676))
                 elbow=(-.845,1.465,.96) if gaze else (-.893,1.024,.64)
-                roll=angle-30
+                roll=angle
             else:
                 elbow=(.78,1.074,.327)
                 paw=(.704,.726,.735)

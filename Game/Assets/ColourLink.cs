@@ -68,14 +68,14 @@ namespace Hoard
                 client=await listener.AcceptTcpClientAsync();
                 client.NoDelay=true;
                 using var stream=client.GetStream();
-                byte[] hello=System.Text.Encoding.ASCII.GetBytes("GOLD2 "+tag+"\n");
+                byte[] hello=System.Text.Encoding.ASCII.GetBytes("GOLD4 "+tag+"\n");
                 await stream.WriteAsync(hello,0,hello.Length);
-                byte[] h=new byte[9], reply=new byte[15];
+                byte[] h=new byte[10], reply=new byte[19];
                 while(listener!=null)
                 {
                     await Read(stream,h);
                     double stamp=Now-(h[3]+256*h[4])*.001;
-                    if(h[2]>2)throw new InvalidDataException();
+                    if(h[2]>2 || h[5]==0 && h[9]!=0)throw new InvalidDataException();
                     // A portrait is an optional, separate message. Never delay
                     // the clock or a judgement waiting for segmentation.
                     if(h[2]==2)
@@ -105,14 +105,14 @@ namespace Hoard
                     Online=true;
                     var prior=round.Phase;
                     if(h[5]!=0 && (round.Request&65535)==h[7]+256*h[8])
-                        round.Observe(round.Request,(ColourResult)h[5],Tones[h[6]<Tones.Length?h[6]:0],Now);
+                        round.Observe(round.Request,(ColourResult)h[5],Tones[h[6]<Tones.Length?h[6]:0],Now,(ColourResult)h[9]);
                     if(h[0]==4)recenter();
                     else if(h[0]!=0 && h[1]==(int)prior && prior==round.Phase)
                         round.Act(h[0],Now,pixels,frame);
                     bool submit=prior==Visit.Review && round.Phase==Visit.Inspect;
                     if(submit)Buffer.BlockCopy(pixels,0,scratch,0,pixels.Length);
                     Expire();
-                    reply[0]=(byte)round.Phase; reply[1]=(byte)round.Colour;
+                    reply[0]=(byte)round.Phase; reply[1]=(byte)round.Prompt;
                     reply[2]=(byte)Math.Ceiling(round.Left(Now));
                     reply[3]=(byte)round.Request; reply[4]=(byte)(round.Request>>8);
                     reply[5]=(byte)(submit?1:0);
@@ -124,6 +124,12 @@ namespace Hoard
                     reply[12]=reveal?(byte)round.Outcome:(byte)0;
                     reply[13]=(byte)(round.Notice!=null?1:0);
                     reply[14]=(byte)(find.HasOffering?1:0);
+                    // Result-only attribute points for the panel. Never leak the other seat during play.
+                    bool pair=reveal && round.Paired;
+                    reply[15]=pair && round.Submitted?Score.Attribute(round.MyColour):(byte)0;
+                    reply[16]=pair && round.Submitted?Score.Attribute(round.MyShape):(byte)0;
+                    reply[17]=pair?Score.Attribute(round.FriendColour):(byte)0;
+                    reply[18]=pair?Score.Attribute(round.FriendShape):(byte)0;
                     await stream.WriteAsync(reply,0,reply.Length);
                     if(submit)
                     {

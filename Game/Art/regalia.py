@@ -122,15 +122,20 @@ def treasures():
     d=Model("ring")
     circle(d,0,.526,0,.429,.091,GOLD)
     yield d
-    for name in ("disc","paddle"):
-        d=Model(name)
-        y=.528 if name=="disc" else .817
-        if name=="paddle":d.sweep([(0,.01,0,.097),(0,.62,0,.069)],GOLD)
-        r=.443 if name=="disc" else .39
-        d.oval((0,y,0),(r,r,.093),AQUA,n=21,m=13,extra=101)
-        circle(d,0,y,0,r,.047,GOLD)
-        d.oval((-.126,y+.119,.092),(.058,.118,.019),WHITE,(0,0,-31),8,7,extra=241)
+    for suffix,colour in (("",AQUA),("red",RED),("blue",BLUE),("green","37CA65"),("yellow","FFE442")):
+        d=Model("tablet"+suffix)
+        d.oval((0,.51,0),(.52,.364,.074),GOLD,n=24,m=14,power_y=.13,power_x=.14)
+        d.oval((0,.51,.047),(.46,.305,.062),colour,n=24,m=14,power_y=.13,power_x=.14,extra=101)
         yield d
+        for name in (("disc",) if suffix else ("disc","paddle")):
+            d=Model(name+suffix)
+            y=.528 if name=="disc" else .817
+            if name=="paddle":d.sweep([(0,.01,0,.097),(0,.62,0,.069)],GOLD)
+            r=.443 if name=="disc" else .39
+            d.oval((0,y,0),(r,r,.093),colour,n=21,m=13,extra=101)
+            circle(d,0,y,0,r,.047,GOLD)
+            d.oval((-.126,y+.119,.092),(.058,.118,.019),WHITE,(0,0,-31),8,7,extra=241)
+            yield d
 
 
 def props():

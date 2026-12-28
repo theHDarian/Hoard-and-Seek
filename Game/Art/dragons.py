@@ -98,11 +98,18 @@ class Dragon(Model):
                 size=r*(1.21 if self.old else 1)
                 length=sqrt(sum(v*v for v in sub(q,p)))
                 # A canonical downward rest segment. Only its length stretches.
-                self.loft([(p[1]-dy,p[2],size*r,size*r,p[0]) for dy,r in
-                           [(length+.146,.01),(length+.092,.82),(length,.98),
-                            (length*.35,1.055),(0,.94),(-.101,.63),(-.136,.008)]],
+                end=[(length+.146,.01),(length+.092,.82),(length,.98)]
+                if self.f and s==-1 and label=="lower":
+                    # A full rounded cap would stretch through the knuckles
+                    # as the forearm reaches towards the viewer.
+                    end=[(length+.018,.01),(length-.018,.58),(length-.086,.91)]
+                profile=end+[(length*.35,1.055),(0,.94),(-.101,.63),(-.136,.008)]
+                self.loft([(p[1]-dy,p[2],size*r,size*r,p[0]) for dy,r in profile],
                           lambda u,t,pt:blend(self.shade,self.skin,.55+.45*sin(t*pi)),n=12,steps=2)
             self.joint("paw"+str(s),"chest",d)
+            if self.f and s==-1:
+                # The gripping paw is sculpted on the loupe below.
+                continue
             self.oval(d,(.245,.193,.218),self.skin,n=13,m=8)
             for k in (-1,0,1):
                 x,y,z=d[0]+k*.123,d[1]+.034,d[2]+.136-abs(k)*.03
@@ -253,7 +260,14 @@ class Dragon(Model):
                     a,b,c=p(.5+x*.302,t*.41*sqrt(max(0,1-x*x)))
                     return a,b,c+.022
                 self.surface(12,5,tongue,lambda u,t,v:blend("D54B54","FF8B79",t),loop=False)
-                self.sweep([(*p(i/16,0),.031+.042*sin(pi*i/16)) for i in range(17)],muzzle,n=9,steps=2)
+                # Roll the lip into the chin, following the same curve as
+                # the mouth lining. The closed jaw folds away during laughs.
+                def chin(u,t):
+                    x,y,z=p(u,0)
+                    a=pi*t
+                    w=sin(pi*u)
+                    return x*(1-.14*t*t),y+.025-(.044+.064*w)*sin(a)+.19*t**3,z+.048*cos(a)-.43*t*t
+                self.surface(22,12,chin,muzzle,flip=True,loop=False)
             self.sweep([(.615*x,top(x),z(x)+.004,.018 if not sad else .021)
                        for x in [i/10 for i in range(-10,11)]],CLOVE if not laugh else INK,n=6,steps=1)
             for s in SIDES:
@@ -343,7 +357,21 @@ class Dragon(Model):
             for r,k,col in ((.111,0,GOLD),(.082,.026,LEMON),(.057,.043,GOLD)):
                 self.oval((x+.024,y-.118,z+k),(r,r,.026),col,n=12,m=8,extra=151)
         self.joint("lens","chest",(-.944,1.76,.737))
-        self.sweep([(-1.022,1.468,.716,.082),(-.85,2.033,.793,.062)],CLOVE,n=10)
+        # Hand, wood and brass share one rigid transform even mid-lift.
+        # Local y runs up the handle. Wood ends at the two edges of the fist.
+        def grip(x,y,z):
+            return (-.924+x+.304*y,1.79+y,.76+z+.136*y)
+        for a,b in ((-.425,-.255),(.046,.243)):
+            self.sweep([(*grip(0,a,0),.066),(*grip(0,b,0),.066)],CLOVE,n=10)
+        for y in (-.425,.19):
+            self.oval(grip(0,y,0),(.088,.052,.087),GOLD,(7,0,-17),12,8,extra=145)
+        self.oval(grip(-.118,-.103,-.046),(.17,.203,.17),self.skin,(7,0,-17),14,9)
+        self.oval(grip(.065,-.047,-.076),(.088,.125,.091),self.skin,(0,0,32),11,8)
+        for y in (-.225,-.103,.019):
+            self.sweep([(*grip(-.194,y,-.003),.056),(*grip(-.157,y,.091),.085),
+                        (*grip(-.066,y,.144),.079),(*grip(.042,y,.111),.064)],self.skin,n=10)
+            self.sweep([(*grip(-.028,y,.142),.047),(*grip(.047,y,.149),.061),
+                        (*grip(.133,y-.021,.048),.003)],CREAM,n=9)
         for r,w,col,dz in ((.329,.055,GOLD,0),(.272,.021,"793833",0),(.32,.019,LEMON,.064)):
             self.sweep([(-.785+r*cos(t*TAU/28),2.292+r*sin(t*TAU/28),.806+dz,w)
                        for t in range(29)],col,n=9,steps=1,extra=155)

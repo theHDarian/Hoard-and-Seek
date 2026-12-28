@@ -8,6 +8,8 @@ namespace Hoard
     {
         readonly Transform eye;
         readonly RectTransform sheet,words,hunt,button;
+        RectTransform ledger;
+        Text seat,colourMark,shapeMark,remark,award;
         readonly Texture2D paper;
         readonly Sprite tile;
         readonly Font face;
@@ -114,17 +116,47 @@ namespace Hoard
         }
         public void Line(string name,string line,string cue=null)
         {
+            if(ledger)ledger.gameObject.SetActive(false);
             hunt.gameObject.SetActive(false);
             words.gameObject.SetActive(true);
             button.gameObject.SetActive(cue!=null);
             speaker.text=name;message.text=line;
             if(cue!=null)action.text=cue;
         }
+        public void PairVerdict(string name,string colour,Grade tone,string shape,Grade outline,string reason,Score score)
+        {
+            if(!ledger)
+            {
+                ledger=Rect(sheet,"Two treasures to weigh",0,29,1010,244);
+                Frame(ledger,1010,244);
+                seat=Type(ledger,"Dragon",0,79,560,50,38,sea);
+                foreach(int s in new[]{-1,1})
+                {
+                    Panel(ledger,s*304,79,214,3,brass,false);
+                    Diamond(ledger,s*180,79,10,gold);
+                }
+                Panel(ledger,0,16,3,57,brass,false);
+                colourMark=Type(ledger,"Colour",-243,16,451,66,52,cream);
+                shapeMark=Type(ledger,"Outline",243,16,451,66,52,cream);
+                remark=Type(ledger,"Verdict",0,-50,930,56,39,sea);
+                Panel(ledger,0,-124,615,78,brass);
+                Panel(ledger,0,-119,615,77,gold);
+                award=Type(ledger,"Award",0,-119,590,62,40,deep);
+            }
+            words.gameObject.SetActive(false);
+            hunt.gameObject.SetActive(false);
+            ledger.gameObject.SetActive(true);
+            seat.text=name;
+            colourMark.text=$"{colour}   {Score.Attribute(tone)}/40";
+            shapeMark.text=$"{shape}   {Score.Attribute(outline)}/40";
+            remark.text=reason;
+            award.text=$"{score.Match} match + {score.Speed} speed = {score.Gold}";
+        }
         public void Invite()=>Line("Hoard & Seek","Ready, young dragons?","Pinch or press Space");
         public void Say(string line)=>Line("The Collector",line,null);
         public void Colour(string name,string details)
         {
-            request.text="Find something "+name;
+            request.text=name.Contains(" and ")?name:name=="rectangular"?"Find a rectangle":"Find something "+name;
             hint.text=details;
         }
         public void Lens(Texture feed,bool visible,bool fresh=false,string note=null)
@@ -149,6 +181,7 @@ namespace Hoard
             "Replay  ·  Pinch or Space");
         public void Request(float seconds,float journey,float dt)
         {
+            if(ledger)ledger.gameObject.SetActive(false);
             hunt.gameObject.SetActive(true);
             words.gameObject.SetActive(false);
             int value=Mathf.CeilToInt(seconds);

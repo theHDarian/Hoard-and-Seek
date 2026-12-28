@@ -5,11 +5,20 @@ namespace Hoard
     public sealed class ColourVisit : Gathering
     {
         const string Hunter="The Treasure Hunter";
-        static readonly string[] Names={"red","blue","green","yellow"};
+        static readonly string[] Names={"red","blue","green","yellow","round","rectangular"};
         static readonly string[] Objects={"apple","mug","book","crown"};
-        static readonly string[] Greetings={"My hoard needs a splash of colour!","Ah, a new hunt!","This time...","Let's try sunshine!"};
-        static readonly string[] Tales={"Red, even with a bite missing!","Blue as the sky, stars and all!","Green beyond that golden fern!","A yellow crown fit for a dragon!"};
-        readonly AudioClip[] lines=new AudioClip[7];
+        static readonly string[] Greetings={"My hoard needs a splash of colour!","Ah, a new hunt!","This time...","Let's try sunshine!",
+            "Dragons!","Four corners, please!",
+            "Dragons!","Four corners, please!","A new hunt!","Let's see...",
+            "Oh, I know!","This time...","Bright as the sun!","One more treasure!"};
+        static readonly string[] Tales={"Red, even with a bite missing!","Blue as the sky, stars and all!","Green beyond that golden fern!","A yellow crown fit for a dragon!",
+            "Almost round. Who took a bite?","Four fine corners on that book!"};
+        static readonly string[] PairTales={
+            "Lovely red, but who took a bite?","Four fine corners. A green cover!",
+            "Blue indeed! Only the rim is round.","Blue, but the handle sticks out.",
+            "A green book with four corners!","Green and four fine corners!",
+            "Bright yellow, with pointy peaks!","Yellow, but look at those peaks!"};
+        readonly AudioClip[] lines=new AudioClip[ColourRound.PromptCount+3];
         readonly ColourRound game=new ColourRound();
         readonly float[] levels=new float[256];
         ColourLink link;
@@ -19,8 +28,13 @@ namespace Hoard
         float arrival,t,volume;
         bool ding,called;
         int focus=-1;
-        string Target=>Names[game.Colour];
-        string Item=>Objects[game.Colour];
+        string Hue=>Names[game.ColourIndex];
+        string Outline=>Names[game.ShapeIndex];
+        string Target=>game.Paired?Hue+" and "+Outline:Names[game.Prompt];
+        string Item=>Objects[game.PropIndex];
+        bool RoundFind=>game.ShapeIndex==ColourRound.RoundPrompt;
+        bool Shape=>game.Prompt>=ColourRound.RoundPrompt;
+        float RevealTime=>game.Prompt==0?3.6f:1.72f;
         Visit Phase=>game.Phase;
 
         void Start()
@@ -46,7 +60,8 @@ namespace Hoard
             {
                 case Visit.Brief:
                     find.ClearOffering();
-                    Place(); Speak(game.Colour); break;
+                    // Clips 4–6 are the original shared inspection and award cues.
+                    Place(); Speak(Shape?game.Prompt+3:game.Prompt); break;
                 case Visit.Depart: flutter.PlayOneShot(wings,.7f); break;
                 case Visit.Frame:
                     find.ClearOffering();
@@ -123,29 +138,34 @@ namespace Hoard
             }
             if(briefing)
             {
-                float at=t-(game.Colour==0?3.6f:1.72f);
+                float at=t-RevealTime;
                 float pop=Ease(at/.4f)*(1-Ease((t-(float)game.BriefLength+.54f)/.5f));
                 if(pop>0)
                 {
                     if(!ding){magic.PlayOneShot(twinkle,.28f);ding=true;}
                     var pos=transform.InverseTransformPoint(lens.TransformPoint(.159f,.532f,-.069f));
                     var p=Vector3.Lerp(pos,new Vector3(.012f,1.19f,-.46f),pop);
-                    cast.Prop("seal"+Target,p.x,p.y-pop*.19f,-p.z+.15f,.39f*pop,12*Mathf.Sin(at*3));
+                    string icon=Shape?(RoundFind?"disc":"tablet"):"seal"+Target;
+                    if(game.Paired)icon+=Hue;
+                    cast.Prop(icon,p.x,p.y-pop*.19f,-p.z+.15f,.39f*pop,12*Mathf.Sin(at*3));
                     Stars(p.x,p.y,-p.z+.21f,pop,.26f);
                 }
             }
             if(showing)Return();
             bool fresh=review || link.Fresh;
             card.Lens(link.Feed,frame || review,fresh,review?"Confirm this view?":
-                game.Notice??(fresh?"Centre your treasure":"Waiting for the PS3 Eye"));
+                game.Notice??(fresh?(Shape?"Show the whole outline":"Centre your treasure"):"Waiting for the PS3 Eye"));
             switch(Phase)
             {
                 case Visit.Gather:
-                    card.Line("Hoard & Seek   ·   Appraisal","Ready, young dragons?","Begin   ·   Space"); break;
+                    card.Line("Hoard & Seek","Ready, young dragons?","Begin   ·   Space"); break;
                 case Visit.Brief:
-                    card.Line(Hunter,t<(game.Colour==0?3.6f:1.72f)?Greetings[game.Colour]:"Bring me something "+Target+"!");break;
+                    card.Line(Hunter,t<RevealTime?Greetings[game.Prompt]:
+                        game.Paired?"Find something "+Target+"!":
+                        Shape && t>3.82f?(RoundFind?"Show me its whole outline!":"Squares count too!"):
+                        "Bring me something "+Target+"!");break;
                 case Visit.Depart: case Visit.Hunt: case Visit.Frame: case Visit.Review:
-                    card.Colour(Target,review?"Confirm   ·   X to retake":frame?"Capture   ·   X to go back":"Space to offer   ·   P to pass");
+                    card.Colour(game.Paired?Title(Target):Target,review?"Confirm   ·   X to retake":frame?"Capture   ·   X to go back":"Space to offer   ·   P to pass");
                     card.Request(Phase==Visit.Depart?30:(float)game.Left(now),Phase==Visit.Depart?Ease(t/1.57f):1,dt);
                     break;
                 case Visit.Inspect: card.Line(Hunter,"Let me take a closer look...");break;
@@ -153,7 +173,7 @@ namespace Hoard
                     string line=game.Submitted?"Sealed! You can put it down.":game.Outcome switch{
                         ColourResult.Pass=>"You passed this hunt.",
                         ColourResult.Error=>"My lens failed. No verdict.",
-                        ColourResult.Unclear=>"Too blurry to judge in time.",
+                        ColourResult.Unclear=>"No clear view in time.",
                         _=>"Time’s up! Put your find down."};
                     card.Line(Hunter,line,game.FriendReady(now)?"Juniper is ready":"Juniper is hunting");break;
                 case Visit.Reunion:
@@ -207,12 +227,33 @@ namespace Hoard
             float swap=find.Available?Ease((lift-.14f)/.43f):0;
             float size=(.262f+.23f*lift)*(1-swap)*fade;
             cast.Prop(Item,p.x,p.y-size*.47f,-p.z,size,-21+lift*26);
-            find.Show(game.Colour,p,.56f*swap*fade,4*Mathf.Sin(2*life));
+            find.Show(game.PropIndex,p,.56f*swap*fade,4*Mathf.Sin(2*life));
             Stars(p.x,p.y,-p.z+.04f,lift*fade,.331f);
         }
 
+        static string Title(string text)=>char.ToUpperInvariant(text[0])+text.Substring(1);
+        string PairReason()
+        {
+            string colour=game.MyColour switch {
+                Grade.Strong=>"Mostly "+Hue+".",
+                Grade.Partial=>"A patch of "+Hue+".",
+                _=>"Too little "+Hue+"."
+            };
+            string shape=game.MyShape switch {
+                Grade.Strong=>RoundFind?"A fine circle!":"Four square corners!",
+                Grade.Partial=>RoundFind?"Almost round!":"Nearly a rectangle!",
+                _=>RoundFind?"No circle here.":"No rectangle here."
+            };
+            return colour+" "+shape;
+        }
         string Verdict()
         {
+            if(Shape && game.Submitted)return game.Outcome switch
+            {
+                ColourResult.Strong=>RoundFind?"A circle all the way round!":"Four square corners. Splendid!",
+                ColourResult.Partial=>RoundFind?"Almost a circle!":"Almost a rectangle!",
+                _=>RoundFind?"That outline isn't round.":"No rectangle this time."
+            };
             return game.Outcome switch
             {
                 ColourResult.Strong=>"Mostly "+Target+". A perfect match!",
@@ -229,9 +270,9 @@ namespace Hoard
             bool done=Phase==Visit.Result;
             float progress=done?1:Ease(t/.84f);
             float at=t-.85f;
-            int who=done || at<0?-1:at<ColourRound.VerdictTime?0:1;
+            int who=done || at<0?-1:at<game.VerdictTime?0:1;
             if(who<0 && !done)find.Show(0,Vector3.zero,0,0);
-            float beat=who<0?0:at-who*(float)ColourRound.VerdictTime;
+            float beat=who<0?0:at-who*(float)game.VerdictTime;
             Score points=who==0?game.Mine:game.Friend;
             if(who!=focus)
             {
@@ -256,7 +297,7 @@ namespace Hoard
                 bool active=who==i;
                 var score=i==0?game.Mine:game.Friend;
                 string name=i==0?"ember":"juniper";
-                string pose=active && beat>.49f?score.Match==80?"joy":score.Match==40?"proud":
+                string pose=active && beat>.49f?score.Match==80?"joy":score.Match>0?"proud":
                     game.Submitted?"sulk":"idle":done || who>i?score.Gold>0?"proud":"idle":"hope";
                 cast.Prop(i==0?"rose":"laurel",x,y,0,.276f*progress);
                 cast.Play(name,pose,active?Mathf.Max(0,beat-.49f):life+i*.71f,
@@ -265,7 +306,7 @@ namespace Hoard
                 {
                     // Let the real silhouette float between Ember and the Elder,
                     // then settle at the inner edge of Ember's velvet podium.
-                    float lift=active?Ease(beat/.54f)*(1-Ease((beat-3.55f)/.62f)):0;
+                    float lift=active?Ease(beat/.54f)*(1-Ease((beat-(float)game.VerdictTime+.65f)/.62f)):0;
                     float size=Mathf.Lerp(.324f,.476f,lift);
                     var pos=new Vector3(-.664f+.18f*lift,y+.206f+.326f*lift,-.39f);
                     pos.y+=.014f*Mathf.Sin(3*life);
@@ -290,7 +331,11 @@ namespace Hoard
             }
             if(done)card.Line("Hoard totals   ·   Gold",$"You  {game.Bank}      Juniper  {game.OtherBank}","Next hunt   ·   Space");
             else if(who<0)card.Line(Hunter,"Time to weigh your treasures!");
-            else card.Line(who==0?"Ember   ·   You":"Juniper",who==0?Verdict():Tales[game.Colour],
+            else if(game.Paired && (who==1 || game.Submitted))
+                card.PairVerdict(who==0?"Ember   ·   You":"Juniper",Title(Hue),who==0?game.MyColour:game.FriendColour,
+                    Title(Outline),who==0?game.MyShape:game.FriendShape,
+                    who==0?PairReason():PairTales[game.Prompt-ColourRound.PairStart],points);
+            else card.Line(who==0?"Ember   ·   You":"Juniper",who==0?Verdict():Tales[game.Prompt],
                  $"{points.Match} match + {points.Speed} speed = {points.Gold}");
         }
         void OnApplicationPause(bool pause){if(!pause)SeeThrough();}
