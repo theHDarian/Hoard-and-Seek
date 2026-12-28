@@ -1,6 +1,6 @@
 """Pose the cast. Author hands and elbows in chest space to keep props attached."""
 from math import sin, cos, pi, sqrt, exp
-from sculpt import sub, mul, dot, unit, clamp, aim, ZERO, ONE, TAU
+from sculpt import sub, mul, dot, unit, clamp, aim, rotate, ZERO, ONE, TAU
 from dragons import SIDES
 
 HIDE=(.001,)*3
@@ -86,13 +86,15 @@ def perform(d,act,t,phase):
             roll=-s*9
         elif d.f:
             if s==-1:
-                amount=1 if gaze else 0
-                # Slide the loupe up to the eye. The handle follows the paw.
-                x,y,z=-1.014+amount*.45,1.79+amount*.23+.042*wake, .79+amount*.34
-                joint("lens",(x+1.014,y-1.79,z-.79))
-                elbow=(-.931,1.26,.594)
-                paw=(x,y,z)
-                roll=-30
+                # Swing the rim outside the whiskers at rest. Lift it on the
+                # viewer's side of the snout, rotating about the grip.
+                angle=0 if gaze else 32
+                x,y,z=(-.514,2.29,1.81) if gaze else (-1.04,1.255,1.40)
+                paw=(x,y+.033*wake,z)
+                grip=sub((-1.014,1.79,.79),d.pivots["lens"])
+                move("lens",sub(paw,rotate(grip,(0,0,angle))),(0,0,angle))
+                elbow=(-.845,1.465,.96) if gaze else (-.893,1.024,.64)
+                roll=angle-30
             else:
                 elbow=(.78,1.074,.327)
                 paw=(.704,.726,.735)
