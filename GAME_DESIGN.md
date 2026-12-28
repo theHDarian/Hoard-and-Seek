@@ -11,7 +11,7 @@ You are a young dragon. Somewhere in your home is the perfect treasure for an ab
 | Phase | **Appraisal refinement.** The creator played the [complete colour round](<Game/Play Appraisal.cmd>) with test objects and found it worked well. Preserve the gathering, floating hunt reminder, inspection, reunion and podium flow. |
 | Target | Friends playing remotely in their own homes. Each player sees the dragon council in mixed reality. |
 | Main uncertainty | Does it feel like presenting a real find to the Elder and seeing a friend show off theirs before scoring? [PS3 Eye trials](#ps3-eye-cutout-study) exposed edge and transparency problems. Cutout improvements are deferred. Native capture and play across homes remain unverified. |
-| Next experiment | Show the player's own find beside Ember using the [tested cutout model](#ps3-eye-cutout-study). Fix F's loupe intersecting the moustache, including at rest. |
+| Next experiment | [Play the revised podium](#appraisal-playtest) with a real opaque object, then a challenging edge grip. Can you recognize your own find and a distinctive detail? Check the loupe at rest and while it lifts. |
 | First playable | F judges one colour per 30-second hunt. Review or retake the crop, earn match and speed gold, then replay. PC controls work without a tracked grip. |
 | Evidence so far | [Local judge results](#local-judge-results) distinguish generated controls and live PS3 Eye trials. [M1 results](#m1-results) cover the bridge and SSD. [V01 results](#v01-results) record native capture failures. |
 
@@ -24,7 +24,7 @@ You are a young dragon. Somewhere in your home is the perfect treasure for an ab
 | Rounds or dialogue | [Council](#council), [Round flow](#round-flow) | T03, T04 |
 | Vision or scoring | [Judging contract](#judging-contract) | T02–T06 |
 | Remote play | [Remote sessions](#remote-sessions) | T05–T07 |
-| Characters or animation | [Art direction](#art-direction) | T08 |
+| Characters or animation | [Art direction](#art-direction) | T08, T15 |
 | Planning | [Delivery order](#delivery-order), [Decision log](#decision-log) | Exit criteria for the active milestone |
 
 **Status key** — **Agreed** records the creator's direction. **Proposed** supplies a concrete starting point for testing. **Open** identifies a choice that still needs evidence or a design decision. **Observed** records a result with a named environment. All implementation details and numbers below are proposed unless explicitly marked otherwise.
@@ -252,6 +252,8 @@ The potato, raised eyebrow and magnified eye give each Elder a distinct reaction
 
 **Polish backlog · Tiny Knight emulator close-up.** The creator saw clipping at the Collector's lower lip and beard during the opening. The [speaking motion](Game/Assets/ShieldBriefing.cs) offsets the jaw separately from the [laughing mouth and beard](Game/Art/dragons.py). Check their alignment through the approval pose from the front and below, including on F before reusing the motion. The two cream shapes under D's paws are blank pages. Try a visible centre fold, darker parchment and ink marks so the book reads as open. Neither issue blocks Appraisal.
 
+**Hunter · Appraisal 0.6.1.** Rotate the loupe about the grip, lower it beside the face at rest and raise it in front of the muzzle for inspection. The elbow and paw move with the handle. [Pose checks](Game/Tests/loupe.py) sample moustache vertices against the rim, trim and handle across idle, inspection, approval, puzzled poses and transitions. This estimated clearance in model coordinates cannot establish the view from every angle.
+
 ## V01 Camera probe
 
 **Question.** Can the application acquire usable live physical-object pixels through the native camera API in the emulator? A hand skeleton, visible passthrough or an advertised extension alone cannot answer this.
@@ -271,6 +273,7 @@ The potato, raised eyebrow and magnified eye give each Elder a distinct reaction
 | `D:\SpaceProgram\Builds\HoardFestival.apk` and `D:\SpaceProgram\Evidence\festival-build.log` | M4 ARM64 0.4.0 (4), installed and launched on emulator-5554. [Verification](Game/M4_VERIFY.md) |
 | `D:\SpaceProgram\Builds\HoardBriefing.apk` and `D:\SpaceProgram\Evidence\briefing-1.log` | Tiny Knight ARM64 0.5.0 (5), separate package `com.hoardseek.briefing`. Emulator captures in the same evidence folder use the `knight-` prefix. |
 | `D:\SpaceProgram\Builds\HoardColours.apk` and `D:\SpaceProgram\Evidence\colours-2.log` | Appraisal ARM64 0.6.0 (6), separate package `com.hoardseek.colours`. The `visit-` images in the evidence folder cover startup and synthetic play only. |
+| `D:\SpaceProgram\Builds\HoardColours7.apk` and `D:\SpaceProgram\Evidence\colours-4.log` | Appraisal ARM64 0.6.1 (7). Use the matching GOLD2 controller and Shield Lab Python. The `podium-` views are synthetic. |
 | `D:\SpaceProgram\Evidence\festival-android-*.png` | Synthetic standalone PICO views including entry, review and shield reveal. No camera captures. |
 | `D:\SpaceProgram\Models\HoardVision` and `D:\SpaceProgram\Tools\HoardVision\b13723` | GGUF models, image encoders and llama.cpp Vulkan binaries outside Git |
 | `D:\SpaceProgram\Evidence\hoard-second-look.json` | First-view counts, times and aggregate Combined grade transitions. Earlier summaries in this folder use `hoard-vision-summary.json`, `hoard-qwen-prompts.json` and `hoard-qwen-layouts.json`. |
@@ -459,13 +462,17 @@ If time is tight, preserve a reliable end-to-end round and the remote reveal bef
 1. F raises the loupe and shows a colour seal. Juniper scampers away. The familiar spatial reminder shows the request, 30-second clock and **Offer** action. A pass is available.
 2. **Offer** calls F into view and starts the PS3 Eye. Capture stops the camera. Review and confirm before the deadline. Only the confirmed square reaches the local judge. The capture time sets speed gold. Choose **Retry Eye** after an unclear view on the original clock. F seals a clear offering, even a miss, tells the player when to put it down and shows who is still looking.
 3. After both finish, Juniper returns in first person carrying a model, then lifts it to reveal a gold-edged [synthetic cutout](Game/Assets/Resources/Finds.png). The player gets a moment to recognize the find before any grades or gold. The friend's matching item and search time are scripted for each colour.
-4. Both dragons appear on the podium. Ember represents the player. F explains the visible colours. Show match and speed separately, pay once and cycle red, blue, green and yellow. A pass earns zero. A failed check gets a distinct explanation. The player's token represents the judged colour. No real player photo is shared or displayed at the podium.
+4. Both dragons appear on the podium. Ember represents the player. F explains the visible colours. Show match and speed separately, pay once and cycle red, blue, green and yellow. A pass earns zero. A failed check gets a distinct explanation. A local cutout of the player's find floats beside Ember during the verdict and settles on the podium for totals.
 
 **Observed · Windows, Unity 6000.6.12f1, PICO 6.3.1 emulator, local Qwen, 2026-12-27.** The [installed test](Game/Tests/colour_device.py) rejected a dark frame, retook blue during the red hunt and sent byte-identical reviewed squares to the judge for red and blue. The first payout was 96 to 94, the next 99 to 93. Both cumulative totals stayed at 195 and 187 after the second payout. Emulator images showed the camera preview and frozen review with generated squares, a carried apple, the starry mug cutout, both verdicts and totals. Unity reported a missing Play Core AssetPackManager at startup and completed both rounds. The creator granted the emulator hand permission manually. The session uses the Windows panel. No pinch operation was established.
 
 **Separate checks.** 62 game and seat checks, 6 existing transport tests, 5 Appraisal transport tests and 9 duel relay tests passed. Windows listed the PS3 Eye. The automated playtest never opened it.
 
 **Creator playtest · Appraisal 0.6.0, PICO emulator and PS3 Eye.** The creator tried several objects and reported that the round works well. They want the actual offering on Ember's podium in place of the colour token. The Hunter's loupe visibly intersects his moustache even at rest. No object-level grades or timings were reported. Real friend imagery and physical headset input remain unverified.
+
+**Local cutout · 0.6.1.** The Windows panel defaults to **Show my cutout on the podium**. The [same SlimSAM implementation](Game/Host/cutouts.py) as Shield Lab runs on the confirmed square, independently of Qwen. Use the top mask at the centre point. Reject empty, off-centre, very small, very large or edge-touching masks. Zero the colour data outside the silhouette. Show the local colour token instead if disabled, missing, rejected or late. Clear the image on another attempt, replay or disconnect. No player photo is sent to a friend. This does not solve occlusion or transparency.
+
+**Automated checks · 0.6.1.** A generated red cap retained its cream ring and upright yellow mark on Ember's podium. Replay cleared it. With the option off, the next blue find showed a colour token. Both reviewed squares reached the local judge intact. The [device test](Game/Tests/colour_device.py) used a PICO 6.3.1 emulator and synthetic images. [Model tests](Game/Tests/colour_cutouts.py) separately checked hidden pixels, orientation and fallback. A live retest with the PS3 Eye is still needed.
 
 **Decision after play.** If the player instinctively returns to the briefing spot or misses Offer, compare a stationary Elder. Ask what Juniper brought and why each dragon earned its gold. Repeat with a missing cutout to check the illustrated fallback. Confirm the loop with a second colour before adding shape or pattern criteria. The external Eye cannot establish where the Elder appears relative to a real hand in a headset or how friends react across homes.
 
@@ -498,6 +505,8 @@ See [M1 results](#m1-results) for automated coverage. T01, real camera errors, d
 | T11 | Reunite before scoring | With approved imagery, each viewer can name the friend's find and a distinctive detail before the verdict. At the podium each recognizes their own dragon and what earned gold. |
 | T12 | Decline imagery or reject a missing, clipped or background-revealing cutout | No unapproved image reaches a peer. The illustrated reveal proceeds with the same accepted time and grade. Use synthetic failures for repeatable tests. |
 | T13 | Play two Appraisal colours in sequence | The player can explain the visible match and speed awards. Each award lands once. The second hunt starts with the new request, a fresh clock and no lingering offering or verdict. |
+| T14 | Confirm an object with a distinctive mark, then disable the local cutout for another round | The first find appears upright at Ember's verdict and totals. Replay clears it. The second round falls back to the judged colour token. Scoring is independent of mask availability. |
+| T15 | Look at the Hunter's loupe while idle, raising it, inspecting and reacting | The handle stays in the paw and the moustache never pokes through the metal rim. Check the default view and a close side angle. |
 
 ## Decision log
 

@@ -32,7 +32,7 @@ namespace Hoard
             lens=cast.Joint("hunter","lens");
             find=new FindCutout(transform);
             for(int i=0;i<lines.Length;i++)lines[i]=Resources.Load<AudioClip>("Hunter"+i);
-            link=new ColourLink(game,Place);
+            link=new ColourLink(game,Place,find);
         }
         void Speak(int i)
         {
@@ -45,14 +45,17 @@ namespace Hoard
             switch(Phase)
             {
                 case Visit.Brief:
+                    find.ClearOffering();
                     Place(); Speak(game.Colour); break;
                 case Visit.Depart: flutter.PlayOneShot(wings,.7f); break;
                 case Visit.Frame:
+                    find.ClearOffering();
                     if(last==Visit.Hunt){Place();arrival=life;flutter.PlayOneShot(wings,.33f);}
                     if(last==Visit.Inspect)voice.Stop();
                     break;
                 case Visit.Inspect: Place(); Speak(4); break;
                 case Visit.Wait:
+                    if(!game.Submitted)find.ClearOffering();
                     Place(); magic.PlayOneShot(twinkle,.28f); break;
                 case Visit.Reunion:
                     Place(); flutter.PlayOneShot(wings,.7f); break;
@@ -81,7 +84,7 @@ namespace Hoard
             bool podium=Phase==Visit.Podium || Phase==Visit.Result;
             elderShadow.enabled=!podium;
             friendShadow.enabled=false;
-            if(Phase!=Visit.Reunion)find.Show(0,Vector3.zero,0,0);
+            if(Phase!=Visit.Reunion && !podium)find.Show(0,Vector3.zero,0,0);
             if(podium)Podium();
             else Room(now,dt);
             cast.End();
@@ -227,6 +230,7 @@ namespace Hoard
             float progress=done?1:Ease(t/.84f);
             float at=t-.85f;
             int who=done || at<0?-1:at<ColourRound.VerdictTime?0:1;
+            if(who<0 && !done)find.Show(0,Vector3.zero,0,0);
             float beat=who<0?0:at-who*(float)ColourRound.VerdictTime;
             Score points=who==0?game.Mine:game.Friend;
             if(who!=focus)
@@ -257,7 +261,17 @@ namespace Hoard
                 cast.Prop(i==0?"rose":"laurel",x,y,0,.276f*progress);
                 cast.Play(name,pose,active?Mathf.Max(0,beat-.49f):life+i*.71f,
                     i==0?x:Mathf.Lerp(FriendX,x,progress),y,0,i==0?.256f*progress:Mathf.Lerp(.356f,.256f,progress),-s*21,active);
-                if((active || done || who>i) && (i==1 || game.Submitted))
+                if(i==0 && game.Submitted && find.HasOffering && (done || who>=0))
+                {
+                    // Let the real silhouette float between Ember and the Elder,
+                    // then settle at the inner edge of Ember's velvet podium.
+                    float lift=active?Ease(beat/.54f)*(1-Ease((beat-3.55f)/.62f)):0;
+                    float size=Mathf.Lerp(.324f,.476f,lift);
+                    var pos=new Vector3(-.664f+.18f*lift,y+.206f+.326f*lift,-.39f);
+                    pos.y+=.014f*Mathf.Sin(3*life);
+                    find.ShowOffering(pos,size*(done || !active?1:Ease(beat/.23f)),3*Mathf.Sin(2*life));
+                }
+                else if((active || done || who>i) && (i==1 || game.Submitted))
                     cast.Prop(i==0?"seal"+game.Seen:Item,x-s*.268f,y+.026f+(active?.054f:0),.292f,
                         active?.263f:.18f,-s*16+9*Mathf.Sin(2*life));
                 int bank=i==0?game.Bank:game.OtherBank;

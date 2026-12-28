@@ -84,9 +84,9 @@ public static class HoardBuild
         {
             PlayerSettings.productName=colours?"Hoard & Seek - Appraisal":"Hoard & Seek - Tiny Knight";
             PlayerSettings.SetApplicationIdentifier(target,colours?"com.hoardseek.colours":"com.hoardseek.briefing");
-            PlayerSettings.bundleVersion=colours?"0.6.0":"0.5.0";
-            PlayerSettings.Android.bundleVersionCode=colours?6:5;
-            Package(path,colours?"HoardColours":"HoardBriefing");
+            PlayerSettings.bundleVersion=colours?"0.6.1":"0.5.0";
+            PlayerSettings.Android.bundleVersionCode=colours?7:5;
+            Package(path,colours?"HoardColours7":"HoardBriefing");
         }
         finally
         {

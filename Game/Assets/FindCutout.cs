@@ -2,7 +2,8 @@ using UnityEngine;
 
 namespace Hoard
 {
-    // Each rectangle is a prepared find for the scripted dragon. No camera input.
+    // The four prepared atlas entries belong to Juniper. Ember's local entry
+    // lives for one round, never modifies the atlas and has no file backing.
     public sealed class FindCutout : System.IDisposable
     {
         readonly Transform root;
@@ -10,6 +11,9 @@ namespace Hoard
         readonly SpriteRenderer[] trim=new SpriteRenderer[12];
         readonly Sprite[] images=new Sprite[4], masks=new Sprite[4];
         readonly Texture2D gold;
+        Texture2D local,edgeTexture;
+        Sprite offering,edgeSprite;
+        public bool HasOffering=>offering!=null;
 
         public FindCutout(Transform parent)
         {
@@ -48,18 +52,60 @@ namespace Hoard
             }
         }
         public bool Available=>picture!=null;
-        public void Show(int index,Vector3 position,float scale,float tilt)
+        public void SetOffering(byte[] rgba)
         {
-            bool visible=Available && scale>.005f;
+            ClearOffering();
+            if(!Available || rgba.Length!=Pigment.Side*Pigment.Side*4)return;
+            Texture2D Make()
+            {
+                var tex=new Texture2D(Pigment.Side,Pigment.Side,TextureFormat.RGBA32,false);
+                tex.wrapMode=TextureWrapMode.Clamp;
+                tex.LoadRawTextureData(rgba);
+                tex.Apply(false,true);
+                return tex;
+            }
+            Sprite Cut(Texture2D tex)=>Sprite.Create(tex,new Rect(0,0,tex.width,tex.height),
+                Vector2.one*.5f,tex.width,0,SpriteMeshType.FullRect);
+            local=Make();
+            offering=Cut(local);
+            for(int i=0;i<rgba.Length;i+=4)
+            {
+                rgba[i]=255; rgba[i+1]=201; rgba[i+2]=76;
+            }
+            edgeTexture=Make();
+            edgeSprite=Cut(edgeTexture);
+        }
+        public void ClearOffering()
+        {
+            if(!offering)return;
+            if(picture && picture.sprite==offering)
+            {
+                root.gameObject.SetActive(false);
+                picture.sprite=null;
+                foreach(var layer in trim)layer.sprite=null;
+            }
+            Object.Destroy(offering); Object.Destroy(edgeSprite);
+            Object.Destroy(local); Object.Destroy(edgeTexture);
+            offering=edgeSprite=null; local=edgeTexture=null;
+        }
+        public void ShowOffering(Vector3 position,float scale,float tilt)
+            =>Draw(offering,edgeSprite,position,scale,tilt);
+        public void Show(int index,Vector3 position,float scale,float tilt)
+            =>Draw(images[index],masks[index],position,scale,tilt);
+        void Draw(Sprite detail,Sprite edge,Vector3 position,float scale,float tilt)
+        {
+            bool visible=Available && detail && scale>.005f;
+            if(root.gameObject.activeSelf==visible && !visible)return;
             root.gameObject.SetActive(visible);
             if(!visible)return;
-            picture.sprite=images[index];
-            foreach(var layer in trim)layer.sprite=masks[index];
+            picture.sprite=detail;
+            foreach(var layer in trim)layer.sprite=edge;
             root.SetLocalPositionAndRotation(position,Quaternion.Euler(-10,0,tilt));
             root.localScale=scale*Vector3.one;
         }
         public void Dispose()
         {
+            ClearOffering();
             if(root)Object.Destroy(root.gameObject);
             foreach(var image in images)if(image)Object.Destroy(image);
             foreach(var mask in masks)if(mask)Object.Destroy(mask);

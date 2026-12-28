@@ -10,7 +10,7 @@ import colours as c
 
 
 def status(phase, request=0, submit=0):
-    return bytes([phase, 0, 26, request, 0, submit] + [0] * 8)
+    return bytes([phase, 0, 26, request, 0, submit] + [0] * 9)
 
 
 class Protocol(unittest.TestCase):
@@ -66,6 +66,33 @@ class Protocol(unittest.TestCase):
         with patch.object(game.judge, "evaluate", side_effect=TimeoutError()):
             game.inspect(50, 1, bytes(c.SIZE))
         self.assertEqual(game.results.get_nowait(), (5, 0, 50))
+
+    def test_cutout_does_not_supersede_grade_or_mix_requests(self):
+        game = c.Colours()
+        rgba = bytes((102, 87, 13, 255)) * (384**2)
+        game.status = status(c.INSPECT, 8)
+        with patch.object(socket, "socket") as sock:
+            sock.recv.return_value = status(c.INSPECT, 8)
+            game.portraits.put((8, rgba))
+            game.exchange(sock, observation=(3, 1, 8))
+            sock.sendall.assert_called_with(bytes([0, c.INSPECT, 0, 0, 0, 3, 1, 8, 0]))
+            game.exchange(sock)
+            sock.sendall.assert_called_with(bytes([0, c.INSPECT, 2, 0, 0, 0, 0, 8, 0])+rgba)
+            game.portraits.put((7, rgba))
+            game.exchange(sock)
+            self.assertEqual(len(sock.sendall.call_args.args[0]), 9)
+            game.status = status(c.PODIUM, 8)
+            game.portraits.put((8, rgba))
+            game.exchange(sock)
+            self.assertEqual(len(sock.sendall.call_args.args[0]), 9)
+
+    def test_cutout_error_keeps_token(self):
+        game = c.Colours()
+        with patch.object(game, "cutter") as model:
+            model.podium.side_effect = RuntimeError()
+            game.cut(4, bytes(c.SIZE))
+        self.assertTrue(game.portraits.empty())
+        self.assertTrue(game.results.empty())
 
     def test_unclear_requires_explicit_retry(self):
         game = c.Colours()

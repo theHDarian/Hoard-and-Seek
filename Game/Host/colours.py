@@ -14,11 +14,11 @@ PHASES = ("Appraisal", "The Treasure Hunter", "Get ready", "Hunt", "PS3 Eye", "C
 TONES = ("other", "red", "blue", "green", "yellow", "white", "grey", "black", "brown",
          "orange", "pink", "purple", "beige", "teal", "clear")
 GRADES = {"absent": 1, "partial": 2, "strong": 3, "retry": 4}
-APK = BASE / "Builds/HoardColours.apk"
+APK = BASE / "Builds/HoardColours7.apk"
 
 
 class Colours(Play):
-    protocol = "GOLD1"
+    protocol = "GOLD2"
     package = "com.hoardseek.colours"
     guest_port = 38493
 
@@ -29,6 +29,27 @@ class Colours(Play):
         self.worker = None
         self.frozen = None
         self.retry = False
+        self.cutter = None
+        self.portraits = queue.Queue(maxsize=1)
+        self.mask_worker = None
+        self.show_find = True
+
+    def load_cutouts(self):
+        try:
+            from cutouts import Segmenter
+            self.cutter = Segmenter()
+        except Exception:
+            # The existing colour token works without the optional lab runtime.
+            self.cutter = None
+
+    def cut(self, request, crop):
+        try:
+            rgba = self.cutter.podium(crop)
+            if rgba and not self.stop.is_set():
+                self.portraits.put_nowait((request, rgba))
+        except Exception:
+            # A broken silhouette must never change a verdict or leak a frame.
+            return
 
     def inspect(self, request, index, crop):
         # Return only a finite grade and hue. Never log the generated noun or the image.
@@ -45,9 +66,18 @@ class Colours(Play):
         age, payload = frame or (0, b"")
         if frame and (phase != FRAME or len(payload) != SIZE or not 0 <= age <= 450):
             raise ValueError("Unexpected camera frame")
-        header = struct.pack("<BBB H BB H", cmd, phase, int(bool(payload)), age, *observation)
+        kind = int(bool(payload))
+        if not observation[0] and not frame:
+            try:
+                key, rgba = self.portraits.get_nowait()
+                if (phase in (INSPECT, WAIT, REUNION) and key == self.status[3]+256*self.status[4]
+                        and len(rgba) == 384*384*4):
+                    kind, payload, observation = 2, rgba, (0, 0, key)
+            except queue.Empty:
+                pass
+        header = struct.pack("<BBB H BB H", cmd, phase, kind, age, *observation)
         sock.sendall(header + payload)
-        state = read_all(sock, 14)
+        state = read_all(sock, 15)
         if state[0] >= len(PHASES) or state[1] >= len(COLOURS):
             raise ValueError("Unexpected game state")
         if phase == FRAME and state[0] == REVIEW:
@@ -64,6 +94,9 @@ class Colours(Play):
             else:
                 self.worker = threading.Thread(target=self.inspect, args=(request, state[1], crop), daemon=True)
                 self.worker.start()
+                if self.show_find and self.cutter and not (self.mask_worker and self.mask_worker.is_alive()):
+                    self.mask_worker = threading.Thread(target=self.cut, args=(request, crop), daemon=True)
+                    self.mask_worker.start()
         self.status = state
         return state
 
@@ -105,10 +138,11 @@ class Colours(Play):
     def start(self):
         try:
             self.info = ("Connecting to the PICO emulator...", None)
-            prepare(APK, 6, self.package)
+            prepare(APK, 7, self.package)
             if self.stop.is_set():
                 return
             self.info = ("Warming up the local colour judge...", None)
+            self.load_cutouts()
             self.judge.start(self.stop)
             # A generated square pays the first-inference cost before the timer starts.
             self.judge.evaluate(png(bytes((207, 34, 25)) * (384**2)), "RED", revised=True)
@@ -140,6 +174,13 @@ def controller(game):
     status = label("Camera off", 10, sea)
     preview = Preview(window, 192)
     note = label("", 10, "#FFF2CC", width=35, wraplength=272, height=3)
+    choice = tk.BooleanVar(window, value=game.show_find)
+    toggle = tk.Checkbutton(window, text="Show my cutout on the podium", variable=choice,
+                            command=lambda: setattr(game, "show_find", choice.get()),
+                            font=("Segoe UI", 10), bg=navy, fg=sea, selectcolor=navy,
+                            activebackground=navy, activeforeground=gold, disabledforeground="#8CAAB8",
+                            takefocus=False)
+    toggle.pack(pady=(0, 6))
     buttons = {}
     shown = None
 
@@ -205,6 +246,12 @@ def controller(game):
                 f"You   {state[10]} gold\nJuniper   {state[11]} gold" if phase == RESULT else
                 "Watch the dragons" if phase in (REUNION, PODIUM) else
                 "PS3 Eye off" if phase == GATHER else f"Find something\n{colour}"))
+        toggle.configure(state="normal" if state and game.cutter and phase not in
+                         (INSPECT, WAIT, REUNION, PODIUM) else "disabled",
+                         text="Show my cutout on the podium" if game.cutter or not state else
+                         "Colour token only · no cutout model")
+        if phase in (PODIUM, RESULT) and state[14]:
+            camera = "Camera off   ·   Local cutout"
         status.configure(text=camera)
         note.configure(text=msg or instructions[phase])
         actions = {GATHER: "Begin", HUNT: "Offer", FRAME: "Retry Eye" if game.retry else "Capture",

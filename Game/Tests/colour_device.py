@@ -1,4 +1,4 @@
-"""Installed Appraisal round via local Qwen. Generated squares only, never starts Eye."""
+"""Installed Appraisal with Qwen and SlimSAM. Use the lab runtime. No Eye access."""
 import argparse
 import pathlib
 import queue
@@ -10,6 +10,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "Host"))
 import colours as c
 from duel import gem
 from play import adb, pico, get_avd, AVD
+from colour_cutouts import cap
 
 
 class TestVisit(c.Colours):
@@ -32,7 +33,7 @@ class TestVisit(c.Colours):
             if get_avd() != AVD or self.package + "/" not in adb("shell", "dumpsys", "input").partition(
                     "FocusedWindows:")[2].partition("FocusRequests:")[0]:
                 return
-            path = self.folder / ("visit-" + name + ".png")
+            path = self.folder / ("podium-" + name + ".png")
             result = pico("capture", "screenshot", "--device", "emulator-5554", "--out", str(path))
             if result["tool_status"] != "SUCCESS":
                 print("No screenshot for", name, flush=True)
@@ -50,7 +51,7 @@ class TestVisit(c.Colours):
             prev = self.status
             s = self.exchange(sock, cmd, None if rgb is None else (0, rgb), answer)
             if not prev or prev[0] != s[0]:
-                print(c.COLOURS[s[1]], c.PHASES[s[0]], list(s[6:13]), flush=True)
+                print(c.COLOURS[s[1]], c.PHASES[s[0]], list(s[6:13]), "cutout", s[14], flush=True)
             if s[0] != c.RESULT:
                 assert s[10:13] == bytes(3), "early result"
             return s
@@ -75,7 +76,10 @@ class TestVisit(c.Colours):
         self.view("gather")
         hold(4 if self.folder else .6)
         for i in range(2):
+            self.show_find = i == 0
             assert step(1)[0] == c.BRIEF
+            hold(.26)
+            assert not step()[14], "a prior portrait survived replay"
             hold(2.2 if i == 0 else .85)
             self.view("brief" + str(i))
             until(c.HUNT)
@@ -90,7 +94,7 @@ class TestVisit(c.Colours):
                 hold(.35)
                 assert step(2)[0] == c.FRAME
             self.verified = False
-            self.expected = gem(i)
+            self.expected = cap() if not i else gem(i)
             hold(.8, self.expected)
             if i == 0:
                 self.view("live")
@@ -99,6 +103,7 @@ class TestVisit(c.Colours):
             self.view("review" + str(i))
             hold(3 if self.folder else .6)
             assert step(1)[0] == c.INSPECT
+            self.view("loupe" + str(i))
             until(c.WAIT)
             assert self.verified, "judge did not receive the reviewed square"
             until(c.REUNION)
@@ -107,7 +112,7 @@ class TestVisit(c.Colours):
             else:
                 hold(1.7)
                 self.view("detail")
-            until(c.PODIUM)
+            assert until(c.PODIUM)[14] == int(self.show_find), "incorrect local cutout state"
             hold(.35 if i == 0 else 4.35)
             self.view("award" + str(i))
             result = until(c.RESULT)
@@ -123,7 +128,7 @@ class TestVisit(c.Colours):
             assert step()[6:13] == result[6:13], "repeated payout"
         for job in self.pictures:
             job.join()
-        print("PASS: two colours, dark reject, retake, exact crops, delayed payouts, cumulative totals.", flush=True)
+        print("PASS: exact crops, cap cutout, opt-out, clearing, timed reveal and cumulative totals.", flush=True)
 
 
 if __name__ == "__main__":
@@ -132,6 +137,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     game = TestVisit(args.views)
     try:
+        game.load_cutouts()
+        assert game.cutter is not None, "Run with the Shield Lab environment"
         game.judge.start()
         game.run(TestVisit.play)
     finally:

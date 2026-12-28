@@ -6,45 +6,11 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
-import onnxruntime as ort
 from PIL import Image, ImageDraw, ImageTk
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'Game' / 'Host'))
 from play import Eye
-
-HOME = Path(sys.prefix)
-N = 384
-
-
-class Segmenter:
-    def __init__(self):
-        options = ort.SessionOptions()
-        options.intra_op_num_threads = 4
-        def model(name):
-            return ort.InferenceSession(str(HOME / (name+'.onnx')), options,
-                                        providers=['CPUExecutionProvider'])
-        self.encoder = model('vision_encoder')
-        self.decoder = model('prompt_encoder_mask_decoder')
-
-    def encode(self, image):
-        pixels = np.asarray(image.resize((1024,1024), Image.Resampling.BILINEAR),
-                            dtype=np.float32)/255
-        pixels -= (.485,.456,.406)
-        pixels /= (.229,.224,.225)
-        return self.encoder.run(None, {'pixel_values':pixels.transpose(2,0,1)[None]})
-
-    def masks(self, features, points):
-        coords = np.array([p[:2] for p in points],np.float32)*1024/N
-        scores, masks = self.decoder.run(None, {
-            'input_points':coords[None,None],
-            'input_labels':np.array([[ [p[2] for p in points] ]],np.int64),
-            'image_embeddings':features[0], 'image_positional_embeddings':features[1]})
-        out = []
-        for i in scores[0,0].argsort()[::-1]:
-            field = Image.fromarray(masks[0,0,i]).resize((N,N),Image.Resampling.BILINEAR)
-            out.append(Image.fromarray((np.asarray(field)>0).astype(np.uint8)*255))
-        return out
-
+from cutouts import N, Segmenter
 
 def backdrop(light):
     y,x = np.indices((N,N))

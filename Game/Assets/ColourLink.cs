@@ -12,6 +12,7 @@ namespace Hoard
     {
         readonly ColourRound round;
         readonly Action recenter;
+        readonly FindCutout find;
         readonly byte[] pixels=new byte[Pigment.Bytes];
         public readonly Texture2D Feed;
         public bool Online {get;private set;}
@@ -24,9 +25,9 @@ namespace Hoard
         static double Now=>Time.realtimeSinceStartupAsDouble;
         public bool Fresh=>frame>=0 && Now-frame<=Round.Fresh;
 
-        public ColourLink(ColourRound run,Action place)
+        public ColourLink(ColourRound run,Action place,FindCutout cutouts)
         {
-            round=run;recenter=place;
+            round=run;recenter=place;find=cutouts;
             Feed=new Texture2D(384,384,TextureFormat.RGB24,false){wrapMode=TextureWrapMode.Clamp};
 #if UNITY_ANDROID && !UNITY_EDITOR
             using var unity=new AndroidJavaClass("com.unity3d.player.UnityPlayer");
@@ -67,14 +68,30 @@ namespace Hoard
                 client=await listener.AcceptTcpClientAsync();
                 client.NoDelay=true;
                 using var stream=client.GetStream();
-                byte[] hello=System.Text.Encoding.ASCII.GetBytes("GOLD1 "+tag+"\n");
+                byte[] hello=System.Text.Encoding.ASCII.GetBytes("GOLD2 "+tag+"\n");
                 await stream.WriteAsync(hello,0,hello.Length);
-                byte[] h=new byte[9], reply=new byte[14];
+                byte[] h=new byte[9], reply=new byte[15];
                 while(listener!=null)
                 {
                     await Read(stream,h);
                     double stamp=Now-(h[3]+256*h[4])*.001;
-                    if(h[2]>1)throw new InvalidDataException();
+                    if(h[2]>2)throw new InvalidDataException();
+                    // A portrait is an optional, separate message. Never delay
+                    // the clock or a judgement waiting for segmentation.
+                    if(h[2]==2)
+                    {
+                        if(h[5]!=0)throw new InvalidDataException();
+                        var rgba=new byte[Pigment.Side*Pigment.Side*4];
+                        try
+                        {
+                            await Read(stream,rgba);
+                            if(listener!=null && (round.Request&65535)==h[7]+256*h[8] &&
+                               (round.Phase==Visit.Inspect ||
+                                (round.Phase==Visit.Wait || round.Phase==Visit.Reunion) && round.Submitted))
+                                find.SetOffering(rgba);
+                        }
+                        finally{Array.Clear(rgba,0,rgba.Length);}
+                    }
                     if(h[2]==1)
                     {
                         await Read(stream,scratch);
@@ -106,6 +123,7 @@ namespace Hoard
                     reply[11]=reveal?(byte)round.Friend.Gold:(byte)0;
                     reply[12]=reveal?(byte)round.Outcome:(byte)0;
                     reply[13]=(byte)(round.Notice!=null?1:0);
+                    reply[14]=(byte)(find.HasOffering?1:0);
                     await stream.WriteAsync(reply,0,reply.Length);
                     if(submit)
                     {
@@ -123,7 +141,7 @@ namespace Hoard
         }
         void Close()
         {
-            Online=false;Forget();
+            Online=false;Forget();find.ClearOffering();
             var server=listener;listener=null;
             client?.Close();server?.Stop();
         }
