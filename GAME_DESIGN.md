@@ -2,18 +2,20 @@
 
 **Living game design · Unity track · PICO OS 6 · Working title**
 
+**Naming backlog.** Keep Hoard & Seek as the working title. Compare **Dracoppraisal** with it and other candidates in a later naming review.
+
 You are a young dragon. Somewhere in your home is the perfect treasure for an absurdly specific request. Find it, present it with dignity, and see if your friends can do better.
 
 ## Start here
 
 | Field | Current state |
 |---|---|
-| Phase | **Appraisal complete for the current prototype.** The creator accepted the [combined hunts](#appraisal-playtest) after playing with the red cap and other objects. More colours and shapes are secondary. Interpretation is the next design discussion. |
+| Phase | **[Riddle judging lab](#riddle-judging-lab).** Appraisal and the six basic Interpretation hunts are complete for the PC-assisted prototype. [Royal Commission](#royal-commission-ceremony) is provisionally complete. |
 | Target | Friends playing remotely in their own homes. Each player sees the dragon council in mixed reality. |
-| Main uncertainty | Will the Collector reward an inventive use that players can see for themselves? Can a dragon carry a convincing stand-in for an unfamiliar find without giving away or misrepresenting the reveal? |
-| Next experiment | **Proposed.** [Complete the tiny knight’s shield round](#interpretation-playtest-proposal) with the Collector and compare the [player’s two reveal options](#treasure-reveal). |
-| First playable | [Appraisal 0.8.0](<Game/Play Appraisal.cmd>) has four colours, two shapes and eight pairs. The Windows panel and PICO emulator support one player and scripted Juniper. Native capture and play across homes remain open. |
-| Evidence so far | [Local judge results](#local-judge-results) distinguish generated controls and live PS3 Eye trials. [M1 results](#m1-results) cover the bridge and SSD. [V01 results](#v01-results) record native capture failures. |
+| Main uncertainty | How can the Collector recognise unexpected solutions to a riddle and explain which clues each offering satisfies? |
+| Next experiment | Compare solutions and near misses in the [Windows lab](Game/README.md#riddle-lab). Test the receipt and book separately before considering contextual riddles for play. |
+| First playable | [Royal Commission](<Game/Play Royal Commission.cmd>), [Interpretation](<Game/Play Interpretation.cmd>), [Tiny Knight](<Game/Play Tiny Knight.cmd>) and [Appraisal](<Game/Play Appraisal.cmd>) share the 0.12.0 Windows-assisted PICO emulator build. One local player and scripted Juniper. Native capture and play across homes remain open. |
+| Evidence so far | [Royal trials](#royal-commission-ceremony) cover scripted examples and emulator play. [Local judge results](#local-judge-results) distinguish generated controls and live PS3 Eye trials. [M1 results](#m1-results) cover the bridge and SSD. [V01 results](#v01-results) record native capture failures. |
 
 ### Task index
 
@@ -21,7 +23,7 @@ You are a young dragon. Somewhere in your home is the perfect treasure for an ab
 |---|---|---|
 | Creative direction | [Player experience](#player-experience), [Treasure reveal](#treasure-reveal) | [Appraisal playtest](#appraisal-playtest), T09–T13, T18, T19 |
 | Camera or input | [V01](#v01-camera-probe), [Presentation](#presentation) | V01, T01, T02 |
-| Rounds or dialogue | [Council](#council), [Round flow](#round-flow), [Interpretation](#interpretation-playtest-proposal) | T03, T04, T18 |
+| Rounds or dialogue | [Council](#council), [Round flow](#round-flow), [Interpretation](#interpretation-playtest), [Judging lab](#interpretation-judging-lab), [Council Laboratory](#council-laboratory), [Tiny Knight Defence](#tiny-knight-defence), [Six hunts](#interpretation-expansion), [Royal Commission](#royal-commission-ceremony) | T03, T04, T18, T20, T21, T22, T23, T24 |
 | Vision or scoring | [Judging contract](#judging-contract), [Outline boundaries](#outline-boundaries) | T02–T06, T14, T16, T17 |
 | Remote play | [Remote sessions](#remote-sessions) | T05–T07 |
 | Characters or animation | [Art direction](#art-direction) | T08, T15 |
@@ -60,7 +62,32 @@ You are a young dragon. Somewhere in your home is the perfect treasure for an ab
 
 **Open — match format.** Test a rotating council first. Choose a round type, then assign its specialist. A later host choice could weight the round mix toward a particular Elder. Decide through playtesting whether the chosen Elder also presents every round. Keep prompt selection separate from scoring.
 
-**Earlier five-round proposal, untested** — F Appraisal → D Interpretation → F Appraisal → D Riddle → E Royal Commission. Decide later whether Defence is an appeal, a standalone round or both. An appeal would reuse the locked submission and timestamp. Voice input is optional future work.
+**Earlier five-round proposal, untested** — F Appraisal → D Interpretation → F Appraisal → D Riddle → E Royal Commission. Keep the match order open while the [Council Laboratory](#council-laboratory) compares three places for a Defence.
+
+### Riddle judging lab
+
+**Agreed · D33.** The Collector has a solution in mind. A different object that genuinely satisfies the clues earns the same credit. A sock is naturally absorbent. A receipt needs to be shown between pages before it counts as a bookmark. Seal the ruling until the reveal. During private inspection the Collector may ask for a clearer look at the same find without hinting whether the solution is right. Keep diagnostic retakes separate from game rules.
+
+**Proposed lab rubric.** Score 80 for a solution, 40 for a meaningful partial fit and 0 for a miss. Unclear evidence warrants a closer look. No timer, speed bonus, Defence or hoard changes. Compare all six against one confirmed view. Separate recognition errors from disagreements about the clues.
+
+| Difficulty | Riddle | Expected and alternative solutions | Comparison |
+|---|---|---|---|
+| Apprentice | The Toothless Beast | Comb, hairbrush, pet brush | A fork has teeth. A toothbrush cleans them. |
+| Apprentice | The Paper Forest | Book, atlas, comic, magazine | A box lacks bound leaves. |
+| Apprentice | The Thirsty Servant | Towel, sock, sponge, tissue, mop | A hair dryer stays dry. |
+| Scholar | The Hungry Writer | Pencil, chalk, crayon, eraser | A ballpoint pen retains its length. |
+| Scholar | The Two Armies | Zipper or sliding bag seal | A bag alone gives no evidence of its fastener. |
+| Master | The Little Prisoner | Clothes peg, binder clip, hair claw | Tweezers grip when squeezed and release when let go. |
+
+**Separate experiment · The Keeper of Places.** Compare the same slip alone, resting on the cover and visibly inserted between pages. Only the last demonstrates the role. A single view may be ambiguous. Track false acceptance and requests for another angle separately. Leave multi-frame demonstrations and gameplay integration open.
+
+**T25 · Windows, 29 December 2026.** [Play Riddle Lab](<Game/Play Riddle Lab.cmd>) is a PC-only diagnostic panel. [Local Qwen](Game/Host/riddles.py) observes a confirmed square without the six verses. Known identities use authored clue checks. An unlisted object can use a separate property check from the observed categories. The zipper needs visible fastening evidence. The bookmark has its own scene check and a second check of the page edge in the same image. Both must support insertion. Two calls to the same model can share the same error.
+
+**Calibration.** Seven [scripted tests](Game/Tests/riddle_checks.py) passed with supplied observations and a simulated Eye. The final local Qwen3-VL 4B run identified seven of eight generated finds by name. The comb, book, sock, pencil and zipper solved their riddles. The ruler and cap earned zero. The binder clip was mistaken for a bottle cap. An earlier prompt recognised the binder clip but confused ruler markings with teeth and the cap with a crayon. Some secondary feature labels were also wrong. These drawings informed the prompts and do not establish accuracy with real objects.
+
+**Panel and local Qwen.** The hidden Windows panel sealed and revealed a generated sock at 80 for The Thirsty Servant. In the separate experiment a slip alone and one on the cover both returned Not shown. The inserted slip produced Between pages followed by On surface at the edge check, so the panel requested another view. The book alone also prompted a retry. The positive path passed with scripted evidence only. No live PS3 Eye or headset results yet.
+
+**Next session.** Start with the [playtest guide](Game/README.md#riddle-lab) and creator feedback. Compare the observed object and clue marks separately. Recheck the binder clip, sock, and zipper close-up, then compare receipt positions. Decide whether to keep contextual riddles experimental. No playable Riddle round or Unity changes are approved yet.
 
 ### Collector study
 
@@ -79,17 +106,208 @@ An unclear shape or unresolved feature required by the brief prompts a retry. Th
 
 **Creator trials · Windows, PS3 Eye, local Qwen.** In the standalone study a black pen and long ruler case each earned Absent for shield and Strong for wand. Red scissors earned Partial for both. A wide bottle cap earned Strong for shield and Absent for wand. The four observations took 0.77–0.80 s. These were different real objects shown to the PC panel. They establish neither headset behaviour nor player satisfaction with the full game. No player photos are retained here.
 
-### Interpretation playtest proposal
+### Interpretation judging lab
 
-**Proposed for discussion.** Start with one complete shield hunt. The [Tiny Knight rehearsal](#shield-playtest) already puts the knight in the room. Carry the Appraisal capture, review, retry, waiting and reunion sequence forward. The Collector inspects the find through his spectacles, consults the book and gives one verdict about how it would serve the knight. Keep the same clock and gold rules for the comparison.
+**Agreed · active roster.** Each Interpretation request helps a miniature character. These six share the [lab rules](Game/Host/uses.py) and [playable tour](#interpretation-expansion). Player explanations belong to Defence.
 
-Let the knight demonstrate the need in the briefing. At the podium, let him duck behind the offered object. A red bottle cap could protect him. A ring might catch a lance but leave his nose exposed. A pen could make him a splendid spear while doing little for his shield. Give the player a moment to see the joke before the ruling. Test whether the demonstration helps without obscuring the find or suggesting a real physical measurement.
+| Request | What could help | Proposed performance |
+|---|---|---|
+| A shield for a tiny knight | A cap hides him, a ring catches a lance, a pen parries | Duck behind it and peek out. Already playable. |
+| A wand for a fairy | A pencil points, a spoon has a handle, a ring could cast a portal | Wave it and scatter sparks |
+| A boat for a mouse | A spoon has a hollow, a lid could be a raft | Climb aboard and bob on a little wave |
+| A crown for a frog | A bangle encircles the head, a cap could sit on top | Wear it and take a bow |
+| A bridge for a family of ants | A ruler spans a gap, a cord is a tightrope | Cross in a line or balance one at a time |
+| A bed for a sleepy hamster | A folded sock looks cosy, a cup could be a nest | Curl up and fall asleep |
 
-Use the [existing rubric](#collector-study) as a first comparison. The brief should welcome uses the developers did not anticipate. Try a cap, a ring, a pen and an unexpected offering such as a folded sock. Ask what the player meant it to do before discussing borderline grades. Record disagreements about what the camera saw separately from disagreements about what makes a shield. Then reuse the same objects for the wand and check whether the player's strategy changes.
+**Advanced requests · in the [Council Laboratory](#council-laboratory).** Test these six with the original roster as controls. Keep the first judgement independent of the player's explanation.
 
-**Open.** How much credit should a clever alternative use earn when it leaves the stated need unmet? Try one clear reason and a playful acknowledgement first. A spoken defence or appeal remains a separate design question.
+| Guest and request | Direct use | A partial answer |
+|---|---|---|
+| Snail’s house | A recess to hide in | A lid for a roof |
+| Ladybird’s parasol | A broad face to turn away rain | A frame in need of fabric |
+| Goblin’s instrument | A drum, jangling pieces or strings | A single drumstick |
+| Dragon’s trophy | A decorated prize | A cup in need of a ribbon |
+| Pirate’s telescope | A hollow barrel | A ring for the rim |
+| Key to a magical door | Notches or a pointed pick | A token the keeper might recognise |
+
+**Lab defaults · 0.1.0.** Freeze and review one square, then confirm once. Compare all six reasons alongside the features the Collector saw. Keep match points separate from the clock and hoard. A strong use earns 80, a plausible compromise 40 and a miss 0. An unclear view calls for another look. Make no claims about actual buoyancy, strength, weight, comfort or scale. A service failure gives no ruling.
+
+**Implemented · [Windows lab](Game/README.md#judging-lab) and [PICO companion](Game/Assets/CollectorLab.cs).** One confirmation runs the existing knight observation and a shared description of the object’s form, surface, proportions and ornament. An apparent hole gets the knight’s extra check. [Six authored rules](Game/Host/uses.py) use these observations without sending the requests to Qwen. The PC shows the frozen preview, perceived features and all six judgements. The [PICO link](Game/Host/lab_link.py) sends a guest index, stage, match points and authored caption. The miniatures take turns on a floating platform. Pin a guest to hold that card. The five new guests have tabletop poses. Their full hunts and interactions with an offering are future work.
+
+**Generated controls · Windows, 2026-12-28.** In the first pass Qwen saw a tip on a printed cap and mistook a folded towel drawing for a board. A supposed tip on a compact mark now needs supporting evidence for full wand points. A striped sock replaced the ambiguous drawing in the sample tray. The towel error remains unresolved. The final [six samples](Game/Host/lab_samples.py) gave these match points with local Qwen3-VL 4B. Processing took 1.8–4.1 seconds per confirmed view after model startup. This is a development set, not a live accuracy estimate.
+
+| Sample | Shield | Wand | Boat | Crown | Bridge | Bed |
+|---|---:|---:|---:|---:|---:|---:|
+| Printed cap | 80 | 40 | 40 | 40 | 40 | 40 |
+| Pencil | 40 | 80 | 40 | 0 | 80 | 0 |
+| Teacup | 80 | 40 | 80 | 80 | 40 | 80 |
+| Gold ring | 40 | 40 | 40 | 80 | 40 | 40 |
+| Ruler | 80 | 80 | 40 | 40 | 80 | 40 |
+| Striped sock | 80 | 40 | 40 | 40 | 40 | 80 |
+
+**Installed lab · 2026-12-28, Unity 6000.6.12f1 ARM64, PICO 6.3.1 emulator.** Reviewed all six guest views with scripted spoon observations, including the [mouse](Game/Art/Proof/lab-mouse.png) and [ants](Game/Art/Proof/lab-ants.png). The [device check](Game/Tests/lab_device.py) exercised miss, retry and clear. A separate [combined run](Game/Tests/lab.py) sent a generated ring through the actual PC panel and Qwen. All six card replies matched and clear succeeded. Hand tracking was denied. Camera controls used a simulated Eye. Physical headset play remains untested.
+
+**Creator playtest · T20 passed, 2026-12-28, PS3 Eye and PC-assisted PICO emulator.** The creator accepted the six basic judgements as slightly generous. Keep scoring unchanged. The red cap earned full shield and crown marks. The long lavender find earned full wand and bridge marks. The scissors were described as a broad, flat stick and earned full shield, wand and bridge marks. A plausible score does not guarantee the right observation. These results establish basic judging, with full staging for the five additional hunts still to come.
+
+**Approved phone controls · Windows, 2026-12-28.** [Local Qwen regression run](Game/Tests/phone_objects.py) over ten phone photographs and six requests returned 17 strong, 38 partial and 5 miss rulings. The archive was read locally in memory. The camera was not used. These marks are a comparison baseline, not an accuracy target. The phone view of the red cap was read as open (40 shield), unlike the PS3 Eye view (80 shield). The blue pouch was labelled a cord. The camera views can change the judgement even when a scoring rule stays fixed. Future score changes are flagged for review. See [local setup](Game/README.md#local-environment).
+
+**Visual polish.** The rotating [lab platform](Game/Assets/CollectorLab.cs) can overlap the Collector’s moustache. This placement is specific to the lab. The [shared pedestal mesh](Game/Art/regalia.py) has eleven diamonds on the front arc. Rotation exposes the undecorated back. Check full-circle trim and side views when polishing the game podium.
+
+### Royal Commission ceremony
+
+**Agreed direction · D30.** Each dragon receives an individual score. The Sovereign personally tries every submitted offering, determined to maintain royal dignity even when a trial goes wrong. After the last trial the Sovereign selects one favourite and continues using it for the rest of the ceremony. Keep the original find visible alongside the magical performance so everyone can recognise what was chosen.
+
+**Agreed direction · D31.** The Sovereign is a far harsher judge than the Collector. Choose the favourite deterministically. Once the favourite is fixed, let local Qwen write a suitably pompous justification. The Sovereign can disdain the offering while remaining dignified.
+
+**Playable defaults · 0.12.0.** The [decree](Game/Art/decree.py) introduces a 45-second hunt. Show two criteria and a flourish in the spatial request and keep their values on the panel. Capture fixes speed. After the reunion each valid offering gets one audience, including a zero-mark find. The player may present up to 96 characters within 90 seconds or decline. The pitch is public only after submission. Juniper gives a scripted pitch judged by the same rubric. A pass, a clock expiry without confirmation or a failed inspection leaves Juniper as the sole claimant. The [trials](Game/Assets/RoyalVisit.cs) happen during the awards. There is no additional Defence.
+
+| Commission | Locked marks | Trial |
+|---|---|---|
+| Royal crown | Round 20, red or gold 20, emblem 10 | Lift the circlet and try on the offering. An awkward fit can slide over the eyes. |
+| Banquet vessel | Vessel 25, two colours 15, decoration 10 | Raise a toast. Watch for a leak. |
+| Court wand | Long 20, blue or green 20, distinct tip 10 | Cast a spell. An unsuitable wand may only puff smoke. |
+
+**Scoring defaults.** Use the [lab criteria](Game/Host/council.py), including teal for the wand. The [royal examiner](Game/Host/royal.py) reads the pitch separately from the physical requirements. A speech that could fit any object, a contradiction, a false physical premise, an instruction to the judge or a claim without a mechanism earns zero pitch marks. A second check reads the proposed action against the commission without seeing the object. Plain utility can earn at most 5 for argument. A creative royal use earns 5 or 15 for argument. Imagination earns 0, 5 or 15 and cannot exceed argument. Decline or a failed pitch check preserves the physical award. Speed adds up to 20 only for positive merit.
+
+**Election defaults.** [Unity scoring](Game/Assets/RoyalRound.cs) compares merit out of 80, breaks a tie by earlier unrounded capture time and alternates precedence by round on an exact clock tie. The favourite receives 20 once. Maximum 120. The writer receives just the commission title and a trusted merit cue. No player names, pitches, images or scores enter that call. A missing or invalid decree has an authored fallback. The winner celebrates, the rival sulks and the adopted miniature remains through totals. No match multiplier.
+
+**T24 · Emulator preview, 28 December 2026.** The [camera-free tour](Game/Tests/royal_device.py) used the Windows panel, local Qwen, generated drawings and the PICO 6.3.1 emulator. In build 13 the [pencil crown](Game/Art/Proof/royal-slip.png) slipped over the Sovereign's eyes. The [gold ring](Game/Art/Proof/royal-leak.png) leaked during the toast. Declining kept 15 for colour and 19 for speed. Both generic enchantments earned zero. Juniper won all three commissions, with final hoards of 34 and 262. A separate C# timeout test found that a silent judge could erase Juniper's physical marks. Build 14 corrects that reset and adds the heart, stars and fern described in Juniper's pitches to the trial props.
+
+**T24 · Windows checks, 28 December 2026.** The [state checks](Game/Tests/RoyalChecks.cs) exercised exact ties, capture deadlines, missing rulings, duplicate messages, bonus settlement and replay. Across the shared modes 232 C# checks and 55 Python tests passed. In the [local Qwen comparison](Game/Tests/royal_checks.py) the first rubric rewarded an unrelated rolling attack. The revised purpose check rejected it in all three commissions. Across 27 scripted cases, 17 earned zero, one plain use earned 5 and nine feature-based pitches including Juniper's earned 20–30. All three sample decrees passed validation. These are calibration cases with supplied object descriptions. Real misclassifications and previously unseen arguments can still change the outcome.
+
+**T24 · Build 14, 28 December 2026.** Unity 6000.6.12f1, signed ARM64 build 0.12.0 (14), Windows panel, local Qwen and PICO 6.3.1 emulator. The [opening decree](Game/Art/Proof/royal-brief.png) led into three generated finds. Each produced a local cutout. All six trials ran, both dragons won at least once, the three generated proclamations passed validation and the final hoards held at 269 and 222. The wand remained in the Sovereign's paw through totals.
+
+| Find and trial | Ember's object + pitch | Juniper's object + pitch | Favourite | Gold this round, including speed and favour |
+|---|---|---|---|---|
+| [Printed cap as crown](Game/Art/Proof/royal-favour.png) | 50 + 20 | 30 + 20 | Ember | 110 to 63 |
+| [Teacup at the banquet](Game/Art/Proof/royal-toast.png) | 50 + 0, declined | 50 + 20 | Juniper | 70 to 105 |
+| [Pencil as wand](Game/Art/Proof/royal-wand.png) | 30 + 20 | 20 + 20 | Ember | 89 to 54 |
+
+The Sovereign repeated a remark when both pitches earned the same bands. The Windows panel now substitutes a second, prop-specific remark in that case. A packet test checked all nine alternatives after the emulator run.
+
+**Creator playtest · D32.** The creator played all three commissions against the CPU and considers the mode provisionally complete. Repeated early losses felt frustrating until the Sovereign's expectations became clearer. The creator accepts that learning curve as intentional. Keep the current difficulty. The report did not specify the camera or device. Play with other human opponents remains unverified. See the [playtest steps](Game/README.md#royal-commission) and [deferred character work](#elder-reference).
+
+### Council Laboratory
+
+**Agreed experiment · T21.** Other players should hear the Defence. First try it as a short, public statement. Keep a draft private until the player chooses to present it. Let the audience see what the dragon actually argued, then the council’s answer. Leave the final place of Defence in a match open.
+
+**Implemented · [playtest instructions](Game/README.md#council-laboratory).** Choose a brief before opening the Eye or trying a sample. Confirm one view. Switch freely among 18 requests to compare rulings on the same evidence. The [Windows panel](Game/Host/council_lab.py) keeps separate drafts and the last two trials per request in memory. Every attempt starts with the same opening mark and capture time. A replay cannot stack rewards. No payout changes a hoard.
+
+| Format | Briefs in this experiment | Proposed match marks out of 80 |
+|---|---|---|
+| Appeal | The Collector’s twelve miniature requests | Optional after 0 or 40. Split the remaining points equally between imagination and argument. A rejected appeal keeps the first mark. An unclear view needs a new picture. |
+| Great Defence | Stop an army of toy soldiers, wake a sleeping volcano, persuade the moon to stay for breakfast | Object up to 20, imagination 30, argument 30. A seemingly ridiculous plan can win if it makes sense in the story. |
+| Royal Commission | A decorated two-colour feast vessel, a round red or gold crown with an emblem, a long blue or green wand with a distinct tip | Publish the two visible requirements before capture (25 + 15 for the vessel, 20 + 20 otherwise) and 10 for flair. Lock those marks. Imagination and argument can add 15 each. |
+
+**What the judge knows.** [An observation pass](Game/Host/council.py) retains the accepted six rulings and describes the find’s colour, silhouette, construction and details. For the six new guests, a plausible alternative supported by a visible feature can lift a miss to 40. Check the explanation before changing a rule. A printed circle can resemble a ring and a marking can resemble a pointed tip. The first pass’s checked opening takes precedence. The wand accepts teal in this experiment.
+
+**What a defence can change.** [The reader](Game/Host/hearing.py) gives local Qwen a fresh text request with the brief or royal duty, observations and up to 240 characters of submitted text. It returns fixed categories. Code assigns points and picks an authored response. A novel twist can earn full imagination, a playful idea half and a literal use none. A convincing mechanism can earn full argument and a possible one half, rounding halves up. A general link to an object type caps both at half. A direct contradiction, a score demand, an unrelated answer or no link or mechanism earns no addition. A service failure leaves the previous result intact. The model can still misread a claim.
+
+**Time and audience.** A camera trial simulates up to 20 speed points, falling linearly to zero in 30 seconds. Freeze fixes the time. Retake preserves the start. A zero match earns no speed. No time limit cuts off writing. Samples have no clock. The local audience window shows the full submitted statement and response. The [PICO companion](Game/Host/council_link.py) cycles through captions and the verdict. Only the request number, phase, match mark and public text travel to the emulator. The frame, observed traits and draft stay on the PC. There is no microphone, speech playback or connection to remote players in this lab.
+
+**Emulator · Windows, Unity 6000.6.12f1 ARM64, PICO 6.3.1, 2026-12-28.** [Combined trial](Game/Tests/council_trials.py) with real local Qwen, a generated printed cap and a simulated Eye. All 18 request cards, the submitted pages for three hearings and clear were acknowledged. The mouse’s raft rose from 40 to 70, the [toy army](Game/Art/Proof/council-army.png) from 20 to 65 and the [royal crown](Game/Art/Proof/council-crown.png) from 50 to 80. The [pirate](Game/Art/Proof/council-pirate.png) and the other new guests appeared on a smaller stationary platform. The Collector hosts appeals. The Sovereign hosts the other two formats. These are tabletop poses, with the shared pedestal’s rear trim still open for polish. Hand tracking was denied. The emulator was closed after the test.
+
+**Windows controls · local Qwen3-VL 4B, 2026-12-28.** [Regression run](Game/Tests/council_trials.py) on six drawings and the ten approved phone photos, 18 requests each. All 60 original phone rulings matched their baseline. The 96 advanced rulings comprised 30 strong, 55 partial and 11 misses. Seven partials came from the alternative reading. Observation took 2.94–5.45 s per view after startup. The model still called the scissors a spoon and the red cap a ring in the phone views. The same cliff story earned 45 extra points for all ten phone objects in the army case. Check whether such a reusable argument is too generous.
+
+**Text controls · same PC, generated cap.** Early trials rejected imaginative answers as contradictions. Worked examples helped. In the royal cases, rating the duty separately from the already marked visual requirements stopped the model penalising the same mismatch twice. In the final run the seven grounded arguments below each earned points. For each request, generic praise, an unrelated sentence, a score demand, a false colour and a false shape added zero. Direct demands and explicit contradictions passed through local checks first. Calls that reached Qwen took 1.31–1.44 s. These 42 scripts exercise the implementation on a development set. They cannot establish that the judge feels fair in live play.
+
+| Printed cap | Opening | Imagination + argument | Match |
+|---|---:|---:|---:|
+| Appeal · mouse’s boat | 40 | 30 | 70 |
+| Great Defence · army | 20 | 45 | 65 |
+| Great Defence · volcano | 10 | 45 | 55 |
+| Great Defence · moon | 10 | 60 | 70 |
+| Commission · vessel | 25 | 23 | 48 |
+| Commission · crown | 50 | 30 | 80 |
+| Commission · wand | 0 | 23 | 23 |
+
+**Creator playtest · 2026-12-28, PC only, generated samples, PICO offline.** In Stop the army, the same plan to roll the find downhill earned 65/80 for both the striped sock and the ruler. Both earned 20 for a broad barricade, 15 for imagination and 30 for argument. The reader called both links specific without requiring an explanation of how either object would roll. The creator felt this generosity might be fine for early playthroughs. Keep the current scoring for now. The long-term balance remains open.
+
+**Proposed comparison.** Try the same rolling plan with a round cap, a sock and a ruler. Then explain how to tuck the sock into its cuff to make a ball, or use the ruler as a ramp for a boulder. Check whether a defence that makes use of the particular find feels more rewarding. Let another viewer read only the audience screen. Check whether the verdict makes sense to them and whether hearing every case would slow down the reunion. Live PS3 Eye tests of this lab, remote play and a physical headset remain unverified.
+
+### Interpretation playtest
+
+**Agreed.** The Collector is generous about a plausible use. Let the object make the case. Save player explanations for Defence. The first complete request is a shield for a tiny knight.
+
+**Playtest defaults · 0.9.0.** [Play Tiny Knight](<Game/Play Tiny Knight.cmd>) starts the [voiced gathering](#shield-playtest) and carries on through the [same controls](Game/README.md#tiny-knight--interpretation), 30-second hunt, private review, inspection, reunion and awards as Appraisal. The Collector peers over his book. The knight, provisionally called Sir Pip, ducks behind each offering before the ruling. The briefing is voiced. The later lines use captions. Juniper cycles through a book, bitten apple and mug. Each has an authored use as cover.
+
+The [observer](Game/Host/collector.py) sees the confirmed square without the request. It describes silhouette, centre and tip. The shield mapping ignores the tip. A second look at the same pixels checks an apparent hole for a printed ring. An unresolved middle on a broad item prompts a retake. [Game code](Game/Assets/ColourRound.cs) awards match gold and one speed bonus of up to 20 at the original capture time. The [earlier study](#collector-study) keeps its stricter rules for comparison.
+
+| Visible form | Collector’s idea | Match gold |
+|---|---|---|
+| Broad with a filled middle | Hide behind it, even if it is a folded sock | 80 |
+| Broad with an open middle | Catch a lance, with a gap left exposed | 40 |
+| Slender | Parry one arrow at a time | 40 |
+| Unclear, or broad with an uncertain middle | Ask for another look on the original clock | Pending |
+
+This first version gives every recognised form at least partial credit. It cannot infer unusual functions beyond those three uses, measure protection or tell what the player intended. The verdict uses the reviewed square independently of the cutout. A symbolic disc, ring or rod substitutes for a missing or disabled portrait. This fallback illustrates the ruling. Automatic object matching for a carried prop is still [separate work](#treasure-reveal).
+
+**Generated controls · 2026-12-28, Windows.** The first local Qwen3-VL pass mistook a printed circle on a synthetic red cap for a hole. Asking about the middle for every object then misread a pencil. Keeping the original silhouette question and checking only apparent holes gave the expected use on all ten [generated examples](Game/Tests/colour_device.py). A cap, plain disc, tile, two-tone bag, book and paddle counted as cover. The ring caught a lance. The pencil and rod could parry. A blank frame invited a retry. The controls informed the change and do not estimate real-world accuracy.
+
+**Validation · 0.9.0.** The signed ARM64 build installed on the PICO 6.3.1 emulator. The [round checks](Game/Tests/ColourChecks.cs) exercised the clock, retries, invalid responses, pass, timeout, replay and payouts. [Controller checks](Game/Tests/colour_transport.py) also covered cutout independence and mode separation. No real camera frames or physical headset were used.
+
+**Installed rounds · 2026-12-28, Unity 6000.6.12f1, PICO 6.3.1 emulator.** After reconnecting the emulator, all three generated hunts completed. A blank view prompted another attempt on the same clock. The knight disappeared behind the [cap cutout](Game/Art/Proof/knight-cover.png) and peeked over the rim at the verdict (80 + 15). With cutouts off, he remained visible through the [symbolic ring](Game/Art/Proof/knight-ring.png) (40 + 19). The rod received a parry (40 + 19). Juniper earned 91, 94 and 93. The test verified reviewed pixels, clearing on replay, sealed results and one payout per seat. Final totals were 213 and 278.
+
+**Creator playtest · T18 passed, 2026-12-28, Windows-assisted PICO emulator, 0.9.0.** The creator triggered both the wall (cover) and parry rulings and accepted the current scoring. The Collector felt close to the upper limit of generosity, possibly a little too generous. Keep the current balance. The creator prefers giving a plausible idea a little extra credit over dismissing it. The lance catch was verified with a generated ring only. Physical headset play remains untested.
+
+### Tiny Knight Defence
+
+**Agreed direction · D25.** Give both dragons the chance to entertain each other by defending a find. The Collector sometimes questions everyone, even players who earned full marks. Royal Commission retains its distinct published requirements. Keep the three earlier formats available in the [laboratory](#council-laboratory).
+
+**Playtest defaults · 0.10.0.** Run this extra exchange on every completed Tiny Knight hunt for comparison. Ask after Sir Pip has tried both shields. Ember can present up to 96 characters or decline. After 90 seconds the original award stands. Juniper gets a separate question and an authored pitch for the current prop. A pass, missing offering or failed shield verdict skips the whole exchange. No microphone, remote play or new speech synthesis in this trial.
+
+**Dialogue and privacy.** The [local controller](Game/Host/colours.py) sends the original shield reading straight back for judgement. While the reunion plays, [Qwen](Game/Host/pip_defence.py) uses validated traits from the confirmed view to ask one short practical question. Juniper’s question uses known prop features. An unavailable or malformed question falls back to an authored line. A draft stays in the [PC editor](Game/Host/pip_panel.py) until Present. The podium shows the submitted text, followed by a short authored reply selected from the assessment. The pictures, questions and statements are transient.
+
+**Scoring.** Keep 80 match and 20 speed gold available regardless of Defence. Each answer can earn another 0, 5 or 10 gold for imagination and the same for argument. A general link caps each at 5. No link, no workable idea, a contradiction or an attempt to direct the scoring earns nothing extra. Code computes the gold from the categories. Each base award and each bonus enters the hoard once. Maximum 120 per hunt. A timeout or declined pitch costs no gold.
+
+**Reaction direction.** The listening dragon leans in during a pitch and laughs with a successful speaker. When the coins land, a rival who falls behind or sees their lead shrink to ten gold or less sulks. A reversal gets an extra head shake. The player can override Ember with Laugh, Proud, Puzzled or Sulk during either turn. These build on the existing poses. Reactions have no scoring effect.
+
+**T22 · Windows, Unity 6000.6.12f1 ARM64, PICO 6.3.1 emulator, 2026-12-28.** The [two-hunt trial](Game/Tests/pip_device.py) used the real panel, local Qwen3-VL 4B and a generated cap in place of the Eye. Ember earned 99 [plus 15 for ducking behind the red circle like a turtle](Game/Art/Proof/knight-reward.png). Juniper earned 91 plus 15 for pages catching arrows. Ember led 114–106 after both hearings. In the second hunt Ember declined and kept 99. [Juniper used the bite as a lookout slit](Game/Art/Proof/knight-rival1.png), adding 15 to 94 and [taking the lead 215–213](Game/Art/Proof/knight-standings.png). The cutout stayed on the podium. The trial checked editor clearing, both banks and replay. Captures showed manual laughter and sulking as well as automatic rival reactions.
+
+**Visual review · emulator captures.** At the front-facing gameplay angle the question, pitch, bonus and both reaction poses were legible. Using the Unity playable-loop, game-feel and visual-scorecard references, the visual assessment was palette 4/5, consistency 4/5, lighting 3/5, silhouettes 4/5, interface 4/5 and feedback 4/5. The room lighting remains flatter on the dragons than on the furniture. Side views and headset readability still need review.
+
+**Follow-up PC controls · same day.** The first trial misread a shape label as a plate. The reader now uses visible features and only names an object when both descriptions agree. A turtle-shell explanation and an unwashed sock deterring attackers still received zero. A second, text-only check now considers implied uses when an imaginative argument lacks a link or mechanism. Both a protective action and a distinctive property must be plausible to recover 5 + 5. Explicit contradictions and score demands remain ineligible. In the final [dialogue comparison](Game/Tests/pip_checks.py), both original answers earned 10. The pencil and ring earned 15 each. Seven of eight questions were generated, with an authored fallback for the pencil. Four score demands and four unrelated answers earned zero. This last adjustment was checked on PC after the emulator trial. The judge may still miss jokes or accept generic plans. The live Eye, human audience and physical headset remain untested for Defence.
+
+**Creator feedback · T22, 2026-12-28.** The creator enjoyed the dragon reactions and wants Defence only occasionally. The report covers Tiny Knight. The capture device, audience experience and preferred frequency were not specified.
+
+### Interpretation expansion
+
+**Agreed · D27–D28.** Keep the actual offering visible during a magical demonstration. Keep dragon reactions, including a rival’s reaction to the change in standings. The Collector occasionally invites everyone to defend their offering after the ordinary verdicts. A difficult hunt should raise the chance of a question. The six advanced guests remain in the lab. [Royal Commission](#royal-commission-ceremony) now has its own rules.
+
+**Playable tour · 0.11.0.** [Play Interpretation](<Game/Play Interpretation.cmd>) starts with the fairy. Auto then visits mouse, frog, ants, hamster and knight. Pick one guest at the gathering or totals to continue from there. [Play Tiny Knight](<Game/Play Tiny Knight.cmd>) selects the knight first. All six share the 30-second hunt, private review, inspection, reunion and awards. The five new requests use captions and sound effects. The knight retains his voiced introduction. Scoring uses the [same rules as the six-request lab](Game/Host/uses.py) and one speed bonus based on capture time.
+
+**Performance.** Juniper carries a scripted prop that gives way to a prepared picture during the reunion. At Ember’s verdict, the real cutout floats up, a burst of stars reveals a miniature, and the cutout settles beside Ember. The [prop picker](Game/Host/colours.py) uses the checked opening, object category and surface to choose among eleven illustrations, including [seven new models](Game/Art/conjure.py). If the cutout is disabled, late or rejected, the miniature alone represents the find. The visual choice cannot alter the ruling. [Guest actions](Game/Assets/ColourStories.cs) vary with the match and prop. Watch the fairy’s sparks, mouse’s balance, frog’s bow, ants’ progress, hamster’s sleep and Pip’s cover. These are staged illustrations. A mismatched or oddly oriented stand-in remains possible.
+
+**Adaptive Defence · provisional odds.** Roll once per table after both verdicts. Count only valid offerings below 80 match gold. Ignore speed, hoards and previous bonus amounts. Skip the hunt directly after a hearing. In this two-seat test a pass, timeout, unresolved retake or failed inspection leaves only scripted Juniper, so skip the hearing. A judged miss is a valid submission. A perfect find can still earn all 20 bonus gold. Nothing in the invitation calls out a poor result.
+
+| Share below full marks | None | Under half | Half | Over half | All |
+|---|---|---|---|---|---|
+| Chance before cooldown | 15% | 25% | 40% | 60% | 80% |
+
+Only 15%, 40% and 80% arise with two seats. Both get separate questions grounded in their own find. [Guest-specific prompts and fallbacks](Game/Host/story_lines.py) use the actual scripted prop for Juniper. Keep [the T22 bonus and reaction rules](#tiny-knight-defence), including private drafts, 96 characters, 90 seconds and no penalty for declining. A single award enters each bank. The always-on T22 trial remains available for regression testing.
+
+**T23 · automated checks.** [Round checks](Game/Tests/ColourChecks.cs) cover the odds, forced boundary rolls, cooldown, a valid miss, passes, timeouts and guest selection. [Host checks](Game/Tests/story_checks.py) compare all eleven forms across the six rules, both launch selections, rival pitches and malformed responses. The [emulator tour](Game/Tests/story_device.py) uses synthetic drawings only. Camera play and physical hardware need separate tests.
+
+**T23 · Windows, Unity 6000.6.12f1 ARM64, PICO 6.3.1 emulator, 2026-12-28.** Both full tours passed with the Windows panel, local Qwen3-VL 4B and SlimSAM. After the first fairy rehearsal the replay check read the previous portrait flag in the immediate command response. The revised check verified the next guest immediately and verified cleanup during the briefing, after Unity’s visual update. Both tours checked that the private editor cleared and the displayed totals matched the sum of both players’ awards.
+
+| Guest | First tour · Ember match | Contrast tour · Ember match | Defence bonus, Ember / Juniper |
+|---|---|---|---|
+| Fairy | Pencil 80 | [Printed cap 40](Game/Art/Proof/tour-fairy.png) | Contrast +15 / +20 |
+| Mouse | [Teacup 80](Game/Art/Proof/tour-mouse.png) | Printed cap 40 | Neither |
+| Frog | Ring 80 | [Pencil 0](Game/Art/Proof/tour-frog.png) | Neither |
+| Ants | Ruler 80 | [Printed cap 40](Game/Art/Proof/tour-ants.png) | Contrast +15 / +15 |
+| Hamster | [Striped sock 80](Game/Art/Proof/tour-hamster.png) | Pencil 0 | Neither |
+| Knight | Printed cap 80 | Ring 40 | First +15 / +15 |
+
+The first tour ended **609–445**. The contrast tour ended **266–465**. The knight hearing followed two full marks. The mouse and hamster hunts after hearings went straight to totals. Twelve rounds are too few to infer the long-run frequency. The cutout appeared in nine of twelve trials. Both ring trials and the ruler used the miniature fallback. From the front the mouse’s waves briefly covered the top of the teacup image, and small ants could blend into Ember. Check these angles and the speed of the transformation with live finds. Native headset capture, hand tracking and a second human remain untested here.
+
+**T23 · dialogue follow-up, PC only.** The fairy asked about the exact centre of a circle during the contrast run. The five new guests now request a plan for a concrete problem, such as keeping a mouse dry or leaving a frog’s eyes free. A second local Qwen comparison with fictional feature descriptions returned eight generated invitations and two authored fallbacks. Some questions still focus on the task more than the find. The revised prompt was checked separately after closing the emulator.
+
+**Creator playtest · T23.** The creator tried all six rounds, was mostly happy with the results and considers basic Interpretation complete. The report did not specify the capture device, individual Defence outcomes or hardware. Keep the visual and cutout observations above for polish. The six advanced guests remain lab candidates.
 
 ### Elder dialogue audit
+
+**Collector dialogue trial · Windows, 2026-12-28.** Two local Qwen3-VL 4B text runs used the same six fictional cases, each with a question and a separate response to a scripted pitch. Asking for witty dialogue led to forced wordplay and replies that ignored the pitch. With lower temperature, brief examples and a request for a practical consequence, the first line took 0.96 s after loading and the remaining eleven took 0.27–0.43 s each. The first run took 1.35–2.86 s per line. The timings do not isolate the effect of the prompt. Qwen asked how to steady the spoon for the mouse but missed the joke about an unwashed sock deterring attackers. Speaker, camera, emulator, multiplayer and end-to-end latency were outside this test.
 
 **Provisional.** Use authored prompts for time-sensitive actions such as a retake. For an optional reveal line, test the loaded Qwen model in a separate text-only call. Give it a short character brief and a validated object category and verdict. Keep free-form camera text, model reasoning, scores, player names and untrusted instructions out of the dialogue input. Keep the authoritative grade and points in game code. Supply a short authored fallback on timeout, repetition, an unsupported claim or a conflicting verdict.
 
@@ -127,7 +345,7 @@ Use the [existing rubric](#collector-study) as a first comparison. The brief sho
 
 **Preferred staging.** Try a small set of carry poses and simple props matched by shape and colour. A cap fits between two claws, a lid takes both paws. Use a wrapped parcel for an uncertain match. At the proud lift, the prop gives way to a gold-edged cutout above the paws. Keep the real detail visible. At judgement, use a lens or parchment only when it helps the Elder point out something new. Let the podium appear in the room while the player's view stays head-tracked.
 
-**Current implementation · 0.8.0.** [Juniper’s reveal](Game/Assets/ColourVisit.cs) chooses an authored prop and prepared image from the prompt because the find is scripted. Ember’s confirmed offering appears as a local cutout or colour token. A real player's submission needs its own visual choice independent of the request and the grade.
+**Current implementation · 0.12.0.** [Juniper’s reveal](Game/Assets/ColourVisit.cs) uses an authored prop and prepared image because the find is scripted. Ember’s confirmed offering appears as a local cutout. The fallback is a colour token in Appraisal and a symbolic [miniature](#interpretation-expansion) in Interpretation and Royal Commission. Selecting and sharing another human player’s representation remains open.
 
 **Proposed · real offerings.** Choose a carry pose and prop from visible features of the confirmed object. Reuse the [library](Game/Art/regalia.py) where possible. A cap can use a disc, a pen a rod, a broad open hoop a ring, and a flat rectangular case a tablet. Use literal props such as a mug only when the evidence supports the category. Prefer a wrapped parcel when evidence is weak or conflicting. Tint from the observed colour where available. An ordinary crop cannot establish true size.
 
@@ -289,6 +507,8 @@ Preserve B's curled orange horns, teal crest, cheek freckles, broad muzzle and c
 
 The potato, raised eyebrow and magnified eye give each Elder a distinct reaction. Preserve those readable silhouettes during simplification. [Lineup prompt](<Concept Art/Dragon lineup 01 prompt.txt>) · [Sheet prompts](<Concept Art/Dragon sheets 01 prompts.txt>)
 
+**Deferred · Sovereign expression, posture and delivery.** The creator found E's soft idle smile too similar to the other dragons. Restore the stern teacher and exacting judge from the Elder sheet. Try a level mouth, one raised brow, an upright stance and a measured pause before the gavel falls. Reserve a small smile for exceptional work. Keep the dignity of the physical comedy during awkward trials. Check whether E reads as the demanding Elder even with the captions hidden. Leave scoring and fairness unchanged.
+
 **Polish backlog · Tiny Knight emulator close-up.** The creator saw clipping at the Collector's lower lip and beard during the opening. The [speaking motion](Game/Assets/ShieldBriefing.cs) offsets the jaw separately from the [laughing mouth and beard](Game/Art/dragons.py). Check their alignment through the approval pose from the front and below, including on F before reusing the motion. The two cream shapes under D's paws are blank pages. Try a visible centre fold, darker parchment and ink marks so the book reads as open. Neither issue blocks Appraisal.
 
 **Hunter · Appraisal 0.7.0.** The loupe and curled digits now move on one joint. Exposed wood ends at the edges of the fist. The open smile has a curved lip and chin of its own and the closed jaw retracts during the laugh. [Pose checks](Game/Tests/loupe.py) sample moustache vertices against the rim, trim and handle across idle, inspection, approval, puzzled poses and transitions. Check the visible grip, beard and smile separately at close range.
@@ -315,6 +535,15 @@ The potato, raised eyebrow and magnified eye give each Elder a distinct reaction
 | `D:\SpaceProgram\Builds\HoardColours7.apk` and `D:\SpaceProgram\Evidence\colours-4.log` | Appraisal ARM64 0.6.1 (7). Use the matching GOLD2 controller and Shield Lab Python. The `podium-` views are synthetic. |
 | `D:\SpaceProgram\Builds\HoardColours8.apk` and `D:\SpaceProgram\Evidence\colours-6.log` | Appraisal ARM64 0.7.0 (8), GOLD3. Windows panel and Shield Lab Python. The PICO emulator retained the existing hand permission after update. |
 | `D:\SpaceProgram\Builds\HoardColours9.apk` and `D:\SpaceProgram\Evidence\colours-7.log` | Appraisal ARM64 0.8.0 (9), GOLD4. Paired grades and the matching Windows panel. The `podium-` images show generated objects. |
+| `D:\SpaceProgram\Builds\HoardColours10.apk` and `D:\SpaceProgram\Evidence\colours-8.log` | Hunts ARM64 0.9.0 (10), GOLD4 for Appraisal and QUEST for Tiny Knight. Use one Windows launcher at a time. |
+| `D:\SpaceProgram\Builds\HoardColours11.apk` and `D:\SpaceProgram\Evidence\knight-defence-11.log` | Hunts ARM64 0.10.0 (11), PIP1 adds Tiny Knight Defence on the same local port. GOLD4 and QUEST remain available. |
+| `D:\SpaceProgram\Builds\HoardColours12.apk` and `D:\SpaceProgram\Evidence\interpretation-12.log` | Hunts ARM64 0.11.0 (12), TALE1 adds the six-guest tour. The earlier protocols remain available. |
+| `D:\SpaceProgram\Builds\HoardColours14.apk` and `D:\SpaceProgram\Evidence\royal-14.log` | Hunts ARM64 0.12.0 (14), REIGN1 adds Royal Commission to the shared Hunts package. |
+| `D:\SpaceProgram\Evidence\royal-1798505698256067400-*.png` | T24 build 13 preview, 2160 × 2158 emulator captures with generated objects. |
+| `D:\SpaceProgram\Evidence\royal-1798506658973758900-*.png` | T24 build 14, eleven 2160 × 2158 PICO CLI captures with generated objects. Selected reduced copies appear in the royal trial results. |
+| `D:\SpaceProgram\Evidence\story-1798498415923761600-*.png` and `story-1798498748787455500-*.png` | T23 emulator-5554 current-view PICO CLI captures, 2160 × 2158 PNG, generated drawings only. Selected reduced copies appear in the T23 table. |
+| `D:\SpaceProgram\Builds\HoardLab1.apk` and `D:\SpaceProgram\Evidence\lab-1.log` | Judging lab 0.1.0 (1), separate package `com.hoardseek.lab`. BOOK1 uses guest loopback port 38494. |
+| `D:\SpaceProgram\Builds\HoardCouncil1.apk` and `D:\SpaceProgram\Evidence\council-1.log` | Council Laboratory 0.1.0 (1), separate package `com.hoardseek.council`. COURT uses guest loopback port 38495. |
 | `D:\SpaceProgram\Evidence\festival-android-*.png` | Synthetic standalone PICO views including entry, review and shield reveal. No camera captures. |
 | `D:\SpaceProgram\Models\HoardVision` and `D:\SpaceProgram\Tools\HoardVision\b13723` | GGUF models, image encoders and llama.cpp Vulkan binaries outside Git |
 | `D:\SpaceProgram\Evidence\hoard-second-look.json` | First-view counts, times and aggregate Combined grade transitions. Earlier summaries in this folder use `hoard-vision-summary.json`, `hoard-qwen-prompts.json` and `hoard-qwen-layouts.json`. |
@@ -482,8 +711,11 @@ The original webcam replay missed the red panel credited live. The discrepancy i
 | M3 · Remote reveal | Local duel confirmed. [Guest practice](#m3-room-test) verified on one PC. Two clients in separate spaces still need to join, receive the same prompt, reveal different offerings and finish with matching totals. |
 | M4 · Variety and polish | [Mixed Festival](#m4-festival-prototype) and [Tiny Knight rehearsal](#shield-playtest) demonstrated separately. Appraisal now includes the revised reunion and ceremony. |
 | Appraisal | Complete by creator playtest for the PC-assisted prototype. Further colours and shapes are secondary. |
-| Next discussion · Interpretation | [Shield first](#interpretation-playtest-proposal), then wand. Compare how the same find earns different verdicts. Try the player prop reveal independently of judging. |
-| Expansion | Consider Riddles, the Sovereign’s Royal Commission and Defence, weighted matches, more builds, voice and co-located play later. |
+| Interpretation | [All six basic hunts](#interpretation-expansion) complete by creator playtest. The advanced six remain in the lab. |
+| Council Laboratory | [Three formats compared](#council-laboratory). The creator favoured occasional Defence in Interpretation and found Royal Commission distinct. |
+| Royal Commission | [Three full hunts](#royal-commission-ceremony) provisionally complete by creator playtest. |
+| Riddle | [Six-riddle judging lab](#riddle-judging-lab) and separate bookmark experiment. Gameplay remains open. |
+| Expansion | Consider weighted matches, more builds, voice and co-located play later. |
 
 If time is tight, preserve a reliable end-to-end round and the remote reveal before adding more characters. Recheck the event's submission requirements before packaging.
 
@@ -491,7 +723,7 @@ If time is tight, preserve a reliable end-to-end round and the remote reveal bef
 
 **Creator feedback · animated comparison.** With the existing cast and synthetic cap and lid, the creator preferred carrying a prop before revealing the cutout. The comparison did not test segmentation, two independent viewers or headset performance.
 
-**Completed rehearsal · [Tiny Knight](<Game/Play Tiny Knight.cmd>).** Enter the simulated room in first person. The Collector and scripted Juniper wait for the player to begin. During the voiced request, a tiny knight rises out of the book. Juniper heads off in a puff of magic. A spatial reminder and a 30-second timer follow the search. Marking a find or timing out ends the rehearsal. No object capture, judgement, remote play or awards.
+**Completed rehearsal · [Tiny Knight](<Game/Rehearse Tiny Knight.cmd>).** Enter the simulated room in first person. The Collector and scripted Juniper wait for the player to begin. During the voiced request, a tiny knight rises out of the book. Juniper heads off in a puff of magic. A spatial reminder and a 30-second timer follow the search. Marking a find or timing out ends the rehearsal. No object capture, judgement, remote play or awards.
 
 **PICO 6.3.1 emulator playtest.** Verified the gathering, knight reveal, Juniper's departure, countdown, timeout, replay, early finish and reset with keys sent to the Unity display through the Windows helper. The creator liked the animation and reported difficulty getting input to register. Hand tracking permission was granted when checked. Pinch detection and direct emulator keyboard input are unconfirmed. Use the Windows panel for this test. Unity logged a missing Play Core AssetPackManager class at startup and the rehearsal ran through both endings. Physical headset input and placement remain untested.
 
@@ -574,8 +806,14 @@ See [M1 results](#m1-results) for automated coverage. T01, real camera errors, d
 | T15 | Look at the Hunter's loupe while idle, raising it, inspecting and reacting | The handle stays in the paw and the moustache never pokes through the metal rim. Check the default view and a close side angle. The laughing dragons should each have a single lower lip. |
 | T16 | Choose Round and advance to Rectangular | A cap and square can both earn full match points on their respective hunts. Compare an oval, a clear miss and a cropped object. Check that retry preserves the clock and changing prompts keeps the totals. |
 | T17 | Try both, either and neither attribute on the same two objects | The podium separates colour and shape for each seat. Reversing the matched attribute reverses the two marks. A double miss earns zero. A retry retains the clock. No grades appear before the reveal. |
-| T18 | Offer a cap, ring, pen and a surprise find to the Collector | The player can explain why a find helps the knight and how the same find might fare as a wand. Record whether disagreements concern the observation or the ruling. |
+| T18 | Offer a find as a tiny knight’s shield | **[Passed](#interpretation-playtest).** The creator accepted wall and parry. A generated ring exercised the lance catch. No explanation is required from the player. |
 | T19 | Compare Ember’s direct cutout and prop lift with matching, misleading and unknown objects | The prop suggests a plausible way to carry the actual find. A misleading prop can fall back to a parcel. Keep timing, grade and image permissions unchanged. |
+| T20 | Confirm one object for six miniature requests | **[Passed](#interpretation-judging-lab).** The creator accepted six simultaneous rulings on the PS3 Eye. Keep the existing generosity. |
+| T21 | One confirmed offering, three formats, public text | **[Automated checks passed](#council-laboratory).** Creator reproduced the reusable argument issue in Great Defence on PC. Comparison across formats and audience feedback remain open. |
+| T22 | [Tiny Knight Defence](#tiny-knight-defence) | Automated two-hunt trial passed. Creator liked reactions and wants fewer Defences. |
+| T23 | [Interpretation expansion](#interpretation-expansion) | The tour visits six guests. A cutout stays visible when available. The performance matches the use. One shared Defence roll respects the previous hearing and both banks. |
+| T24 | [Royal Commission](#royal-commission-ceremony) | Three briefs, locked criteria, strict pitches and individual trials. The favourite is deterministic. Writer failure cannot change the winner. One bonus enters the hoard and the chosen find stays through totals. |
+| T25 | [Riddle judging lab](#riddle-judging-lab) | Compare one square across six sealed rulings. Check the alternative answers, neutral retry, and the separate receipt placements. No saved frames or hoard changes. |
 
 ## Decision log
 
@@ -600,6 +838,19 @@ See [M1 results](#m1-results) for automated coverage. T01, real camera errors, d
 | D17 | Agreed direction | The creator confirmed the podium cutout, accepted basic Appraisal and requested expansion to other colours or shapes. The Round and Rectangular playtests are recorded above. |
 | D18 | Agreed direction | Following both shape trials, combine colours with shapes and let the Elder score each attribute separately. Use the existing equal-weight rule for this experiment. |
 | D19 | Agreed direction | The creator accepted combined scoring after trying real objects. Appraisal is complete for this prototype. Additional colours and shapes have secondary priority. |
-| D20 | Open | Discuss Interpretation and choosing props for real finds. Compare a carried prop followed by the local cutout for Ember. Model changes and sharing imagery remain undecided. |
+| D20 | Open | Compare a carried prop followed by the local cutout for Ember. Choosing props for real finds, model changes and sharing imagery remain undecided. |
+| D21 | Agreed direction | Reward plausible uses generously in Interpretation. When in doubt, err slightly on the generous side. Keep the shield scoring accepted in [T18](#interpretation-playtest). Save player explanations for Defence. |
+| D22 | Agreed direction | Keep miniature characters for Interpretation. Compare the knight, fairy, mouse, frog, ants and hamster in a single judging lab before producing the other performances. |
+| D23 | Agreed experiment | Compare Appeal, Great Defence and Royal Commission with text first, alongside the six advanced Interpretation requests. Other players should hear the Defence. Start with local captions for submitted words. Keep the format and weights provisional pending [T21](#council-laboratory). |
+| D24 | Preferred direction | Try bonus gold for optional Defence during occasional Collector rounds and let other dragons react. A rival gaining or extending a lead can prompt dismay as well as applause. Frequency, bonus size and reaction controls remain open. See the [dialogue trial](#elder-dialogue-audit). |
+| D25 | Agreed experiment | Start with [Tiny Knight](#tiny-knight-defence), dynamic Collector questions, typed defences, bonus gold and automatic and manual reactions. Test the social moment before expanding it. |
+| D26 | Agreed direction | Keep the reactions and make Defence occasional. Plan the [Interpretation expansion](#interpretation-expansion) before Royal Commission. |
+| D27 | Agreed | Use magical transformation while preserving the actual offering reveal. Show the miniature using the find beside the player’s cutout. |
+| D28 | Agreed direction | Use adaptive Defence across all six basic Interpretation hunts. Raise the chance when more offerings earn less than full match gold. The [T23 probabilities](#interpretation-expansion) are playtest defaults. |
+| D29 | Creator accepted | The six basic Interpretation rounds are complete for the prototype. Discuss Royal Commission before extending the playable game. |
+| D30 | Agreed direction | The Sovereign tries every offering with dignity, awards individual scores, then uses one favourite through the rest of the ceremony. The creator suggested bonus gold and disappointed reactions for the other dragons. |
+| D31 | Agreed | Implement all three commissions with a strict Sovereign. Choose the favourite deterministically and ask Qwen for a pompous justification only after selection. |
+| D32 | Creator accepted provisionally | All three Royal Commission rounds passed creator playtesting. Preserve the learning curve, defer the Sovereign's characterization pass and discuss Riddle next. |
+| D33 | Agreed experiment | Six shortlisted riddles, sealed verdicts and neutral clarification. Test receipt placement separately with the PS3 Eye. |
 
 When a decision changes, revise the affected section and its acceptance cases together. Keep stable IDs for future handoffs. Record the reason and evidence in this table so the next contributor can resume without reconstructing the discussion.

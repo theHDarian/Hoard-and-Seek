@@ -54,15 +54,18 @@ public static class HoardBuild
     // package and version intact in the working project.
     public static void Briefing()=>Standalone(false);
     public static void Colours()=>Standalone(true);
-    static void Standalone(bool colours)
+    public static void Lab()=>Standalone(false,true);
+    public static void Council()=>Standalone(false,true,true);
+    static void Standalone(bool colours,bool lab=false,bool council=false)
     {
-        string path=colours?"Assets/Scenes/Colours.unity":"Assets/Scenes/Briefing.unity";
+        string path=council?"Assets/Scenes/Council.unity":lab?"Assets/Scenes/CollectorLab.unity":colours?"Assets/Scenes/Colours.unity":"Assets/Scenes/Briefing.unity";
         var scene=EditorSceneManager.OpenScene("Assets/Scenes/SampleScene.unity");
         var camera=Camera.main;
         camera.clearFlags=CameraClearFlags.SolidColor;
         camera.backgroundColor=Color.clear;
         camera.nearClipPlane=.025f;
-        if(colours)
+        if(lab)new GameObject(council?"The Council":"The Collector lab").AddComponent<Hoard.CollectorLab>().council=council;
+        else if(colours)
         {
             var image=(TextureImporter)AssetImporter.GetAtPath("Assets/Resources/Finds.png");
             image.npotScale=TextureImporterNPOTScale.None;
@@ -82,11 +85,11 @@ public static class HoardBuild
         int code=PlayerSettings.Android.bundleVersionCode;
         try
         {
-            PlayerSettings.productName=colours?"Hoard & Seek - Appraisal":"Hoard & Seek - Tiny Knight";
-            PlayerSettings.SetApplicationIdentifier(target,colours?"com.hoardseek.colours":"com.hoardseek.briefing");
-            PlayerSettings.bundleVersion=colours?"0.8.0":"0.5.0";
-            PlayerSettings.Android.bundleVersionCode=colours?9:5;
-            Package(path,colours?"HoardColours9":"HoardBriefing");
+            PlayerSettings.productName=council?"Hoard & Seek - Council Lab":lab?"Hoard & Seek - Judging Lab":colours?"Hoard & Seek - Hunts":"Hoard & Seek - Tiny Knight";
+            PlayerSettings.SetApplicationIdentifier(target,council?"com.hoardseek.council":lab?"com.hoardseek.lab":colours?"com.hoardseek.colours":"com.hoardseek.briefing");
+            PlayerSettings.bundleVersion=lab?"0.1.0":colours?"0.12.0":"0.5.0";
+            PlayerSettings.Android.bundleVersionCode=lab?1:colours?14:5;
+            Package(path,council?"HoardCouncil1":lab?"HoardLab1":colours?"HoardColours14":"HoardBriefing");
         }
         finally
         {

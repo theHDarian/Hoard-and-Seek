@@ -11,6 +11,13 @@ namespace Hoard
         public readonly int Match, Speed;
         public int Gold => Match + Speed;
         public static byte Attribute(Grade grade) => (byte)(20 * (int)grade);
+        internal static Score Commission(double seconds,int match)
+        {
+            if(!(seconds>=0 && seconds<=45) || (uint)match>80)throw new ArgumentOutOfRangeException();
+            int speed=match==0?0:(int)Math.Round(20*(1-seconds/45),MidpointRounding.AwayFromZero);
+            return new Score(match,speed);
+        }
+        Score(int match,int speed){Match=match;Speed=speed;}
         public Score(double seconds, params Grade[] grades)
         {
             if (seconds < 0 || seconds > Round.Limit || double.IsNaN(seconds) || grades.Length == 0)

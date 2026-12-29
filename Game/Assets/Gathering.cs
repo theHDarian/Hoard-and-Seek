@@ -23,6 +23,7 @@ namespace Hoard
             head=Camera.main.transform;
             cast=new Theatre(transform);
             cast.Load("Errand");
+            if(elder=="sovereign")cast.Load("Court");
             elderHead=cast.Joint(elder,"head");
             jaw=cast.Joint(elder,"jaw");
             friendHead=cast.Joint("juniper","head");
@@ -40,6 +41,24 @@ namespace Hoard
             air.loop=true;
             air.volume=.12f;
             air.Play();
+        }
+        protected void KnightBrief(float t)=>card.Say(t<4.26f?"Our bravest knight is only... this tall!":
+                             t<7.86f?"Find him a shield in your room.":"Off you go!");
+        protected void Summon(float knight,float t)
+        {
+            if(knight>0)
+            {
+                float rise=Mathf.Sin(knight*Mathf.PI);
+                float x=Mathf.Lerp(-.58f,.018f,knight);
+                float y=Mathf.Lerp(.32f,.91f,knight)+.14f*rise+.024f*Mathf.Sin(t*4);
+                cast.Prop("knight",x,y,.59f,.36f*knight,18*Mathf.Sin(t*2.1f),-12,5*Mathf.Sin(t*3));
+                for(int i=0;i<8;i++)
+                {
+                    float p=Mathf.Repeat(i*.37f+t*.76f,1);
+                    cast.Prop("glint",x+.225f*Mathf.Sin(i*4.7f+t),y-.04f+.46f*p,.58f+.14f*Mathf.Cos(i*4.7f+t),
+                        knight*.052f*Mathf.Sin(p*Mathf.PI),0,0,t*42);
+                }
+            }
         }
         protected static void SeeThrough()
         {

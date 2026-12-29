@@ -5,6 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Assets/Appraisal.cs" Link="Appraisal.cs" />
+    <Compile Include="../Assets/RoyalRound.cs" Link="RoyalRound.cs" />
     <Compile Include="../Assets/ColourRound.cs" Link="ColourRound.cs" />
     <Compile Include="../Assets/RoomSeat.cs" Link="RoomSeat.cs" />
     <Compile Include="../Assets/Festival.cs" Link="Festival.cs" />

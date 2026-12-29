@@ -5,6 +5,7 @@ static class ColourChecks
 {
     public static void Run(Action<bool,string> check, byte[] red)
     {
+        RoyalChecks.Run(check,red);
         var g=new ColourRound();
         void Key(int key,double t)=>g.Act(key,t,red,t);
         void Begin(double now)
@@ -117,5 +118,135 @@ static class ColourChecks
         g.Observe(2,ColourResult.Strong,"red",17);
         g.Tick(18);Finish(22);
         check(g.Outcome==ColourResult.Error && g.Bank==0,"stale and incomplete pairs never award");
+
+        foreach(var use in new[]{ShieldUse.Cover,ShieldUse.Catch,ShieldUse.Parry,(ShieldUse)255})
+        {
+            g=new ColourRound(true);
+            Key(16,0);
+            check(g.Phase==Visit.Gather && !g.Paired,"shield rejects Appraisal picker");
+            Key(1,0);g.Tick(9);
+            check(g.Phase==Visit.Brief,"knight stays for his introduction");
+            g.Tick(9.6);g.Tick(12);
+            Key(1,13);Key(1,14);Key(1,15);
+            g.ObserveShield(1,ShieldUse.Unknown,16);
+            check(g.Phase==Visit.Frame && g.Left(16)==26,"shield retry keeps clock");
+            Key(1,18);Key(1,19);
+            g.ObserveShield(1,ShieldUse.Cover,20);
+            g.ObserveShield(2,use,21);
+            g.ObserveShield(2,ShieldUse.Cover,21);
+            g.Tick(22);g.Tick(26);g.Tick(32);g.Tick(45);
+            check(g.Phase==Visit.Podium && g.Bank==0,"time for both knight demonstrations");
+            g.Tick(46);g.Tick(49);
+            int match=use==ShieldUse.Cover?80:use==(ShieldUse)255?0:40;
+            check(g.Phase==Visit.Result && g.OtherBank==91 && g.Mine.Match==match &&
+                  g.Bank==(match==0?0:match+16) && (match==0?g.Outcome==ColourResult.Error:g.Use==use),
+                  "knight observes once with capture bonus "+use);
+            Key(1,50);
+            check(g.Prompt==ColourRound.ShieldPrompt && g.Use==ShieldUse.Unknown && g.PropIndex==0 &&
+                  !g.Submitted && !g.Paired,"shield replay stays in mode and changes Juniper's find");
+        }
+        void Trial()
+        {
+            g=new ColourRound(true,true);
+            Key(1,0);g.Tick(10);g.Tick(12);
+            Key(1,13);Key(1,14);Key(1,15);
+            g.ObserveShield(1,ShieldUse.Cover,16);
+            g.Tick(18);g.Tick(26);g.Tick(32);g.Tick(46);
+        }
+        Trial();
+        check(g.Phase==Visit.Question && g.Speaker==0 && g.Mine.Gold==99 && g.Bank==0,
+              "a perfect shield still gets a question");
+        g.Dialogue(1,0,Visit.Question,"Old?",0,0,47);
+        g.Dialogue(0,1,Visit.Question,"Other?",0,0,47);
+        g.Present(0,0,"Too soon",47);
+        check(g.Words==null && g.Phase==Visit.Question,"stale questions and early pitches ignored");
+        g.Dialogue(0,0,Visit.Question,"How?",0,0,48);
+        g.Present(0,0,"<b>oops",49);
+        g.Present(0,0,new string('x',97),49);
+        check(g.Phase==Visit.Question,"no rich text or oversized captions");
+        g.Present(0,0,"A rolling fortress",49);
+        g.Dialogue(0,0,Visit.Pitch,"Bad",3,2,50);
+        g.Dialogue(0,0,Visit.Pitch,"Clever",2,2,50);
+        g.Dialogue(0,0,Visit.Pitch,"Repeat",0,0,51);
+        Key(7,51);g.Tick(52);
+        check(g.Phase==Visit.Pitch && g.Emote==7 && g.Bonus==0,"public pitch before reward");
+        g.Tick(53);g.Tick(54);
+        check(g.Phase==Visit.Reward && g.Words=="Clever" && g.Bonus==20 && g.Mine.Gold==99,
+              "only the first valid response can add up to twenty");
+        g.Tick(58);Key(3,59);
+        check(g.Phase==Visit.Question && g.Speaker==1 && g.Emote==0,"Juniper cannot be skipped by a stale decline");
+        g.Dialogue(0,1,Visit.Question,"Pages?",0,0,59);
+        g.Present(0,1,"Page armour",60);
+        g.Dialogue(0,1,Visit.Pitch,"Good",1,2,61);
+        g.Tick(64);g.Tick(69);g.Tick(70);
+        check(g.Bank==119 && g.OtherBank==106 && g.Phase==Visit.Result && g.Words==null,
+              "base and bonus bank once for both");
+        Key(1,71);
+        check(g.Number==1 && g.Bank==119 && g.Bonus==0 && g.OtherBonus==0,"replay preserves banks only");
+        Trial();Key(3,47);g.Tick(52);g.Tick(59);
+        check(g.Bonus==0 && g.Speaker==1 && g.Words!=null,"decline keeps base and missing question falls back");
+        g.Present(0,1,"A wall of paper",60);
+        g.Dialogue(0,1,Visit.Pitch,"Good",2,2,61);
+        g.Tick(64);
+        check(g.Overtook && g.Gain==12,"a rival can overtake with a bonus");
+        g.Tick(69);
+        check(g.Bank==99 && g.OtherBank==111,"no penalty for declining");
+        Trial();g.Tick(140);g.Tick(145);g.Tick(162);g.Tick(167);
+        check(g.Phase==Visit.Result && g.Bank==99 && g.OtherBank==91,"both clients idle keep original marks");
+        Trial();g.Tick(52);g.Present(0,0,"A wall",53);g.Tick(69);
+        g.Dialogue(0,0,Visit.Pitch,"Late",2,2,70);
+        check(g.Bonus==0 && g.Phase==Visit.Reward,"late model cannot pay out");
+        check(ColourRound.Odds(0,0)==0 && ColourRound.Odds(0,2)==15 &&
+              ColourRound.Odds(1,3)==25 && ColourRound.Odds(2,4)==40 &&
+              ColourRound.Odds(3,4)==60 && ColourRound.Odds(2,2)==80,"adaptive table ignores speed");
+        void Story(int key,int start,ColourResult answer,int draw,int expected)
+        {
+            Key(key,start);g.Tick(start+10);g.Tick(start+12);
+            Key(1,start+13);Key(1,start+14);Key(1,start+15);
+            g.Interpret(g.Request-1,ColourResult.Strong,1,"Stale",start+16);
+            g.Interpret(g.Request,answer,7,"Test",start+17);
+            g.Interpret(g.Request,ColourResult.Strong,9,"Late",start+17);
+            g.Tick(start+18);g.Tick(start+28);g.Tick(start+34);
+            check(g.Phase==Visit.Podium && g.Charm==7 && g.Seen=="Test" && g.Outcome==answer &&
+                  g.DefenceChance==expected,"ruling and chance for guest "+g.Guest);
+            g.Tick(start+48,draw);
+            check(g.Phase==(draw<expected?Visit.Question:Visit.Result),"one invitation for the table");
+            if(g.Hearing)
+            {
+                g.Tick(start+55);Key(3,start+56);g.Tick(start+61);
+                check(g.Speaker==1 && g.Phase==Visit.Question,"both players invited even on a miss");
+                g.Tick(start+78);g.Tick(start+83);
+            }
+        }
+        g=new ColourRound(stories:true);
+        Key(ColourRound.FirstGuest+6,0);Key(10,0);
+        check(g.Phase==Visit.Gather && !g.Paired,"guest picker rejects invalid and Appraisal selections");
+        Story(1,0,ColourResult.Miss,79,80);
+        check(g.Guest==1 && g.Bank==0 && g.OtherBank==50,"fairy accepts a miss and keeps the rival's partial");
+        Story(1,100,ColourResult.Partial,0,0);
+        Story(1,200,ColourResult.Strong,15,15);
+        Story(1,300,ColourResult.Strong,39,40);
+        Story(1,400,ColourResult.Miss,0,0);
+        Story(1,500,ColourResult.Strong,14,15);
+        check(g.Guest==0 && g.Number==5,"six-guest tour wraps to the knight");
+        Story(ColourRound.FirstGuest+5,600,ColourResult.Strong,0,0);
+        check(g.Guest==5 && g.PropIndex==2,"guest selection overrides rotation");
+        foreach(bool pass in new[]{true,false})
+        {
+            g=new ColourRound(stories:true);
+            Key(31,0);g.Tick(10);g.Tick(12);
+            if(pass)Key(3,13);
+            g.Tick(43);g.Tick(46);g.Tick(52);g.Tick(66,0);
+            check(g.Phase==Visit.Result && g.Bank==0 && g.DefenceChance==0,"no hearing without a local offering");
+        }
+        foreach(bool pass in new[]{true,false})
+        {
+            g=new ColourRound(true);
+            Key(1,0);g.Tick(10);g.Tick(12);
+            if(pass)Key(3,13);
+            g.Tick(43);g.Tick(46);g.Tick(52);g.Tick(66);
+            check(g.Phase==Visit.Result && g.Bank==0 && g.OtherBank==91 &&
+                  g.Outcome==(pass?ColourResult.Pass:ColourResult.Timeout),"skip knight trial without an offering");
+        }
     }
 }

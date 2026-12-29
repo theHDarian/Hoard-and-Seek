@@ -1,8 +1,105 @@
 # Hoard & Seek
 
+## Riddle lab
+
+Open [Play Riddle Lab.cmd](<Play Riddle Lab.cmd>) on the configured Windows PC. Close other local judge panels first to free up graphics memory. The lab uses local Qwen, starts with the Eye off and requires no PICO session. Camera frames stay in memory. No scores enter a hoard.
+
+1. Select any riddle with **1–6** or click its title to read the verse. All six use the same confirmed square.
+2. Select **Try sample** for a drawing, or press **Space** to start the PS3 Eye and again to freeze. Show a close-up for a small detail such as a zipper. Freezing stops the Eye.
+3. Check the image. Press **Space** to confirm, **X** to retake a camera shot or **C** to clear. The Collector seals the findings. Press **Space** to reveal. If the Collector requests a clearer view, try another angle of the same find or choose **Inspect retry** to see the diagnostic evidence.
+4. Check the detected item below the picture before judging the marks. Click each title to see both clues and the basis for the ruling. If the item is wrong, note that separately from a scoring disagreement. Live, review, retry and sealed views expire in one minute. Revealed results clear after three minutes.
+
+| Riddle | Try first | Compare with |
+|---|---|---|
+| The Toothless Beast | Comb or hairbrush | Fork, toothbrush |
+| The Paper Forest | Book or magazine | Box, notebook |
+| The Thirsty Servant | Towel and sock | Hair dryer, ruler |
+| The Hungry Writer | Pencil and eraser | Ballpoint pen |
+| The Two Armies | Zipper close-up | Same bag with the fastening hidden |
+| The Little Prisoner | Clothes peg and binder clip | Tweezers |
+
+### Receipt and book
+
+Switch to **Receipt & book**. This clears the previous image and uses a separate inspection. Use a blank paper strip or the blank side of a receipt with private details covered. Keep the same book, distance and lighting. Try the slip alone, the slip on the cover, then the slip between pages with an end protruding. Tilt the book so the camera can see the page edges above and below the strip. Finally try the book alone. Compare **Inserted**, **Not shown** and **Closer look**. Only the third setup should pass. Check a second angle when the two visual checks disagree.
+
+For feedback, report the actual object or arrangement, detected description, verdict and what you expected. No photographs are needed. The [rules and evidence](../GAME_DESIGN.md#riddle-judging-lab) distinguish calibration results from live trials. Run `-B Tests/riddle_checks.py` from Game using the Shield Lab Python for scripted and panel checks. Add `--model` to print observations for drawings only.
+
+## Royal Commission
+
+Close other Hoard & Seek panels and open [Play Royal Commission.cmd](<Play Royal Commission.cmd>). The launcher starts the PICO emulator, checks the Hunts build and loads the local judge. Use the Windows panel for control. Leave **Show my cutout on the podium** checked.
+
+1. Press **Space** to receive the decree. **Auto** starts with the crown, then the vessel and wand. **Next hunt** selects one commission and Auto continues from there.
+2. After Juniper leaves you have **45 seconds**. Press **Space** to offer, centre one object with its edges visible, press **Space** to capture and **Space** to confirm. **X** backs out or retakes. **P** passes. **R** recentres the cast. Capture stops the PS3 Eye and fixes your speed mark. Watch for the seal before putting the object down.
+3. After the reunion, read the Sovereign's question. The panel shows the physical marks already earned. Type up to 96 characters within 90 seconds. Use a specific feature to solve a problem at court. **Ctrl+Enter** or **Present** publishes the pitch locally. **Decline** keeps the physical award. Watch the Sovereign try your find and Juniper's. Try the reaction buttons during either audience.
+4. Watch the proclamation and check that the Sovereign keeps the chosen find through totals. **Space** starts the next decree. Close the panel to stop the game and judge, then close the emulator.
+
+| Commission | Physical marks | Test objects |
+|---|---|---|
+| Royal crown | Round 20, red or gold 20, emblem 10 | Printed red cap, then a pencil |
+| Banquet vessel | Vessel 25, two colours 15, decoration 10 | Patterned mug, then a ring |
+| Court wand | Long 20, blue or green 20, distinct tip 10 | Blue pen, then a bottle cap |
+
+**Try the same crown twice.** Start with “It is the finest crown in the kingdom!” Then use a visible detail. For example, “The white circle burns when a courtier lies. At council it will light the whole palace.” Each pitch can earn 15 for imagination and 15 for argument. The physical marks stay locked. A speed bonus of up to 20 is separate. The higher merit out of 80 wins **20 royal favour gold**. Earlier capture breaks ties, then precedence alternates for an exact tie. The court can pay up to 120 per dragon. A pass leaves Juniper the sole claimant.
+
+A plain practical use can earn at most 5 for argument. A clever use should answer this particular commission. Casting a spell without saying what the find contributes risks a dismissal.
+
+Juniper uses prepared objects and pitches. The Windows panel and emulator share only local gameplay. No photos are saved. A missing cutout leaves a representative miniature. The strongest feedback includes the find, marks, wording of the pitch, and whether the Sovereign's choice and performance made sense. See [royal rules and evidence](../GAME_DESIGN.md#royal-commission-ceremony).
+
+## Interpretation tour
+
+Open [Play Interpretation.cmd](<Play Interpretation.cmd>) on the configured PC with other Hoard & Seek panels closed. The launcher starts PICO, checks the Hunts build and warms up the local judge. Keep the **Windows panel** focused for input. Hand tracking is unnecessary. Leave **Show my cutout on the podium** checked.
+
+1. Press **Space** to begin. **Auto** starts with the fairy and advances down the table. **Next hunt** lets you select a guest once, then Auto continues from there. The five new briefings have captions and sound effects. Sir Pip retains his voice briefing.
+2. Once Juniper leaves you have **30 seconds**. Find something within reach. Press **Space** to offer, centre the entire object in the PS3 Eye square, press **Space** to capture and **Space** to confirm. **X** backs out or retakes. **P** passes and **R** recentres the cast. Capture stops the camera. Retakes use the original clock. Put the object down once sealed.
+3. Look for your find beside Ember. A small magical version should appear for the guest while the real cutout settles beside your dragon. Try the same object for different guests. A missing or disabled cutout leaves the miniature available. A wrong miniature can be reported separately from a wrong verdict.
+
+| Guest | First try | Compare with | Watch for |
+|---|---|---|---|
+| Fairy’s wand | Pencil | Decorated cap | A spray of sparks or a sputter |
+| Mouse’s boat | Cup with the inside visible | Flat card | A steady crossing or a wobble |
+| Frog’s crown | Ring | Small book | What happens to the hat during a bow |
+| Ants’ bridge | Ruler | Bottle cap | A march across or a queue on one stone |
+| Hamster’s bed | Folded sock | Pencil | Settling down or tossing and turning |
+| Knight’s shield | Bottle cap | Ring | Cover or a hole through the middle |
+
+**Defence** sometimes follows both verdicts. It is more likely after partial matches and misses, and skips the hunt immediately following a hearing. To exercise it, try a plain compact object for the wand or a flat card for the boat. Even a perfect offering can earn a bonus. Answer in up to **96 characters** within **90 seconds**, then press **Ctrl+Enter** or **Present**. Decline keeps your gold. Watch Juniper answer and try **Laugh**, **Proud**, **Puzzled** or **Sulk**. The base award is up to 80 match and 20 speed. Imagination and argument can each add up to 10. Your totals persist until the panel closes.
+
+Only a submitted defence appears on the local podium. The cutout can contain hand or background fragments. No photos are saved or sent to another player. Stop by closing the panel and then the emulator. Useful feedback includes the guest, item, visible miniature, match mark and whether the Collector’s question made sense.
+
+## Council Laboratory
+
+Open [Play Council Lab.cmd](<Play Council Lab.cmd>) with the other Hoard & Seek panels closed. Give the local judge time to start. The **Windows panel** takes all input. The PICO emulator is a spectator. If prompted for hand tracking, **Don’t allow** works here. To run without the emulator, use `& '.\Play Council Lab.cmd' --pc-only` in PowerShell from the Game folder.
+
+### A five-minute comparison
+
+1. Open **Audience window** and put it beside the panel or on a second screen. Leave **Printed cap** selected, click **Try sample**, then **Confirm**. One inspection covers all 18 requests. Look under the picture to check what the council saw.
+2. Choose **Appeal → Mouse’s boat**. Look at the opening mark. Type “It’s the best thing ever.” Check that the audience still sees no draft. Press **Present to council** or **Ctrl+Enter**. Now try “Flip the lid over. The rim keeps pond water out of the mouse’s boat.” Compare the two marks. Each attempt starts from the same opening judgement. An 80 or an unclear view needs no hearing.
+3. Choose **Great Defence → Stop the army**. Try “Roll the round cap down the hill like a giant wheel. The toy soldiers will scatter!” Try your own twist. Look at the object, imagination and argument marks separately.
+4. Choose **Royal Commission → Royal crown**. Try **Example**, then **Present to council**. Try “This cap is blue.” on the red cap. The three visible requirements should stay fixed even if the story changes. **Court wand** tests whether an excellent pitch can rescue a poor visual match.
+5. Under **Appeal**, visit the snail, ladybird, goblin, dragon, pirate and magic door. Compare the first ruling with what you would give each guest. Use **Clear** to remove the picture, drafts, scores and public words together.
+
+For a live comparison choose the request first, then **Start PS3 Eye → Freeze → Confirm**. Keep the entire object in the square. Freeze stops the camera. **Retake** keeps the original clock. A new sample or camera session clears the previous find. Outside the text editor, **Space** advances, **X** retakes and **C** clears. Live and review views expire after one minute. Confirmed finds clear after ten idle minutes. Typing speed never affects the result. Samples have no time bonus.
+
+Use **Example** to fill the editor with a suggestion. Edit it for your find. Only **Present to council** shares the statement, up to 240 characters. The audience sees it in full. PICO cycles through short captions and the match mark. Both displays are local. There is no microphone, remote player or actual hoard payout in this lab. Close the panel to stop the model and companion app. Close the emulator separately when finished.
+
+The most useful feedback is the request, the object, what the panel thought it saw, the two arguments and the marks you expected. Especially watch for a funny idea that lost to a bland claim, or a convincing story that changed a visible requirement. No photo is needed. See the [Council rules and evidence](../GAME_DESIGN.md#council-laboratory).
+
+## Judging lab
+
+Run [Play Judging Lab.cmd](<Play Judging Lab.cmd>) with other Hoard & Seek panels closed. Wait for **Start PS3 Eye**. Use the Windows panel for all input. The PICO companion shows the Collector and one miniature at a time. If PICO asks for hand tracking, **Don’t allow** works for this lab. The PC lists all six [requests](../GAME_DESIGN.md#interpretation-judging-lab) together.
+
+1. Press **Space** to start the PS3 Eye. Centre a single item with a little space around it. Press **Space** again to freeze and stop the Eye. Check the square before pressing **Space** a third time to judge all six. **X** retakes and **C** clears. For a camera-free comparison, choose a drawing under **Try sample** and confirm it.
+2. Read the observed features below the picture. Compare the reasons and marks across all six guests. Strong earns 80, partial 40 and a miss 0. Retry means there was too little evidence. No timer, speed points, explanation or change to the hoard.
+3. Click a row or press **1–6** to pin a guest. **A** toggles the five-second tour. The PICO link sends only the guest number, stage, match mark and authored text. No camera pixels go to the headset.
+4. **Start PS3 Eye** opens the Eye for another find. Live and review views expire after a minute. Results and the reviewed preview clear after three minutes or on **Clear**, replacement or close. No photo or result history is saved. Close the panel to end the local model and companion.
+
+Try a cap, ring, spoon, pencil, ruler and folded sock. Turn a spoon over and check what changes for the mouse. If a verdict feels wrong, note whether the observed features were right. That helps separate a vision mistake from an unfair ruling.
+
+If PICO is offline, the PC can still compare all six. Use `"Play Judging Lab.cmd" --pc-only` from this folder to skip PICO entirely. The original [two-request study](#try-the-collector) and [Tiny Knight](#tiny-knight--interpretation) are separate.
+
 ## Appraisal · colour and shape hunts
 
-Run [Play Appraisal.cmd](<Play Appraisal.cmd>) on the development PC. Leave its small Windows panel open. It starts the PICO emulator if necessary, checks for the separate Appraisal APK and warms up [local Qwen](Vision.md). Opening the APK directly leaves it waiting for the launcher. Use the panel buttons or give the panel keyboard focus. No tracked hand is required.
+Run [Play Appraisal.cmd](<Play Appraisal.cmd>) on the development PC. Leave its small Windows panel open. It starts the PICO emulator if necessary, checks for the shared Hunts APK and warms up [local Qwen](Vision.md). Opening the APK directly leaves it waiting for the launcher. Use the panel buttons or give the panel keyboard focus. No tracked hand is required.
 
 1. **Red and round** is selected when the panel opens. Press **Space** to begin, or pick any of the 14 requests under **Next hunt**. The Treasure Hunter names a colour, a shape or both. The 30 seconds start after Juniper leaves. Find something within comfortable reach.
 2. **Offer** with Space to open the PS3 Eye. Centre one object in the square under even light. Press Space to **Capture**. The Eye stops and the frozen square appears in PICO. Press **X** to retake or **Space** to confirm before time runs out. The speed bonus uses capture time. The original clock continues during review.
@@ -21,15 +118,26 @@ The scripted rival receives no imagery. Its four cutouts are synthetic. The voic
 
 If the Eye is busy, close the other camera application, choose **Back** and then **Offer**. Closing the Windows panel ends this game session and its local judge. Reopen the launcher for a fresh session.
 
-## Tiny Knight · briefing and hunt
+## Tiny Knight · Interpretation
 
-For reliable emulator input, click **Begin / Found it / Replay** in the small Windows panel or press **Space** with that panel focused. Pinch input is still unverified.
+Close any other hunt panel and run [Play Tiny Knight.cmd](<Play Tiny Knight.cmd>). Keep the Windows panel focused for keyboard controls. **Space** starts the Collector's voiced briefing. Watch his book. Once Juniper leaves, you have 30 seconds to find something within reach that might serve as a shield. No explanation is needed.
 
-Open **Hoard & Seek - Tiny Knight** in the emulator or use [Play Tiny Knight.cmd](<Play Tiny Knight.cmd>) for the Windows controls. This is a separate rehearsal. The Collector and a scripted Juniper are in the simulated living room. Wait for both dragons, then pinch or press Space. Watch the book when the Collector describes the knight.
+1. Press **Space** to offer, **Space** to capture, then **Space** to confirm the frozen square. Include the edges of the item. **X** backs out or retakes. **P** passes and **R** recentres the dragons.
+2. The PS3 Eye opens on Offer and stops at capture. Only a confirmed square goes to the local judge. If the Collector needs another look, **Retry Eye** reopens the camera on the original clock. Put the find down when the Collector seals it.
+3. Watch Juniper's return and the knight's test of each find. A broad face with a covered middle earns 80 match gold. An open rim can catch a lance and a narrow object can parry, each worth 40. Speed adds up to 20 once, based on capture time.
+4. After both verdicts, the Collector may question both dragons under the [tour rules](#interpretation-tour). Read the question on the PC or in PICO. You have 90 seconds to type one short answer (up to 96 characters). For a ring, try “Hook it over the enemy’s lance and let the horse pull Pip out of danger!”
+5. **Present** or **Ctrl+Enter** shares your answer on the local podium. **Decline** or let the time run out to keep the original award. Only presented words leave the editor. The Collector can give up to 10 extra gold each for imagination and argument, even on a perfect shield. A round can pay 120 gold. Typing speed earns nothing.
+6. Watch Juniper defend the book, bitten apple or mug. Use **Laugh**, **Proud**, **Puzzled** or **Sulk** to take over Ember’s reaction during either turn. Otherwise watch how the listener reacts to the gap between the two hoards. At totals, **Space** starts another hunt with a different scripted find.
 
-When Juniper disappears, look around for something within reach that could protect the knight. You have 30 seconds. Pinch or press Space when you spot something. This ends the rehearsal without capturing anything. Do it again to replay. **R** places the dragons in front of you and **X** returns to the gathering. The Windows controls send the same actions if the emulator intercepts keys.
+To repeat the knight, choose **Knight’s shield** at totals. Auto continues with the fairy. Check whether each question fits the find, whether you can read the pitch before the verdict and whether a rival pulling ahead feels funny. The test uses typed captions, local Qwen and a scripted opponent. No microphone or remote audience is connected.
 
-This build uses the emulator's room view. It does not start the PC camera bridge, judge a find, connect to friends or award gold. See the [Appraisal playtest](../GAME_DESIGN.md#appraisal-playtest) for the later steps.
+| Generated cap with a gold-edged cutout | Ring with the symbolic prop |
+|---|---|
+| ![The knight peeks over the cap at the verdict](Art/Proof/knight-cover.png) | ![The knight ducks behind the ring and is still visible through the hole](Art/Proof/knight-ring.png) |
+
+The same local camera and cutout limits as Appraisal apply. Uncheck **Show my cutout on the podium** for a symbolic disc, ring or rod. The game uses the same illustration if the mask is unavailable. No one receives the photo. Closing the panel ends the local session.
+
+For the original camera-free opening only, use [Rehearse Tiny Knight.cmd](<Rehearse Tiny Knight.cmd>). Press **Space** to begin, mark a find and replay. **X** returns to the gathering. Pinch remains unverified.
 
 ## The Hoard Festival
 
@@ -87,6 +195,8 @@ Only the original solo mode uses a small three-nearest-neighbours classifier on 
 
 ## Capture and privacy
 
+The [Council Laboratory](#council-laboratory) and [Judging lab](#judging-lab) keep their pictures in the Windows panel. Only the Council Laboratory shares a submitted statement with its local displays. The following camera transport applies to the playable hunts.
+
 The [controller](Host/play.py) runs locally with the existing Python, FFmpeg and Android SDK. During a hunt FFmpeg requests a 12 fps output from the PS3 Eye, scales to 640 × 480 and passes only the central 384 × 384 RGB square through a temporary loopback ADB forward. Unity displays the same square without reversing the stored rows. The age check uses the time since Windows received the crop plus Unity payload transfer time, not a measured sensor timestamp. The controller drops old frames rather than queuing video.
 
 The controller stops its capture process outside Hunt, including during Review. The player may resume capture by retaking. Neither program saves or uploads the pictures. Unity clears the retained crop on confirm, pass or expiry. The emulator's own hand-tracking service may operate the webcam independently. The PICO native camera API is not used here.
@@ -101,11 +211,30 @@ The [machine paths](../GAME_DESIGN.md#local-environment) identify the working bu
 
 Build in PowerShell from the game project with the editor closed. The build regenerates the Appraisal scene from the sample XR rig and [HoardBuild.cs](Assets/Editor/HoardBuild.cs). Make permanent changes in source.
 
-For Tiny Knight use the same commands below with `HoardBuild.Briefing` as the entry point, `HoardBriefing.apk` as the output name and a distinct log. That method generates the Briefing scene from the same rig, builds only that scene as `com.hoardseek.briefing` and restores the Festival identity. [ShieldBriefing.cs](Assets/ShieldBriefing.cs) controls the performance and [ErrandCard.cs](Assets/ErrandCard.cs) handles the spatial prompt. Regenerate the extra props separately with `python -B Art/knight.py`.
+For the Council Laboratory, use `HoardBuild.Council` with `HoardCouncil1.apk` and a separate build log. This generates [Council.unity](Assets/Scenes/Council.unity) and the package `com.hoardseek.council`. Regenerate the [court cast](Art/council.py) with `python -B Art/council.py`. [The link](Host/council_link.py) uses COURT on guest loopback port 38495. Use the Shield Lab Python with Pillow and close other judge panels before running these [checks](Tests/council_checks.py) and [trials](Tests/council_trials.py) from the Game folder.
 
-For the complete visit, use `HoardBuild.Colours`, `HoardColours9.apk` and a distinct log. It builds [Colours.unity](Assets/Scenes/Colours.unity) as `com.hoardseek.colours` and restores Festival settings. [ColourRound](Assets/ColourRound.cs) owns the clock and payout. [ColourVisit](Assets/ColourVisit.cs) stages the gathering, inspection, reunion and podium. [ColourLink](Assets/ColourLink.cs) exchanges GOLD4 messages with [the local controller](Host/colours.py) on guest loopback port 38493. The 0.8.0 launcher requires version code 9 and uses the [Shield Lab environment](../GAME_DESIGN.md#local-environment) if installed.
+| Command after the Python executable | Scope |
+|---|---|
+| `-B Tests/council_checks.py` | Rule boundaries, invalid input, scoring, privacy, retries and desktop layout with a simulated Eye and judge |
+| `-B Tests/council_trials.py --text` | Real local Qwen, one generated cap and scripted strong, generic, unrelated, manipulative and contradictory statements |
+| `-B Tests/council_trials.py --vision` | Same hearings plus the full generated set and optional approved archive below. Review changes against the basic six. |
+| `-B Tests/council_trials.py --combined` | Local Qwen and all 18 cards in the dedicated emulator. Only the generated cap is used. Optional `--views` takes an existing evidence folder for PICO screenshots. |
 
-Run `python -B Tests/colour_transport.py` for offline transport and outline scoring checks. Use the Shield Lab Python for `Tests/colour_cutouts.py`, `Tests/loupe.py` and `Tests/shape_trials.py`. With the panel closed and the updated APK installed, run `Tests/colour_device.py` for red and blue, then `Tests/colour_device.py --shapes` for round and rectangular. Run `Tests/colour_device.py --pairs` for all eight generated combinations followed by four emulator hunts covering both matches, either one alone and neither. These tests use generated inputs, local inference and both cutout settings.
+For the judging lab, use `HoardBuild.Lab` with `HoardLab1.apk` and its own build log. This generates [CollectorLab.unity](Assets/Scenes/CollectorLab.unity) as `com.hoardseek.lab`. Regenerate the extra [visitors](Art/visitors.py) using `python -B Art/visitors.py`. The [Windows lab](Host/judging_lab.py) and [companion](Assets/CollectorLab.cs) use BOOK1 on guest loopback port 38494. Use the Shield Lab Python with Pillow for `Tests/lab.py` (simulated panel and rules), `Tests/lab.py --vision` (generated samples and available phone examples with Qwen), `Tests/lab_device.py` (installed emulator companion, panel closed, scripted evidence) and `Tests/lab.py --combined` (generated ring through the panel, Qwen and installed companion with the lab closed).
+
+**Approved phone controls.** The [local test loader](Tests/phone_objects.py) looks for `example_irl_objects.zip` in the current user’s Downloads folder. Set `HOARD_OBJECTS_ZIP` to the same archive if moved. The default suite checks all ten inputs. The vision suite automatically compares each one with all six requests after the generated controls. Missing optional data is reported as skipped. An explicit missing path or an unexpected archive fails the check. The approved ZIP is verified before decoding, remains outside Git and is never unpacked to disk. The loader applies EXIF orientation and fits each whole picture into a neutral 384 × 384 square. These are phone views, independent of webcam framing. Close other local judge panels before running the vision suite for representative timings.
+
+For the old Tiny Knight rehearsal use the same commands below with `HoardBuild.Briefing` as the entry point, `HoardBriefing.apk` as the output name and a distinct log. That method generates the Briefing scene from the same rig, builds only that scene as `com.hoardseek.briefing` and restores the Festival identity. [ShieldBriefing.cs](Assets/ShieldBriefing.cs) controls the performance and [ErrandCard.cs](Assets/ErrandCard.cs) handles the spatial prompt. Regenerate the extra props separately with `python -B Art/knight.py`.
+
+For the complete hunts, use `HoardBuild.Colours`, `HoardColours14.apk` and a distinct log. It builds [Colours.unity](Assets/Scenes/Colours.unity) as `com.hoardseek.colours` and restores Festival settings. [ColourRound](Assets/ColourRound.cs) owns the clock and payout. [ColourVisit](Assets/ColourVisit.cs) stages the gathering, inspection, reunion and podium. [ColourStories](Assets/ColourStories.cs) performs the six demonstrations. Regenerate the extra miniatures with `python -B Art/conjure.py` and `python -B Art/visitors.py`. [ColourLink](Assets/ColourLink.cs) exchanges GOLD4 (Appraisal), TALE1 (Interpretation) or REIGN1 (Royal Commission) with [the local controller](Host/colours.py) on guest loopback port 38493. QUEST and PIP1 remain available to the shield regression tests. The 0.12.0 launcher requires version code 14 and uses the [Shield Lab environment](../GAME_DESIGN.md#local-environment) if installed.
+
+For Royal Commission regenerate [the decree and circlet](Art/decree.py) with `python -B Art/decree.py`. The Sovereign uses the Council Laboratory's Court pack. [RoyalRound](Assets/RoyalRound.cs) calculates the marks and elects the winner. [RoyalVisit](Assets/RoyalVisit.cs) stages the trials. Run `-B Tests/royal_checks.py` in the Shield Lab Python and add `--dialogue` to compare cases and proclamation writing with local Qwen. The [camera-free emulator tour](Tests/royal_device.py) uses `-B Tests/royal_device.py` with the dedicated emulator booted and other panels closed. Add `--contrasts` for awkward finds and `--views` with an existing evidence folder for screenshots. See [T24](../GAME_DESIGN.md#royal-commission-ceremony).
+
+Run `-B Tests/story_checks.py` with that Python for the new controls, prop selection, transport and dialogue. Add `--dialogue` for ten local Qwen questions on fictional features. Use `dotnet run --project Tests/Checks.csproj` for deterministic odds, boundary rolls, cooldown and payouts. With the dedicated emulator running and game panels closed, `-B Tests/story_device.py` drives the six hunts through the panel with generated drawings and real local inference. Add `--contrasts` for partial matches and misses. Optional `--views` takes an existing evidence folder. The test follows the actual random invitations. See the [T23 observations](../GAME_DESIGN.md#interpretation-expansion).
+
+Use that Python with `-B Tests/pip_checks.py` for the [panel](Host/pip_panel.py), [dialogue](Host/pip_defence.py) and transport checks. Add `--dialogue` to compare the four generated offerings and Juniper’s scripts with the installed local model. With the dedicated emulator online and other judge panels closed, `-B Tests/pip_device.py` exercises two complete rounds through the desktop controls, Unity, Qwen and cutout pipeline with generated pixels. Optionally supply `--views` and an existing evidence directory to save emulator captures of the scripted trials only.
+
+Run `python -B Tests/colour_transport.py` for offline transport and outline scoring checks. Use the Shield Lab Python for `Tests/colour_cutouts.py`, `Tests/loupe.py` and `Tests/shape_trials.py`. With the panel closed and the updated APK installed, run `Tests/colour_device.py` for red and blue, then `Tests/colour_device.py --shapes` for round and rectangular. Run `Tests/colour_device.py --pairs` for all eight generated combinations followed by four emulator hunts covering both matches, either one alone and neither. Run `Tests/colour_device.py --knight` for a cap, a ring and a rod. These tests use generated inputs, local inference and both cutout settings.
 
 ```powershell
 $game = (Get-Location).Path

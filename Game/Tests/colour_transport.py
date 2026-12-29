@@ -18,6 +18,53 @@ def status(phase, request=0, submit=0):
 
 
 class Protocol(unittest.TestCase):
+    def test_knight_interpretation(self):
+        game = c.Colours(knight=True)
+        self.assertEqual(game.protocol, "QUEST")
+        self.assertEqual(game.extras, ("--ei", "tinyKnight", "1"))
+        with patch.object(game.judge, "infer") as infer:
+            game.inspect(1, c.SHIELD, bytes([127])*c.SIZE)
+            infer.assert_not_called()
+            self.assertEqual(game.results.get_nowait(), (1, 0, 1, 0))
+            for shape, body, use in (("broad", "filled", 1), ("broad", "open", 2),
+                                     ("slender", "unknown", 3), ("unclear", "filled", 0),
+                                     ("broad", "unknown", 0)):
+                data = dict(shape=shape, body=body, tip="unknown")
+                infer.return_value = (json.dumps(data), .5)
+                game.inspect(2, c.SHIELD, gem(1))
+                self.assertEqual(game.results.get_nowait(), (1, use, 2, 0))
+                self.assertNotIn("shield", infer.call_args.args[1].lower())
+            infer.return_value = ('{"points":100}', .5)
+            game.inspect(3, c.SHIELD, gem(0))
+            self.assertEqual(game.results.get_nowait(), (5, 0, 3, 0))
+
+    def test_printed_ring_and_unresolved_middle(self):
+        game = c.Colours(knight=True)
+        def broad(body):
+            return json.dumps(dict(shape="broad", body=body, tip="no")), .4
+        with patch.object(game.judge, "infer") as infer:
+            for centre, expected in (("filled", 1), ("open", 2), ("unknown", 0)):
+                infer.side_effect = [broad("open"), broad(centre)]
+                game.inspect(4, c.SHIELD, gem(0))
+                self.assertEqual(game.results.get_nowait(), (1, expected, 4, 0))
+                self.assertEqual(infer.call_args_list[-1].args[0], infer.call_args_list[-2].args[0])
+
+    def test_knight_protocol_and_recap(self):
+        game = c.Colours(knight=True)
+        result = bytearray(status(c.RESULT))
+        result[1] = c.SHIELD
+        result[10:13] = (56, 91, 2)
+        with patch.object(socket, "socket") as sock:
+            sock.recv.return_value = bytes(result)
+            state = game.exchange(sock, observation=(1, 3, 257, 0))
+            sock.sendall.assert_called_once_with(bytes([0, c.GATHER, 0, 0, 0, 1, 3, 1, 1, 0]))
+            self.assertIn("Shield  40/80\nSpeed  +16", c.totals(state))
+            self.assertRaises(ValueError, c.Colours().exchange, sock)
+            sock.recv.return_value = status(c.GATHER)
+            self.assertRaises(ValueError, game.exchange, sock)
+            result[12] = 6
+            self.assertIn("Passed", c.totals(result))
+
     def test_same_crop_independent_grades_across_pairs(self):
         game = c.Colours()
         rgb = gem(1)

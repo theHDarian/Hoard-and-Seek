@@ -1,4 +1,4 @@
-"""Installed Appraisal with Qwen and SlimSAM. Use the lab runtime. No Eye access."""
+"""Installed Appraisal and Tiny Knight with Qwen and SlimSAM. Use the lab runtime. No Eye access."""
 import argparse
 import pathlib
 import queue
@@ -11,6 +11,23 @@ import colours as c
 from duel import COLORS, gem
 from play import adb, pico, get_avd, AVD
 from colour_cutouts import cap
+
+
+def shield_trials(game):
+    """Compare the same generated shapes as the earlier, stricter Collector study."""
+    from interpretation import items
+    examples = [("cap", cap(), "COVER")]
+    for name, pixels, (shield, _) in items():
+        expected = {"strong": "COVER", "partial": "CATCH", "absent": "PARRY", "retry": "UNKNOWN"}
+        examples.append((name, pixels, expected[shield]))
+    hits = 0
+    for index, (name, pixels, expected) in enumerate(examples):
+        game.inspect(index, c.SHIELD, pixels)
+        flag, use, request, other = game.results.get_nowait()
+        assert (flag, request, other) == (1, index, 0)
+        hits += use.name == expected
+        print(name, use.name, "expected", expected, flush=True)
+    print(f"{hits}/{len(examples)} shield uses as expected", flush=True)
 
 
 def pair_trials(game):
@@ -34,8 +51,8 @@ def pair_trials(game):
 
 
 class TestVisit(c.Colours):
-    def __init__(self, folder=None, shapes=False, pairs=False):
-        super().__init__()
+    def __init__(self, folder=None, shapes=False, pairs=False, knight=False):
+        super().__init__(knight)
         self.shapes = shapes
         self.pairs = pairs
         self.folder = folder
@@ -75,7 +92,7 @@ class TestVisit(c.Colours):
             prev = self.status
             s = self.exchange(sock, cmd, None if rgb is None else (0, rgb), answer)
             if not prev or prev[0] != s[0]:
-                print(c.PROMPTS[s[1]], c.PHASES[s[0]], list(s[6:13]), "cutout", s[14],
+                print("Shield" if self.knight else c.PROMPTS[s[1]], self.phases[s[0]], list(s[6:13]), "cutout", s[14],
                       "attributes", list(s[15:]) if s[0] == c.RESULT else "sealed", flush=True)
             if s[0] != c.RESULT:
                 assert s[10:13] == bytes(3) and s[15:] == bytes(4), "early result"
@@ -94,7 +111,7 @@ class TestVisit(c.Colours):
                 if s[0] == phase:
                     return s
                 time.sleep(.065)
-            raise TimeoutError(c.PHASES[phase])
+            raise TimeoutError(self.phases[phase])
 
         assert step()[0] == c.GATHER
         hold(1.4)
@@ -104,15 +121,19 @@ class TestVisit(c.Colours):
         first = len(c.SINGLES) if self.pairs else len(c.COLOURS) if self.shapes else 0
         # A red disc, the same blue square on two successive hunts, then a red disc.
         marks = ((40, 40, 40, 20), (0, 40, 0, 40), (40, 0, 40, 0), (0, 0, 40, 20))
+        if self.knight:
+            finds = dict(c.collector.samples())
+            shields = (cap(), finds["ring"], finds["upright rod"])
+            friend = (91, 94, 93)
         total = 0
         print("Synthetic run", self.run_id, flush=True)
         for i in range(len(friend)):
             self.show_find = i == 0
-            start = step(c.SELECT_FIRST + first if first and i == 0 else 1)
-            assert start[:2] == bytes((c.BRIEF, first + i))
+            start = step(c.SELECT_FIRST + first if first and i == 0 and not self.knight else 1)
+            assert start[:2] == bytes((c.BRIEF, c.SHIELD if self.knight else first + i))
             hold(.26)
             assert not step()[14], "a prior portrait survived replay"
-            hold(2.2 if first or i == 0 else .85)
+            hold(4.4 if self.knight else 2.2 if first or i == 0 else .85)
             self.view("brief" + str(i))
             until(c.HUNT)
             hold(.68)
@@ -125,7 +146,7 @@ class TestVisit(c.Colours):
                 assert step(1, gem(1))[0] == c.REVIEW
                 hold(.35)
                 assert step(2)[0] == c.FRAME
-                if self.shapes or self.pairs:
+                if self.shapes or self.pairs or self.knight:
                     # A blank, midtone square passes exposure but has no outline.
                     # Check a genuine retry through the running Unity link.
                     self.expected = bytes((117, 141, 158)) * (384**2)
@@ -137,7 +158,7 @@ class TestVisit(c.Colours):
                     assert self.verified and retried[13] and retried[2] < 30
                     self.show_find = True
             self.verified = False
-            self.expected = cap() if i in (0, 3) else gem(1)
+            self.expected = shields[i] if self.knight else cap() if i in (0, 3) else gem(1)
             hold(.8, self.expected)
             if i == 0:
                 self.view("live")
@@ -157,13 +178,22 @@ class TestVisit(c.Colours):
                 self.view("detail")
             assert until(c.PODIUM)[14] == int(self.show_find), "incorrect local cutout state"
             # Wait for the cheering pose after each seat's verdict.
-            hold(1.9 if self.pairs or i == 0 else 6.1)
+            if self.knight:
+                hold(1.06)
+                self.view("duck" + str(i))
+                hold(2.7)
+            else:
+                hold(1.9 if self.pairs or i == 0 else 6.1)
             self.view("award" + str(i))
-            if self.pairs and self.folder:
-                hold(5.4)
+            if (self.pairs or self.knight) and self.folder:
+                hold(6.5 if self.knight else 5.4)
                 self.view("friend" + str(i))
             result = until(c.RESULT)
-            if self.pairs:
+            if self.knight:
+                match = 80 if i == 0 else 40
+                assert result[12] == (3 if i == 0 else 2) and result[15:] == bytes(4)
+                assert match <= result[10] <= match + 20
+            elif self.pairs:
                 assert result[15:] == bytes(marks[i]), "wrong colour or shape contribution"
                 match = sum(marks[i][:2])
                 assert result[12] == (3, 2, 2, 1)[i]
@@ -189,12 +219,15 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--shapes", action="store_true", help="Choose round and then auto-advance to rectangular")
     mode.add_argument("--pairs", action="store_true", help="Test two, shape-only, colour-only and zero matches")
+    mode.add_argument("--knight", action="store_true", help="Try cover, a lance trap and a parry")
     args = parser.parse_args()
-    game = TestVisit(args.views, args.shapes, args.pairs)
+    game = TestVisit(args.views, args.shapes, args.pairs, args.knight)
     try:
         game.load_cutouts()
         assert game.cutter is not None, "Run with the Shield Lab environment"
         game.warm_up()
+        if args.knight:
+            shield_trials(game)
         if args.shapes:
             from shape_trials import run
             run(game.judge)

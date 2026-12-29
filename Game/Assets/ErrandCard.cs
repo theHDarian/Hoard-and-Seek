@@ -154,6 +154,8 @@ namespace Hoard
         }
         public void Invite()=>Line("Hoard & Seek","Ready, young dragons?","Pinch or press Space");
         public void Say(string line)=>Line("The Collector",line,null);
+        public void Shield(string details)=>Wish("A tiny knight's shield",details);
+        public void Wish(string title,string details){request.text=title; hint.text=details;}
         public void Colour(string name,string details)
         {
             request.text=name.Contains(" and ")?name:name=="rectangular"?"Find a rectangle":"Find something "+name;
@@ -179,7 +181,7 @@ namespace Hoard
         }
         public void Finish(bool found)=>Line("Hunt rehearsal",found?"Shield found!":"Time’s up!",
             "Replay  ·  Pinch or Space");
-        public void Request(float seconds,float journey,float dt)
+        public void Request(float seconds,float journey,float dt,float limit=30)
         {
             if(ledger)ledger.gameObject.SetActive(false);
             hunt.gameObject.SetActive(true);
@@ -191,7 +193,7 @@ namespace Hoard
                 clock.text=second+"s";
                 clock.color=sand.color=second<=5?Colour("FF9365"):gold;
             }
-            sand.rectTransform.localScale=new Vector3(seconds/30,1,1);
+            sand.rectTransform.localScale=new Vector3(seconds/limit,1,1);
             // Let the player glance at the request without chasing it. Follow larger turns.
             float f=1-Mathf.Exp(-dt*7);
             var target=Quaternion.LookRotation(eye.forward,Vector3.up);
